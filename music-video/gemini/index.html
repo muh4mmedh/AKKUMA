@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>It Works On My Machine — Kinetic Typography Music Video</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600;700;800&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #030305;
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #hud {
+    position: fixed;
+    top: 12px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 100;
+    background: rgba(9, 9, 14, 0.85);
+    backdrop-filter: blur(16px);
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: opacity 0.3s;
+  }
+  body.hide-ui #hud, body.hide-ui #timeline { opacity: 0; pointer-events: none; }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    background: #161622;
+    color: #f4f4f5;
+    border: 1px solid rgba(255,255,255,0.14);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn:hover:not(:disabled) { background: #26263a; border-color: #818cf8; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn.primary { background: #4f46e5; border-color: #818cf8; }
+  .btn.danger { background: #dc2626; border-color: #f87171; }
+  .btn.success { background: #059669; border-color: #34d399; }
+
+  #viewport {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    max-width: 96vw;
+    max-height: 84vh;
+    aspect-ratio: 16 / 9;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 30px 100px rgba(0,0,0,0.95), 0 0 0 1px rgba(255,255,255,0.08);
+    background: #050508;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+
+  #overlay {
+    position: absolute;
+    inset: 16px;
+    border-radius: 12px;
+    background: rgba(6, 6, 10, 0.94);
+    border: 2px dashed rgba(129, 140, 248, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    z-index: 50;
+    text-align: center;
+    padding: 24px;
+    transition: opacity 0.3s;
+  }
+  #overlay.hidden { opacity: 0; pointer-events: none; }
+  #overlay h1 { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; }
+  #overlay p { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #a1a1aa; max-width: 600px; line-height: 1.6; }
+
+  #timeline {
+    position: fixed;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    height: 38px;
+    background: rgba(9, 9, 14, 0.9);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    z-index: 100;
+    transition: opacity 0.3s;
+  }
+  #scrub { flex: 1; accent-color: #6366f1; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="row">
+    <label class="btn primary">
+      📂 Load Screen Recording (.mp4) / Audio
+      <input type="file" id="file-in" accept="video/*,audio/*" style="display:none">
+    </label>
+    <button class="btn" id="play-btn" disabled>▶ Play</button>
+    <button class="btn success" id="wav-btn" disabled>🎵 Rip Audio (.wav)</button>
+    <button class="btn" id="rec-btn" disabled>⏺ Export 1080p60 Video (.webm)</button>
+  </div>
+  <div class="row">
+    <span style="font-family:'JetBrains Mono';font-size:11px;color:#a1a1aa;">[SPACE] Tap-Sync Lyric • [H] Fullscreen Clean</span>
+    <button class="btn" id="hide-btn">👁 Hide UI</button>
+  </div>
+</div>
+
+<div id="viewport">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div id="overlay">
+    <h1>🎬 "It Works On My Machine" — Kinetic Lyric Video Engine</h1>
+    <p>Drop your <b>screen-20261014.mp4</b> video file (or audio file) anywhere here.</p>
+    <p style="color:#818cf8;font-size:12px;">
+      ✔ Full-Screen Kinetic Lyrics (Word-by-Word Slam & Highlight) &nbsp;|&nbsp;
+      ✔ 16 Custom Coded 3D/UI Scenes &nbsp;|&nbsp;
+      ✔ Synced to your 4:27 Suno Track
+    </p>
+  </div>
+</div>
+
+<div id="timeline">
+  <span id="time-txt">0:00 / 4:27</span>
+  <input type="range" id="scrub" min="0" max="100" step="0.05" value="0">
+  <span id="scene-txt">SCENE: READY</span>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = 1920, H = 1080;
+
+const media = document.createElement('video');
+media.crossOrigin = "anonymous";
+media.playsInline = true;
+let rawFile = null;
+
+let audioCtx, analyser, srcNode, freqData, timeData;
+let bass = 0, smoothBass = 0;
+
+// FULL 4:27 LYRIC & KINETIC SCENE TIMELINE
+const SCENES = [
+  // INTRO (0:00 - 0:23)
+  { t: 0.0,   mode: 'laptop_desk', lyric: "Yeah... Port 8080...", sub: "muhammedh@arch-rig:~/prod-api $ go run main.go", accent: "#38bdf8", layout: "split" },
+  { t: 6.2,   mode: 'laptop_desk', lyric: "Green across the board.", sub: "✓ 48/48 checks passed • 0 errors • 0.4ms", accent: "#22c55e", layout: "split" },
+  { t: 12.5,  mode: 'git_tree',    lyric: "Yeah, it works on my machine.", sub: "git push origin main --force", accent: "#a855f7", layout: "hero" },
+  { t: 19.2,  mode: 'git_tree',    lyric: "SHIP IT.", sub: "Deploying to production cluster...", accent: "#22c55e", layout: "slam" },
+
+  // VERSE 1 (0:23 - 1:11)
+  { t: 23.0,  mode: 'flip_clock',  lyric: "2 AM, four containers in a Docker swarm", sub: "02:00 AM • docker compose up --scale api=4", accent: "#38bdf8", layout: "split" },
+  { t: 27.0,  mode: 'gpu_therm',   lyric: "GPU fans spinning keeping the whole bedroom warm", sub: "RTX 3090 • 86°C • FAN SPEED 99% (3100 RPM)", accent: "#f97316", layout: "split" },
+  { t: 31.0,  mode: 'code_editor', lyric: "Wrote the backend in Go, kept the pointers clean", sub: "func (s *Server) MountRoutes(mux *http.ServeMux)", accent: "#00add8", layout: "split" },
+  { t: 35.0,  mode: 'code_editor', lyric: "Fastest API that the localhost has ever seen", sub: "GET http://localhost:8080/v1/items -> 200 OK (380µs)", accent: "#22c55e", layout: "split" },
+  { t: 39.0,  mode: 'react_spin',  lyric: "Frontend in React, yeah the state is tight", sub: "const [items, setItems] = useState<Item[]>([]);", accent: "#61dafb", layout: "split" },
+  { t: 43.0,  mode: 'react_spin',  lyric: "Except a useEffect loop running infinite all night", sub: "Warning: Maximum update depth exceeded inside useEffect()", accent: "#eab308", layout: "hero" },
+  { t: 47.0,  mode: 'console_spam',lyric: "Console logging \"here\", console logging \"why\"", sub: "console.log('HERE'); console.log('WHY IS THIS UNDEFINED');", accent: "#f43f5e", layout: "split" },
+  { t: 51.0,  mode: 'console_spam',lyric: "Console logging \"please just work before I start to cry\"", sub: "console.log('bro please I have a presentation tomorrow');", accent: "#f43f5e", layout: "hero" },
+  { t: 55.2,  mode: 'sql_drop',    lyric: "Database migration, transpiling all the procs", sub: "Procly Engine :: T-SQL -> PL/pgSQL AST Transpilation", accent: "#a855f7", layout: "split" },
+  { t: 59.0,  mode: 'sql_drop',    lyric: "Dropping tables in the dark like I’m picking locks", sub: "DROP TABLE public.customers CASCADE; -- 142,000 rows deleted", accent: "#ef4444", layout: "hero" },
+  { t: 63.0,  mode: 'code_editor', lyric: "Bypass the linter, throw an any on the type", sub: "const payload: any = req.body as any; // ship now fix never", accent: "#eab308", layout: "split" },
+  { t: 67.0,  mode: 'code_editor', lyric: "README looks elite, yeah we’re building up the hype.", sub: "README.md • 12 Badges • Enterprise Grade Architecture", accent: "#22c55e", layout: "split" },
+
+  // PRE-CHORUS (1:11 - 1:35)
+  { t: 71.0,  mode: 'pr_diff',     lyric: "Said I’d just fix a bug, now I rewrote the core", sub: "Pull Request #402 • +14,820 additions / -9,410 deletions", accent: "#f97316", layout: "hero" },
+  { t: 76.8,  mode: 'stack_tabs',  lyric: "Twenty-seven tabs of Stack Overflow on the floor", sub: "27 Tabs Open • Chrome RAM Usage: 58.4 GB / 64 GB", accent: "#ec4899", layout: "split" },
+  { t: 82.8,  mode: 'git_tree',    lyric: "Staging is a myth, yeah we test in prod tonight", sub: "environment: production (bypassing staging checks)", accent: "#ef4444", layout: "hero" },
+  { t: 88.8,  mode: 'pr_diff',     lyric: "Close my eyes, hit the merge, pray the pipeline’s alright—", sub: "✓ Merged PR #402 into main — LGTM looks fine", accent: "#6366f1", layout: "hero" },
+
+  // CHORUS 1 (1:35 - 2:00)
+  { t: 95.0,  mode: 'crash_500',   lyric: "IT WORKS ON MY MACHINE, PUSHING STRAIGHT TO MAIN!", sub: "git push --force origin main", accent: "#ef4444", layout: "slam" },
+  { t: 98.5,  mode: 'crash_500',   lyric: "DEPLOY ON A FRIDAY, YEAH I'M WIRED FOR THE PAIN!", sub: "FRIDAY 4:59 PM • ZERO ROLLBACK PLAN", accent: "#f97316", layout: "slam" },
+  { t: 101.5, mode: 'crash_500',   lyric: "ZERO DOCUMENTATION, ALL THE LOGIC IN MY HEAD", sub: "404 Not Found: /docs/how-this-works.md", accent: "#eab308", layout: "hero" },
+  { t: 104.5, mode: 'crash_500',   lyric: "WAIT—THE SERVER'S THROWING 500s, THE WHOLE CLUSTER'S DEAD!", sub: "HTTP 500 INTERNAL SERVER ERROR • 100% PACKET LOSS", accent: "#dc2626", layout: "slam" },
+  { t: 107.8, mode: 'aws_burn',    lyric: "Roll it back, roll it back, hotfix on the fly", sub: "kubectl rollout undo deployment/prod-core", accent: "#38bdf8", layout: "hero" },
+  { t: 110.8, mode: 'aws_burn',    lyric: "Burning through the cloud credits, watching dollars fly", sub: "AWS Billing Alert: Uncapped Lambda Recursion", accent: "#ef4444", layout: "hero" },
+  { t: 113.8, mode: 'flip_clock',  lyric: "I should close the lid, I should go to sleep", sub: "04:00 AM • 0 hours of sleep", accent: "#a855f7", layout: "split" },
+  { t: 116.8, mode: 'git_tree',    lyric: "But I’m ten commits deep, I’m too ten commits deep!", sub: "HEAD -> main (10 commits ahead of origin)", accent: "#22c55e", layout: "slam" },
+
+  // INSTRUMENTAL BREAKDOWN (2:00 - 2:24)
+  { t: 120.2, mode: 'cyber_solo',  lyric: "⚡ [ GUITAR & SYNTH OVERDRIVE ] ⚡", sub: "Rebuilding Production Containers • Compiling Binary...", accent: "#6366f1", layout: "hero" },
+  { t: 132.0, mode: 'cyber_solo',  lyric: "🔥 [ SYSTEM OVERCLOCKED — 100% LOAD ] 🔥", sub: "Streaming Live Audio Waveform & Frequency Spectrum", accent: "#ec4899", layout: "hero" },
+
+  // VERSE 2 (2:24 - 3:12)
+  { t: 144.0, mode: 'phone_dms',   lyric: "PagerDuty screaming, Discord blowing up my phone", sub: "🚨 PagerDuty: [SEV-1] Prod Database Unreachable", accent: "#ef4444", layout: "split" },
+  { t: 147.8, mode: 'phone_dms',   lyric: "Client in the DMs asking why the dashboard’s gone", sub: "Client: 'Bro why is the entire screen blank right now??'", accent: "#f97316", layout: "split" },
+  { t: 151.8, mode: 'phone_dms',   lyric: "\"Must be Cloudflare, bro, yeah the DNS is slow\"", sub: "You: 'Yeah Cloudflare is having global routing issues rn'", accent: "#eab308", layout: "split" },
+  { t: 155.8, mode: 'laptop_desk', lyric: "While I’m SSH’d in root tryna figure where to go", sub: "root@prod-01:~# journalctl -xeu api.service", accent: "#22c55e", layout: "split" },
+  { t: 159.8, mode: 'env_keys',    lyric: ".env file missing, leaked the keys inside the git", sub: "CRITICAL: AWS_SECRET_KEY committed to public repo!", accent: "#ef4444", layout: "hero" },
+  { t: 163.8, mode: 'env_keys',    lyric: "Force push history like none of us saw any of it", sub: "git push --force (rewriting 42 commits)", accent: "#f43f5e", layout: "hero" },
+  { t: 167.8, mode: 'cors_gate',   lyric: "CORS policy blocked it—man, who invented CORS?", sub: "Cross-Origin Request Blocked: Missing Allow-Origin Header", accent: "#ef4444", layout: "split" },
+  { t: 171.8, mode: 'cors_gate',   lyric: "Slap a wildcard star on it, open all the doors", sub: "Access-Control-Allow-Origin: * // problem solved", accent: "#22c55e", layout: "hero" },
+  { t: 175.8, mode: 'graveyard',   lyric: "Bought three new domains for a project I won’t finish", sub: "✓ Purchased 3 domains ($84.00) • 0 lines of code written", accent: "#38bdf8", layout: "split" },
+  { t: 179.8, mode: 'graveyard',   lyric: "Motivation at a hundred, watch it instantly diminish", sub: " Commit graph: 1 green square in Jan, empty all year", accent: "#94a3b8", layout: "split" },
+  { t: 183.8, mode: 'graveyard',   lyric: "Got a graveyard of repos sitting private in the dark", sub: "48 Private Repositories • Last updated 11 months ago", accent: "#a855f7", layout: "hero" },
+  { t: 187.8, mode: 'graveyard',   lyric: "Every single one of 'em was \"gonna leave a mark.\"", sub: "git commit -m 'init: this SaaS will print money'", accent: "#6366f1", layout: "hero" },
+
+  // BRIDGE (3:12 - 3:39)
+  { t: 192.0, mode: 'panic_comma', lyric: "Wait... Panic: runtime error...", sub: "panic: runtime error: invalid memory address", accent: "#ef4444", layout: "hero" },
+  { t: 197.0, mode: 'panic_comma', lyric: "invalid memory address or nil pointer dereference... Line 402.", sub: "goroutine 1 [running]: main.loadConfig() /app/main.go:402", accent: "#f87171", layout: "split" },
+  { t: 202.0, mode: 'panic_comma', lyric: "It was a missing comma.", sub: "+  \"port\": 8080,  <-- ONE COMMA", accent: "#22c55e", layout: "slam" },
+  { t: 204.8, mode: 'panic_comma', lyric: "Six hours... for a missing comma.", sub: "Debugging Timer: 06h 12m 44s elapsed", accent: "#eab308", layout: "hero" },
+  { t: 211.0, mode: 'gpu_therm',   lyric: "Rebuild the image. Clear the cache.", sub: "docker build --no-cache -t prod-api:fixed .", accent: "#38bdf8", layout: "split" },
+  { t: 215.5, mode: 'gpu_therm',   lyric: "Here we go again.", sub: "Pushing image layers... 100%", accent: "#22c55e", layout: "slam" },
+
+  // FINAL CHORUS (3:39 - 4:04)
+  { t: 219.0, mode: 'crash_500',   lyric: "IT WORKS ON MY MACHINE, PUSHING STRAIGHT TO MAIN!", sub: "git push origin main --force", accent: "#ef4444", layout: "slam" },
+  { t: 222.5, mode: 'crash_500',   lyric: "DEPLOY ON A FRIDAY, YEAH I'M WIRED FOR THE PAIN!", sub: "PRODUCTION SERVER LOAD: 999%", accent: "#f97316", layout: "slam" },
+  { t: 225.5, mode: 'crash_500',   lyric: "ZERO DOCUMENTATION, ALL THE LOGIC IN MY HEAD", sub: "No comments • No tests • Pure vibes", accent: "#eab308", layout: "hero" },
+  { t: 228.5, mode: 'crash_500',   lyric: "WAIT—THE SERVER'S THROWING 500s, THE WHOLE CLUSTER'S DEAD!", sub: "500 • 502 • 503 • 504 GATEWAY TIMEOUT", accent: "#dc2626", layout: "slam" },
+  { t: 231.8, mode: 'aws_burn',    lyric: "Roll it back, roll it back, hotfix on the fly", sub: "Reverting main branch...", accent: "#38bdf8", layout: "hero" },
+  { t: 234.8, mode: 'aws_burn',    lyric: "Burning through the cloud credits, watching dollars fly", sub: "AWS Invoice Estimate: $14,890.22", accent: "#ef4444", layout: "hero" },
+  { t: 237.8, mode: 'flip_clock',  lyric: "I should close the lid, I should go to sleep", sub: "05:59 AM • Birds chirping outside", accent: "#a855f7", layout: "split" },
+  { t: 240.8, mode: 'git_tree',    lyric: "But I’m ten commits deep, yeah I’m ten commits deep!", sub: "10 commits ahead • Never logging off", accent: "#22c55e", layout: "slam" },
+
+  // OUTRO (4:04 - 4:27)
+  { t: 244.5, mode: 'laptop_desk', lyric: "git commit -m \"final fix for real this time\"", sub: "[main 9c8d7e6] final fix for real this time", accent: "#38bdf8", layout: "split" },
+  { t: 248.0, mode: 'laptop_desk', lyric: "git push --force ... Build passing.", sub: "✓ All checks passed! Deployed to production.", accent: "#22c55e", layout: "split" },
+  { t: 252.0, mode: 'crash_500',   lyric: "...Wait, why is the CPU at 100%?", sub: "⚠️ CPU 100.0% • Memory Leak Detected", accent: "#ef4444", layout: "hero" },
+  { t: 256.0, mode: 'laptop_desk', lyric: "...One more hotfix.", sub: "> git checkout -b hotfix/for-real-v2", accent: "#f97316", layout: "slam" },
+  { t: 258.5, mode: 'laptop_desk', lyric: "Just one more.", sub: "█", accent: "#94a3b8", layout: "slam" }
+];
+
+let syncIdx = 0;
+
+function loadMedia(file) {
+  rawFile = file;
+  media.src = URL.createObjectURL(file);
+  document.getElementById('overlay').classList.add('hidden');
+  document.getElementById('play-btn').disabled = false;
+  document.getElementById('wav-btn').disabled = false;
+  document.getElementById('rec-btn').disabled = false;
+
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    srcNode = audioCtx.createMediaElementSource(media);
+    srcNode.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    freqData = new Uint8Array(analyser.frequencyBinCount);
+    timeData = new Uint8Array(analyser.frequencyBinCount);
+  }
+}
+
+document.getElementById('file-in').addEventListener('change', e => { if (e.target.files[0]) loadMedia(e.target.files[0]); });
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files[0]) loadMedia(e.dataTransfer.files[0]); });
+
+const playBtn = document.getElementById('play-btn');
+playBtn.addEventListener('click', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  if (media.paused) { media.play(); playBtn.textContent = "⏸ Pause"; }
+  else { media.pause(); playBtn.textContent = "▶ Play"; }
+});
+
+// Live Spacebar Tap Sync & Hide UI
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyH') document.body.classList.toggle('hide-ui');
+  if (e.code === 'Space' && !media.paused) {
+    e.preventDefault();
+    if (syncIdx < SCENES.length) {
+      SCENES[syncIdx].t = media.currentTime;
+      syncIdx++;
+    }
+  }
+});
+document.getElementById('hide-btn').addEventListener('click', () => document.body.classList.toggle('hide-ui'));
+
+const scrub = document.getElementById('scrub');
+scrub.addEventListener('input', () => { if (media.duration) media.currentTime = (scrub.value / 100) * media.duration; });
+
+// Rip WAV Audio
+document.getElementById('wav-btn').addEventListener('click', async () => {
+  if (!rawFile) return;
+  const b = document.getElementById('wav-btn');
+  b.textContent = "⏳ Ripping...";
+  const buf = await rawFile.arrayBuffer();
+  const actx = new (window.AudioContext || window.webkitAudioContext)();
+  const dec = await actx.decodeAudioData(buf);
+  const wav = encodeWAV(dec);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(wav);
+  a.download = "It_Works_On_My_Machine.wav";
+  a.click();
+  b.textContent = "✅ Saved .WAV";
+  setTimeout(() => b.textContent = "🎵 Rip Audio (.wav)", 2500);
+});
+
+function encodeWAV(buffer) {
+  const nCh = buffer.numberOfChannels, len = buffer.length * nCh * 2 + 44;
+  const out = new ArrayBuffer(len), view = new DataView(out);
+  let pos = 0;
+  const u16 = d => { view.setUint16(pos, d, true); pos += 2; };
+  const u32 = d => { view.setUint32(pos, d, true); pos += 4; };
+  u32(0x46464952); u32(len - 8); u32(0x45564157); u32(0x20746d66);
+  u32(16); u16(1); u16(nCh); u32(buffer.sampleRate);
+  u32(buffer.sampleRate * 2 * nCh); u16(nCh * 2); u16(16);
+  u32(0x61746164); u32(len - pos - 4);
+  const chs = [];
+  for (let i = 0; i < nCh; i++) chs.push(buffer.getChannelData(i));
+  let off = 0;
+  while (pos < len) {
+    for (let i = 0; i < nCh; i++) {
+      let s = Math.max(-1, Math.min(1, chs[i][off]));
+      view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      pos += 2;
+    }
+    off++;
+  }
+  return new Blob([out], { type: "audio/wav" });
+}
+
+// 1080p60 WebM Video Recorder
+let rec, chunks = [], recording = false;
+const recBtn = document.getElementById('rec-btn');
+recBtn.addEventListener('click', () => {
+  if (!recording) {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    const cs = canvas.captureStream(60);
+    const ad = audioCtx.createMediaStreamDestination();
+    srcNode.connect(ad);
+    const ms = new MediaStream([...cs.getVideoTracks(), ...ad.stream.getAudioTracks()]);
+    rec = new MediaRecorder(ms, { mimeType: 'video/webm; codecs=vp9', videoBitsPerSecond: 14000000 });
+    chunks = [];
+    rec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
+      a.download = "It_Works_On_My_Machine_1080p.webm";
+      a.click();
+    };
+    media.currentTime = 0;
+    media.play();
+    rec.start();
+    recording = true;
+    recBtn.textContent = "⏹ Stop & Download Video";
+    recBtn.classList.add('danger');
+  } else {
+    rec.stop();
+    media.pause();
+    recording = false;
+    recBtn.textContent = "⏺ Export 1080p60 Video (.webm)";
+    recBtn.classList.remove('danger');
+  }
+});
+
+// Helper: Draw macOS Window
+function drawMacCard(x, y, w, h, title, accent) {
+  ctx.save();
+  ctx.fillStyle = "rgba(12, 14, 22, 0.9)";
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = accent;
+  ctx.shadowBlur = 25 * smoothBass;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 18);
+  ctx.fill();
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = "rgba(255,255,255,0.05)";
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, 44, [18, 18, 0, 0]);
+  ctx.fill();
+
+  ["#ff5f56", "#ffbd2e", "#27c93f"].forEach((c, i) => {
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(x + 26 + i * 22, y + 22, 7, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "600 15px 'JetBrains Mono'";
+  ctx.textAlign = "center";
+  ctx.fillText(title, x + w / 2, y + 27);
+  ctx.restore();
+}
+
+// Render Background Visual Set-Piece
+function renderVisualSetpiece(sc, t, prog) {
+  const col = sc.accent;
+
+  // Ambient Radial Spotlight + Cyber Grid
+  const grad = ctx.createRadialGradient(W/2, H/2, 50, W/2, H/2, 950);
+  grad.addColorStop(0, col + "22");
+  grad.addColorStop(1, "#040407");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.04)";
+  ctx.lineWidth = 1;
+  const gStep = 72, gOff = (t * 45) % gStep;
+  for (let x = 0; x < W; x += gStep) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = gOff; y < H; y += gStep) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // Scene-specific visuals (Top half in 'split' mode, or backdrop in 'hero'/'slam' mode)
+  ctx.save();
+  if (sc.layout !== 'split') ctx.globalAlpha = 0.32;
+
+  if (sc.mode === 'flip_clock') {
+    // 3D Flip Clock (like 0:30 in Opus video)
+    const is5am = sc.sub.includes("05:59");
+    const hr = is5am ? "05" : (sc.sub.includes("04:00") ? "04" : "02");
+    const mn = is5am ? "59" : "00";
+    [ [W/2 - 260, hr], [W/2 + 20, mn] ].forEach(([bx, num]) => {
+      ctx.fillStyle = "#12131c";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(bx, 85, 240, 260, 22); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 155px 'JetBrains Mono'";
+      ctx.textAlign = "center";
+      ctx.fillText(num, bx + 120, 270);
+      ctx.fillStyle = "#000";
+      ctx.fillRect(bx, 212, 240, 6);
+    });
+  }
+  else if (sc.mode === 'git_tree') {
+    // Animated Git Branch Graph (like 0:25 in Opus video)
+    drawMacCard(310, 70, 1300, 320, "git log --graph --oneline --all", col);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(420, 190); ctx.lineTo(1480, 190); ctx.stroke();
+    ctx.strokeStyle = col;
+    ctx.beginPath(); ctx.moveTo(650, 190); ctx.bezierCurveTo(750, 190, 750, 300, 880, 300); ctx.lineTo(1350, 300); ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      ctx.fillStyle = "#fff";
+      ctx.beginPath(); ctx.arc(480 + i * 180, 190, 12, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(1150, 300, 15 + smoothBass * 10, 0, Math.PI * 2); ctx.fill();
+    ctx.font = "700 22px 'JetBrains Mono'";
+    ctx.fillStyle = col;
+    ctx.fillText("HEAD -> main (forced update)", 1180, 308);
+  }
+  else if (sc.mode === 'aws_burn' || sc.mode === 'crash_500') {
+    ctx.fillStyle = `rgba(239, 68, 68, ${smoothBass * 0.35})`;
+    ctx.fillRect(0, 0, W, H);
+    drawMacCard(310, 65, 1300, 330, "🚨 PRODUCTION ALERT — INCIDENT WAR ROOM", "#ef4444");
+    ctx.textAlign = "center";
+    ctx.font = "900 100px 'JetBrains Mono'";
+    ctx.fillStyle = "#ef4444";
+    const bill = (3890 + ((t * 210) % 11000)).toFixed(2);
+    ctx.fillText(sc.mode === 'aws_burn' ? `$${bill}` : "500 DEAD", W/2, 260);
+    ctx.font = "700 24px 'JetBrains Mono'";
+    ctx.fillStyle = "#fca5a5";
+    ctx.fillText(sc.sub, W/2, 340);
+  }
+  else if (sc.mode === 'phone_dms') {
+    // Smartphone Notification Screen (like 2:08 in Opus video)
+    drawMacCard(W/2 - 230, 50, 460, 360, "📱 iPhone — 14 Unread Alerts", col);
+    const msgs = [
+      ["PagerDuty", "🚨 SEV-1: Prod API 500s"],
+      ["Client", "Bro why is the shop down??"],
+      ["Discord", "@everyone server is cooked"]
+    ];
+    msgs.forEach((m, i) => {
+      ctx.fillStyle = "rgba(255,255,255,0.08)";
+      ctx.beginPath(); ctx.roundRect(W/2 - 200, 115 + i * 85, 400, 70, 12); ctx.fill();
+      ctx.fillStyle = col; ctx.font = "700 16px 'Inter'"; ctx.textAlign = "left";
+      ctx.fillText(m[0], W/2 - 180, 142 + i * 85);
+      ctx.fillStyle = "#e4e4e7"; ctx.font = "500 16px 'Inter'";
+      ctx.fillText(m[1], W/2 - 180, 168 + i * 85);
+    });
+  }
+  else if (sc.mode === 'graveyard') {
+    // Tombstones of Abandoned Repos (like 1:19 in Opus video)
+    const repos = ["next-saas-ai", "crypto-bot-v2", "todo-rust", "erp-rewrite"];
+    repos.forEach((r, i) => {
+      const rx = 280 + i * 360;
+      ctx.fillStyle = "#181824";
+      ctx.strokeStyle = "#4b5563";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(rx, 110, 260, 270, [120, 120, 12, 12]);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "700 20px 'JetBrains Mono'";
+      ctx.textAlign = "center";
+      ctx.fillText("R.I.P.", rx + 130, 200);
+      ctx.fillStyle = col;
+      ctx.fillText(r, rx + 130, 245);
+      ctx.fillStyle = "#6b7280";
+      ctx.font = "500 14px 'JetBrains Mono'";
+      ctx.fillText("Last commit: 1 yr ago", rx + 130, 290);
+    });
+  }
+  else {
+    // Code / Terminal / Diff Window
+    drawMacCard(280, 65, 1360, 330, `zsh — ${sc.mode.toUpperCase()}`, col);
+    ctx.textAlign = "left";
+    ctx.font = "600 25px 'JetBrains Mono'";
+    ctx.fillStyle = "#94a3b8";
+    ctx.fillText("$ executing live build pipeline...", 330, 160);
+    ctx.fillStyle = col;
+    ctx.font = "700 30px 'JetBrains Mono'";
+    const chars = Math.floor(prog * sc.sub.length * 1.3);
+    ctx.fillText("> " + sc.sub.slice(0, chars) + (Math.floor(t * 4) % 2 ? "█" : ""), 330, 245);
+    ctx.fillStyle = "#22c55e";
+    ctx.font = "500 20px 'JetBrains Mono'";
+    ctx.fillText("localhost:8080 • RTX 3090 • 64GB RAM • Go + React", 330, 335);
+  }
+  ctx.restore();
+}
+
+// FULL-STAGE KINETIC TYPOGRAPHY ENGINE (Word-by-Word Slam, Scale & Glow)
+function renderKineticLyrics(sc, t, prog) {
+  const words = sc.lyric.split(" ");
+  const activeIdx = Math.floor(prog * words.length * 1.08);
+  const col = sc.accent;
+
+  ctx.save();
+  // Choose stage vertical center based on layout
+  const centerY = sc.layout === 'split' ? 680 : 540;
+  const baseFontSize = sc.layout === 'slam' ? 96 : (sc.layout === 'hero' ? 80 : 66);
+
+  ctx.font = `900 ${baseFontSize}px 'Inter'`;
+
+  // Wrap words into clean kinetic rows (max width 1620px)
+  const lines = [];
+  let currentLine = [];
+  let currentW = 0;
+
+  words.forEach((w, idx) => {
+    const ww = ctx.measureText(w + " ").width;
+    if (currentW + ww > 1620 && currentLine.length > 0) {
+      lines.push(currentLine);
+      currentLine = [];
+      currentW = 0;
+    }
+    currentLine.push({ word: w, index: idx, width: ww });
+    currentW += ww;
+  });
+  if (currentLine.length > 0) lines.push(currentLine);
+
+  const lineHeight = baseFontSize * 1.25;
+  const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
+
+  lines.forEach((line, rIdx) => {
+    const rowW = line.reduce((acc, item) => acc + item.width, 0);
+    let x = (W - rowW) / 2;
+    const y = startY + rIdx * lineHeight;
+
+    line.forEach(item => {
+      const isCurrent = item.index === activeIdx;
+      const isPast = item.index < activeIdx;
+
+      ctx.save();
+      const wordCenterX = x + item.width / 2;
+      ctx.translate(wordCenterX, y);
+
+      if (isCurrent) {
+        const popScale = 1.14 + smoothBass * 0.16;
+        ctx.scale(popScale, popScale);
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 35;
+        ctx.fillStyle = col;
+      } else if (isPast) {
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(0,0,0,0.85)";
+        ctx.shadowBlur = 14;
+      } else {
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+      }
+
+      ctx.textAlign = "center";
+      ctx.fillText(item.word, 0, 0);
+      ctx.restore();
+
+      x += item.width;
+    });
+  });
+
+  // Subtitle terminal pill underneath kinetic lyrics
+  ctx.font = "700 24px 'JetBrains Mono'";
+  const pillW = Math.min(1600, ctx.measureText(sc.sub).width + 60);
+  const pillY = startY + lines.length * lineHeight + 18;
+  ctx.fillStyle = "rgba(10, 12, 20, 0.9)";
+  ctx.strokeStyle = col;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(W/2 - pillW/2, pillY - 34, pillW, 52, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = col;
+  ctx.textAlign = "center";
+  ctx.fillText(sc.sub, W/2, pillY);
+
+  // Bottom 808 Audio Spectrum Bars
+  if (freqData) {
+    const nBars = 80, bw = W / nBars;
+    for (let i = 0; i < nBars; i++) {
+      const v = freqData[i] / 255;
+      const bh = v * 130;
+      ctx.fillStyle = i % 2 === 0 ? col : "rgba(255,255,255,0.2)";
+      ctx.fillRect(i * bw + 3, H - bh, bw - 6, bh);
+    }
+  }
+  ctx.restore();
+}
+
+function fmt(s) {
+  if (!s || isNaN(s)) return "0:00";
+  return `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, '0')}`;
+}
+
+function renderLoop() {
+  requestAnimationFrame(renderLoop);
+  const t = media.currentTime || 0;
+
+  if (analyser && !media.paused) {
+    analyser.getByteFrequencyData(freqData);
+    analyser.getByteTimeDomainData(timeData);
+    let sum = 0;
+    for (let i = 0; i < 10; i++) sum += freqData[i];
+    bass = sum / (10 * 255);
+    smoothBass += (bass - smoothBass) * 0.28;
+  } else {
+    smoothBass *= 0.9;
+  }
+
+  let idx = 0;
+  for (let i = 0; i < SCENES.length; i++) {
+    if (t >= SCENES[i].t) idx = i;
+  }
+  const cur = SCENES[idx];
+  const nxt = SCENES[idx + 1] || { t: 267 };
+  const dur = Math.max(0.4, nxt.t - cur.t);
+  const prog = Math.min(1, Math.max(0, (t - cur.t) / dur));
+
+  ctx.save();
+  const camZoom = 1 + smoothBass * 0.035;
+  ctx.translate(W/2, H/2);
+  ctx.scale(camZoom, camZoom);
+  ctx.translate(-W/2, -H/2);
+
+  renderVisualSetpiece(cur, t, prog);
+  renderKineticLyrics(cur, t, prog);
+
+  ctx.restore();
+
+  if (media.duration) {
+    scrub.value = (t / media.duration) * 100;
+    document.getElementById('time-txt').textContent = `${fmt(t)} / ${fmt(media.duration)}`;
+    document.getElementById('scene-txt').textContent = `MODE: ${cur.mode.toUpperCase()} (${cur.layout.toUpperCase()})`;
+  }
+}
+renderLoop();
+</script>
+</body>
+</html>
