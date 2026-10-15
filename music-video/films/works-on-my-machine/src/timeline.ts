@@ -78,7 +78,7 @@ export const exitOf = (i: number) => {
   const next = i + 1 < LINES.length ? LINES[i + 1].in : TOTAL;
   const hold = Math.max(last + 18, l.end + 6);
   // Before a long instrumental gap or one of the song's holes, the line stays and creeps until the next one.
-  return Math.min(next - 22, i + 1 < LINES.length && next - hold > 150 ? next - 40 : hold);
+  return Math.min(next - 22, i + 1 < LINES.length && next - hold > 90 ? next - 40 : hold);
 };
 
 // Lyrics are the song's words, so they are tracked as kind 'ui' (counted apart from the film's own
