@@ -40,7 +40,12 @@ export const lineSpan = (i: number) => {
 export const DRIFT = 0.4;
 export const drift = (i: number, f: number) => {
   const { from, to } = lineSpan(i);
-  return Math.min(layoutLine(i).maxDrift, DRIFT * (Math.min(Math.max(f, from), to) - from));
+  const L = layoutLine(i);
+  // Use the whole safe width: start up to the left margin, end at the right one, at 0.2-0.4 px/f.
+  const room = L.minDrift + L.maxDrift;
+  const v = Math.max(0.2, Math.min(DRIFT, room / Math.max(1, to - from)));
+  const start = -Math.min(L.minDrift, Math.max(0, v * (to - from) - L.maxDrift));
+  return Math.min(L.maxDrift, start + v * (Math.min(Math.max(f, from), to) - from));
 };
 /** Kept for callers that scale about the line: lines no longer scale. */
 export const creep = (_i: number, _f: number) => 1;

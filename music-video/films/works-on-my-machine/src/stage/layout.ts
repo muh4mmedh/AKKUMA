@@ -43,6 +43,7 @@ export type LineLayout = {
   rows: number;
   slot: { x: number; y: number; afterK: number; inLine: boolean }; // baseline-left of the comma slot
   maxDrift: number; // furthest right drift that keeps the line inside the safe margins
+  minDrift: number; // furthest left drift (as a positive number) that keeps it inside them
   cx: number; // block centre, for the creep
   cy: number;
   top: number; // block top / bottom (ink-ish), for masks
@@ -123,6 +124,7 @@ export const layoutLine = (i: number): LineLayout => {
   const out: LineLayout = {
     i, mode, size, role, words, rows: n, slot,
     maxDrift: Math.max(0, W - 96 - Math.max(...words.map((w) => w.x + w.w)) - (slotK < 0 ? size * 0.5 : 0)),
+    minDrift: Math.max(0, Math.min(...words.map((w) => w.x)) - 96),
     cx: mode === 'drum' ? W / 2 : LEFT, cy, // the creep scales a left-aligned line about its anchor
     top: firstBase - size * 0.8, bottom: firstBase + (n - 1) * lead + size * 0.3,
   };
