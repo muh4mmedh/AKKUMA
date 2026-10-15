@@ -22,7 +22,7 @@ const freq = fs.readFileSync(freqPath);
 const totalFrames = freq.length / BINS;
 const duration = totalFrames / fps;
 
-const browser = await chromium.launch({ args: ['--disable-gpu', '--font-render-hinting=none'] });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader', '--font-render-hinting=none'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 // Fonts are installed locally; skip the Google Fonts request.
 await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());

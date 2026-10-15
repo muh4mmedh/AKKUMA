@@ -7,6 +7,7 @@ a frame-exact 1080p60 MP4.
 | --- | --- |
 | `gemini/index.html` | The page Gemini wrote, saved unchanged. |
 | `claude/` | The version built from scratch: `index.html` + `video.js`, with `lyrics.js` (per-word timings) and `beats.js` (beat grid). |
+| `claude-3d/` | The cinematic cut: the same synced lyrics and scenes as holographic panels over WebGL shader worlds (synthwave horizon, neon city flyover, server-rack corridor, hyperspace tunnel, nebula, spotlight void, sunrise), with bloom, chromatic aberration and glitch transitions. |
 | `render.mjs` | Headless-Chromium renderer that pipes frames into ffmpeg. |
 | `tools/` | `align.py` (lyrics ↔ Whisper timing), `beats.py` (beat tracking), `stills.mjs` (review frames). |
 
@@ -14,6 +15,16 @@ a frame-exact 1080p60 MP4.
 
 Open `claude/index.html`, click **Load song**, pick the MP3, and press **Play**
 (`space` toggles play/pause, `H` hides the UI, `←`/`→` seek 5 s).
+
+## The 3D cut (`claude-3d/`)
+
+`claude/video.js` runs in `LAYER_MODE`: it draws lyrics, scenes and the status bars onto a
+transparent canvas. `claude-3d/world.js` then renders the world shader at half resolution,
+crossfades worlds at section changes, composites the layer with a slight floating tilt and a
+dark readability halo, and adds bloom, chromatic aberration, glitch slices, scanlines and grain.
+Camera travel speed follows the song: slow in the verses, accelerating through the pre-chorus,
+fastest in the choruses. Rendering uses Chromium's software WebGL (SwiftShader), about 0.5 s
+per frame, so the full song renders at 1080p30.
 
 ## How the Claude version is synced
 
@@ -37,6 +48,7 @@ python3 tools/analyze.py a44.f32 60 freq60.bin   # 256 bytes per frame
 # 2. render a frame range (run several ranges in parallel, one per core)
 node render.mjs claude/index.html native freq60.bin 60 0 16077 video.mp4
 node render.mjs gemini/index.html gemini freq60.bin 60 0 16077 video.mp4
+node render.mjs claude-3d/index.html native freq30.bin 30 0 8039 video.mp4   # 3D cut, 30 fps
 
 # 3. add the audio
 ffmpeg -i video.mp4 -i audio.mp3 -map 0:v -map 1:a -c:v copy -c:a aac -shortest out.mp4

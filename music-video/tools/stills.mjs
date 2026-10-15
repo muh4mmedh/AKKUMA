@@ -9,7 +9,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_PATH || '/opt/node22/lib/nod
 const [pagePath, freqPath, outDir, ...ts] = process.argv.slice(2);
 const freq = fs.readFileSync(freqPath);
 fs.mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch({ args: ['--disable-gpu'] });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 page.on('pageerror', e => console.error('PAGE ERROR:', e.message));
 page.on('console', m => { if (m.type() === 'error') console.error('CONSOLE:', m.text()); });

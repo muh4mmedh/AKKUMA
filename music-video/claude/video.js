@@ -7,7 +7,9 @@
 (() => {
 'use strict';
 const W = 1920, H = 1080;
-const cv = document.getElementById('c');
+// LAYER_MODE: draw lyrics/scenes/chrome on a transparent canvas for the WebGL compositor (claude-3d/).
+const LAYER = !!window.LAYER_MODE;
+const cv = document.getElementById(LAYER ? 'layer' : 'c');
 const ctx = cv.getContext('2d');
 const L = window.LYRICS, B = window.BEATS;
 const SANS = "'Inter Display', 'Inter', system-ui, sans-serif";
@@ -90,7 +92,7 @@ function T(s, x, y, size, color, o = {}) {
 }
 function panel(x, y, w, h, title, o = {}) {
   ctx.save();
-  ctx.fillStyle = o.bg || 'rgba(13,15,22,0.94)'; rr(x, y, w, h, 16); ctx.fill();
+  ctx.fillStyle = o.bg || (LAYER ? 'rgba(8,10,18,0.62)' : 'rgba(13,15,22,0.94)'); rr(x, y, w, h, 16); ctx.fill();
   ctx.strokeStyle = o.border || 'rgba(255,255,255,0.09)'; ctx.lineWidth = 2; ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.035)'; rr(x, y, w, 40, [16, 16, 0, 0]); ctx.fill();
   ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x + 24 + i * 20, y + 20, 6, 0, 7); ctx.fill(); });
@@ -1151,7 +1153,7 @@ function chrome(t, sec, a, freq, dim) {
   }
   // tmux-style bottom bar
   const y = H - 46;
-  ctx.fillStyle = '#0d0f15'; ctx.fillRect(0, y, W, 46);
+  ctx.fillStyle = LAYER ? 'rgba(6,8,14,0.78)' : '#0d0f15'; ctx.fillRect(0, y, W, 46);
   ctx.fillStyle = rgba(a, 0.9); ctx.fillRect(0, y, W * clamp(t / SONG_END), 3);
   ctx.fillStyle = a; ctx.fillRect(0, y + 3, 190, 43);
   T(' prod-api ', 95, y + 32, 22, '#0b0d12', { mono: true, w: 800, align: 'center' });
@@ -1194,12 +1196,12 @@ function renderFrame(t, freq) {
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.shadowBlur = 0;
-  ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+  if (LAYER) ctx.clearRect(0, 0, W, H); else { ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H); }
   ctx.translate(sx, sy);
 
   // background glow + dot grid
   const bridge = sec === 'bridge';
-  if (!bridge) {
+  if (!bridge && !LAYER) {
     const g = ctx.createRadialGradient(W / 2, 640, 40, W / 2, 640, 1000);
     g.addColorStop(0, rgba(a, 0.16 + 0.1 * b.pulse * (0.4 + ch))); g.addColorStop(1, rgba(a, 0));
     ctx.fillStyle = g; ctx.fillRect(-60, -60, W + 120, H + 120);
@@ -1233,6 +1235,13 @@ function renderFrame(t, freq) {
   chrome(t, sec, a, freq, dimChrome);
 
   // post: section-change glitch, scanlines, grain, vignette, fades
+  let glitchK = 0, glitchSeed = 0;
+  for (const st of SECTION_STARTS) {
+    const d0 = t - (st - 0.04);
+    if (d0 >= 0 && d0 < 0.3) { glitchK = 1 - d0 / 0.3; glitchSeed = Math.floor(st * 100) + Math.floor(d0 * 30) * 13; }
+  }
+  const info = { sec, a, ch, bp: b.pulse, down: b.down, li, si, sx, sy, glitch: glitchK, glitchSeed };
+  if (LAYER) return info;
   for (const st of SECTION_STARTS) {
     const d = t - (st - 0.04);
     if (d >= 0 && d < 0.3) {
@@ -1255,8 +1264,10 @@ function renderFrame(t, freq) {
   const fadeIn = 1 - clamp(t / 0.6), fadeOut = clamp((t - 265.8) / 1.8);
   const blackout = Math.max(fadeIn, fadeOut);
   if (blackout > 0) { ctx.fillStyle = `rgba(0,0,0,${blackout})`; ctx.fillRect(0, 0, W, H); }
+  return info;
 }
-window.renderFrame = renderFrame;
+window.renderLayer = renderFrame;
+if (!LAYER) window.renderFrame = renderFrame;
 
 // ───────────────────────── live player ─────────────────────────
 const audio = new Audio();
@@ -1295,8 +1306,8 @@ if (ui.file) {
 function loop() {
   requestAnimationFrame(loop);
   if (analyser) analyser.getByteFrequencyData(fbuf);
-  renderFrame(audio.currentTime || 0, fbuf);
+  window.renderFrame(audio.currentTime || 0, fbuf);
   if (ui.time) { const s = audio.currentTime || 0; ui.time.textContent = `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
 }
-document.fonts.ready.then(() => { renderFrame(0, null); requestAnimationFrame(loop); });
+document.fonts.ready.then(() => { window.renderFrame(0, null); requestAnimationFrame(loop); });
 })();
