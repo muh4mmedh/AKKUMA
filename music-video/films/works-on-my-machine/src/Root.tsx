@@ -1,6 +1,8 @@
 import React from 'react';
 import { Composition, Folder, Still } from 'remotion';
 import { ACTS } from './acts/Acts';
+import { Test3D } from './mv/Test3D';
+import { MV } from './mv/MV';
 import { C, U } from './brand/tokens';
 import { Film, FilmProps } from './Film';
 import { FilmSub, subMetadata } from './FilmSub';
@@ -27,6 +29,8 @@ export const RemotionRoot: React.FC = () => (
   <>
     <Composition id="Film" component={Film} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ audit: false } as FilmProps} />
     <Composition id="FilmSub" component={FilmSub} durationInFrames={TOTAL} fps={FPS} width={W} height={H} defaultProps={{ groups: [] as number[] }} calculateMetadata={subMetadata} />
+    <Composition id="MV" component={MV} durationInFrames={TOTAL} fps={FPS} width={W} height={H} />
+    <Composition id="Test3D" component={Test3D} durationInFrames={240} fps={FPS} width={W} height={H} />
     <Folder name="Acts">
       {ACTS.map(({ name, Comp }, i) => (
         <Composition key={name} id={`Act${i + 1}`} component={solo(Comp)} durationInFrames={ACT[name].dur} fps={FPS} width={W} height={H} defaultProps={{ audit: false } as FilmProps} />
