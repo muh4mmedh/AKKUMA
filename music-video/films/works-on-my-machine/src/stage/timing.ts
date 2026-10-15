@@ -32,10 +32,10 @@ export const lineSpan = (i: number) => {
   return { from, to: exitPlan(i).cleared };
 };
 
-/** Slow push on a resting line (nothing sits still > 48 f): 1 -> 1.025 across the line's life. */
+/** Slow push on a resting line (nothing sits still > 48 f): 1 -> 1.08 across the line's life (~0.3 px/f at the edges). */
 export const creep = (i: number, f: number) => {
   const { from, to } = lineSpan(i);
-  return lmix(1, 1.025, prog(f, from, to, E.dolly));
+  return lmix(1, 1.08, prog(f, from, to, E.linear));
 };
 
 // ── The chorus drum ─────────────────────────────────────────────────────────────────────────

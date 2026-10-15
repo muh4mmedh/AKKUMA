@@ -41,8 +41,8 @@ export const U = Math.min(W, H) / 1080;
 
 // One token per role, reused everywhere, so nothing is "almost matched" (size in px at 1080p).
 export const TYPE = {
-  lyric: { size: 104, weight: 600, track: -0.03, lead: 1.04 }, // a sung line, one at a time
-  slam: { size: 148, weight: 700, track: -0.04, lead: 0.96 }, // chorus lines and the end-card title
+  lyric: { size: 128, weight: 600, track: -0.03, lead: 1.02 }, // a sung line, one at a time, left-aligned on the eye line
+  slam: { size: 168, weight: 700, track: -0.04, lead: 0.96 }, // chorus lines (centred on the drum) and the end-card title
   hero: { size: 300, weight: 700, track: -0.05, lead: 0.9 }, // the blur-swap's giant words
   secondary: { size: 46, weight: 500, track: -0.01, lead: 1.15 }, // labels that carry meaning (swarm, merge)
   code: { size: 54, weight: 500, track: 0, lead: 1.3 }, // the config file and terminal (JetBrains Mono)

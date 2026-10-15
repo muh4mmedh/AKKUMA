@@ -1,7 +1,7 @@
 // Lyric layout: where every word of every line sits at rest, and where the comma's slot is.
 // Measured against the loaded font (call under <FontGate>), cached per line.
 import { COMMA } from '../brand/Mark';
-import { TYPE } from '../brand/tokens';
+import { FONT, TYPE } from '../brand/tokens';
 import { measureTracked } from '../lib/measure';
 import { LINES } from '../song';
 import { H, W } from '../timeline';
@@ -25,6 +25,7 @@ export const MODE: Mode[] = [
 
 export type Word = {
   k: number; // index in the line
+  mono: boolean; // a code word the song names (set in the mono)
   text: string; // as drawn (a comma that is the device's slot is removed)
   frame: number; // sung frame
   x: number; // left edge, frame px (at rest, before any creep)
@@ -48,7 +49,12 @@ export type LineLayout = {
 };
 
 const cache = new Map<number, LineLayout>();
-const MAX_W = 1640;
+const MAX_W = 1600;
+/** Left edge of a sung line: lines grow from one fixed anchor, like typing (drum lines stay centred). */
+export const LEFT = 160;
+/** Words the song names that are code: set in the mono, same size, so the lines carry the dev world. */
+const CODEWORDS = new Set(['8080', 'docker', 'gpu', 'api', 'localhost', 'react', 'useeffect', 'readme', 'any', 'prod', 'main', '500s', 'hotfix', 'dns', "ssh'd", 'root', '.env', 'git', 'cors', 'cpu']);
+const isCode = (w: string, i: number) => { const c = w.toLowerCase().replace(/^["“]+|[,.!?;:"”…—]+$/g, ''); return CODEWORDS.has(c) || (c === 'go' && i === 7); };
 
 const centreY = (mode: Mode) => (mode === 'eye' ? 790 : mode === 'drum' ? 600 : 560);
 
@@ -65,9 +71,10 @@ export const layoutLine = (i: number): LineLayout => {
   const slotK = i >= 1 && i <= 42 ? line.words.findIndex(([w]) => /,["”]?$/.test(w)) : -1;
   const texts = line.words.map(([w], k) => (k === slotK ? w.replace(/,(["”]?)$/, '$1') : w));
 
+  const monos = texts.map((s) => isCode(s, i));
   const lay = (size: number) => {
     const space = measureTracked(' ', size, t.weight, t.track);
-    const ws = texts.map((s, k) => measureTracked(s, size, t.weight, t.track) + (k === slotK ? COMMA.adv * size : 0));
+    const ws = texts.map((s, k) => measureTracked(s, size, monos[k] ? 500 : t.weight, monos[k] ? -0.02 : t.track, monos[k] ? FONT.mono : FONT.text) + (k === slotK ? COMMA.adv * size : 0));
     const total = ws.reduce((a, b) => a + b, 0) + space * (ws.length - 1);
     // Balanced wrap into the fewest rows (<= 2) with similar widths: no orphans.
     for (let rows = 1; rows <= 2; rows++) {
@@ -97,9 +104,9 @@ export const layoutLine = (i: number): LineLayout => {
   const firstBase = cy - ((n - 1) * lead) / 2 + size * 0.34;
   const words: Word[] = [];
   res.rowsOf.forEach((r, ri) => {
-    let x = (W - res!.widths[ri]) / 2;
+    let x = mode === 'drum' ? (W - res!.widths[ri]) / 2 : LEFT;
     r.forEach((k) => {
-      words.push({ k, text: texts[k], frame: line.words[k][1], x, y: firstBase + ri * lead, w: res!.ws[k], slot: k === slotK });
+      words.push({ k, mono: monos[k], text: texts[k], frame: line.words[k][1], x, y: firstBase + ri * lead, w: res!.ws[k], slot: k === slotK });
       x += res!.ws[k] + res!.space;
     });
   });
@@ -114,7 +121,7 @@ export const layoutLine = (i: number): LineLayout => {
   }
   const out: LineLayout = {
     i, mode, size, role, words, rows: n, slot,
-    cx: W / 2, cy,
+    cx: mode === 'drum' ? W / 2 : LEFT, cy, // the creep scales a left-aligned line about its anchor
     top: firstBase - size * 0.8, bottom: firstBase + (n - 1) * lead + size * 0.3,
   };
   cache.set(i, out);

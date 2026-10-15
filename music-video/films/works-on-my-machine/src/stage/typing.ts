@@ -13,7 +13,7 @@ const TOKENS: [number, number, number][] = [
   [2, 9, 14], //  8080
   [3, 0, 1], // }
 ];
-const FIRST_BEAT = 2;
+const FIRST_BEAT = 0;
 const CHAR = 2;
 
 /** Frame at which character `col` of config row `row` appears. */

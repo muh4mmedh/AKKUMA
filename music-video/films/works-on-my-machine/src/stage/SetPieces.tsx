@@ -94,7 +94,7 @@ export const Merge: React.FC<{ f: number }> = ({ f }) => {
     );
   };
   return (
-    <div style={{ position: 'absolute', left: 0, top: 0, width: bw, height: bh, opacity: o, transformOrigin: `${bw / 2}px ${bh / 2}px`, transform: `translate(${cx - bw / 2}px, ${cy - bh / 2}px) scale(${k.toFixed(4)})`, borderRadius: 24, background: mixColor(C.paper, C.mist, press), overflow: 'hidden', boxShadow: '0 30px 90px rgba(0,0,0,0.35)' }}>
+    <div style={{ position: 'absolute', left: 0, top: 0, width: bw, height: bh, opacity: o, transformOrigin: `${bw / 2}px ${bh / 2}px`, transform: `translate(${cx - bw / 2}px, ${cy - bh / 2}px) scale(${k.toFixed(4)})`, borderRadius: 24, background: mixColor(C.paper, C.mist, press), overflow: 'hidden' }}>
       {caption('Merge pull request', -out * size * 0.6, 1 - out)}
       {caption('Merged', (1 - inn) * size * 0.6, inn)}
     </div>
@@ -117,7 +117,7 @@ export const Layers: React.FC<{ f: number }> = ({ f }) => {
   const punch = 1 + 0.015 * hitPulse(f - (coll + 6), 2, 6);
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: o, perspective: 2200, perspectiveOrigin: '960px 330px' }}>
-      <div style={{ position: 'absolute', left: 960 - w / 2, top: 330 - h / 2, width: w, height: h, transformStyle: 'preserve-3d', transform: `scale(${punch}) rotateX(${(14 * turn).toFixed(3)}deg) rotateY(${(-28 * turn).toFixed(3)}deg)` }}>
+      <div style={{ position: 'absolute', left: 960 - w / 2, top: 330 - h / 2, width: w, height: h, transformStyle: 'preserve-3d', transform: `scale(${punch}) rotateX(${(14 * turn).toFixed(3)}deg) rotateY(${(-28 * turn + 0.05 * turn * (f - s)).toFixed(3)}deg)` }}>
         {names.map((name, i) => {
           const sp = prog(f, sep + stagger(i, n, 12), sep + stagger(i, n, 12) + 24, E.out) * (1 - collapse);
           const z = i * 90 * sp;
@@ -147,7 +147,7 @@ export const Pipeline: React.FC<{ f: number; day: number }> = ({ f, day }) => {
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: o }}>
       {steps.map((s, k) => {
-        const x = 480 + k * 320, y = 400;
+        const x = 600 + k * 300, y = 420;
         const begin = k === 0 ? start + 6 : doneAt[k - 1];
         const done = f >= doneAt[k] && !(k === 3 && f >= undo);
         const p = prog(f, doneAt[k], doneAt[k] + 8, E.out);
@@ -178,7 +178,7 @@ export const Cpu: React.FC<{ f: number; day: number }> = ({ f, day }) => {
   const from = l.in - 8, to = exitPlan(58).cleared;
   const o = window_(f, from, to);
   if (o <= 0) return null;
-  const n = 16, bw = 52, gap = 22, hMax = 320, base = 560;
+  const n = 16, bw = 52, gap = 22, hMax = 300, base = 610;
   const x0 = 960 - (n * bw + (n - 1) * gap) / 2;
   const ink = mixColor(C.paper, C.inkDay, day), line = mixColor(C.line, C.lineDay, day), lit = mixColor(C.paper, C.mute, day);
   return (

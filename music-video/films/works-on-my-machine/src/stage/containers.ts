@@ -41,7 +41,8 @@ export const cardPose = (f: number): Pose | null => {
   // Intro: centred from frame 0; pushed up and off on "push".
   if (f < CUE.push + 20) {
     const q = prog(f, CUE.push - 1, CUE.push + 19, E.in);
-    return lifted(centred(), -q * 760);
+    // A slow push from frame 0 so the opening is never still (hook): 0.94 -> 1.0 by the first sung word.
+    return lifted(centred(lmix(1.08, 1.16, prog(f, 0, LINES[0].in, E.linear))), -q * 760);
   }
   if (f < BRIDGE.in) return null;
   // Bridge: drops in, the isolating push into the slot, back out once the comma is home, then pinned.
@@ -77,7 +78,7 @@ export const terminalRect = (f: number): Rect => {
   const pc = pinned();
   const from: Rect = { x: pc.x, y: pc.y, w: CARD.w * pc.k, h: cardH() * pc.k, r: 24 * pc.k, k: pc.k };
   const full: Rect = { x: TERM.x, y: TERM.y, w: TERM.w, h: TERM.h, r: 22, k: 1 };
-  const pinK = 0.3;
+  const pinK = 0.45;
   const pin: Rect = { x: 96, y: 64, w: TERM.w * pinK, h: TERM.h * pinK, r: 22 * pinK, k: pinK };
   const m = prog(f, MORPH.from, MORPH.from + MORPH.dur, E.whip);
   const d = prog(f, TERM_PIN.from, TERM_PIN.from + TERM_PIN.dur, E.whip);

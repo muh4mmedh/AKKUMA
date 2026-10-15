@@ -1,7 +1,6 @@
 import React from 'react';
 import { C, FONT, typeStyle } from '../brand/tokens';
 import { E, clamp, prog } from '../lib/anim';
-import { mixColor } from '../lib/color';
 import { baselineOf } from '../lib/measure';
 import { BEATS, LINES } from '../song';
 import { ACT, CUE } from '../timeline';
@@ -9,13 +8,19 @@ import { BRIDGE, CARD, cardBase, cardH, cardPose, CODE, CONFIG_LINES, DIFF, MORP
 import { typedCols, TYPED_DONE } from './typing';
 
 const beatIdx = (f: number) => { let i = 0; while (i + 1 < BEATS.length && BEATS[i + 1] <= f) i++; return i; };
-/** A caret that blinks with the song: on for the first half of each beat. */
-const caretOn = (f: number) => { const i = beatIdx(f); return f - BEATS[i] < (BEATS[Math.min(i + 1, BEATS.length - 1)] - BEATS[i]) / 2; };
+/** A caret that blinks with the song: on for the first half of each beat, each edge a 5 f fade (no 1-frame pop). */
+const caretAlpha = (f: number) => {
+  const i = beatIdx(f);
+  const len = BEATS[Math.min(i + 1, BEATS.length - 1)] - BEATS[i] || 29;
+  const t = f - BEATS[i];
+  return Math.min(prog(t, -1, 4, E.smooth), 1 - prog(t, len / 2 - 2, len / 2 + 3, E.smooth));
+};
+const caretOn = (f: number) => caretAlpha(f) > 0.001;
 
 const surface = (r: number): React.CSSProperties => ({
   background: C.ink2,
   borderRadius: r,
-  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.10), 0 30px 90px rgba(0,0,0,0.35)`,
+  boxShadow: `inset 0 1px 0 rgba(255,255,255,0.10)`,
   border: `1.5px solid ${C.line}`,
 });
 
@@ -53,7 +58,7 @@ export const ConfigCard: React.FC<{ f: number }> = ({ f }) => {
         <CodeRow key={r} text={s.slice(0, cols[r])} y={cardBase(r)} dim={r === 1 ? 1 : p.dim} />
       ))}
       {caret && (
-        <div style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: CODE.size * 1.08, background: C.paper, transform: `translate(${CARD.pad + caret.c * mono}px, ${cardBase(caret.r) - CODE.size * 0.86}px)` }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: CODE.size * 1.08, background: C.paper, opacity: f < TYPED_DONE + 4 && intro ? 1 : caretAlpha(f), transform: `translate(${CARD.pad + caret.c * mono}px, ${cardBase(caret.r) - CODE.size * 0.86}px)` }} />
       )}
     </div>
   );
@@ -72,7 +77,7 @@ const typedLine = (i: number, f: number) => {
 };
 
 /** ui-container-morph: the pinned config card becomes the terminal where the fix is committed. */
-export const Terminal: React.FC<{ f: number; day: number }> = ({ f, day }) => {
+export const Terminal: React.FC<{ f: number; day?: number }> = ({ f }) => {
   if (f < MORPH.from || f > ACT.end.from + 40) return null;
   const r = terminalRect(f);
   const oldOut = 1 - prog(f, MORPH.from, MORPH.from + 12, E.smooth);
@@ -90,7 +95,7 @@ export const Terminal: React.FC<{ f: number; day: number }> = ({ f, day }) => {
   const t54 = typedLine(54, f), t55 = typedLine(55, f);
   const done54 = f > l54.words[l54.words.length - 1][1] + 14;
   const done55 = f > l55.words[l55.words.length - 1][1] + 14;
-  const caretAt = (n: number) => (caretOn(f) ? <span style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: size * 1.08, background: C.paper, transform: `translate(${(n + 2) * mono}px, ${-size * 0.08}px)` }} /> : null);
+  const caretAt = (n: number) => (caretOn(f) ? <span style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: size * 1.08, background: C.paper, opacity: caretAlpha(f), transform: `translate(${(n + 2) * mono}px, ${-size * 0.08}px)` }} /> : null);
   const rows: React.ReactNode[] = [row(DIFF, 0, C.paper)];
   if (f >= l54.in - 30) rows.push(row(`$ ${t54}`, 1, C.paper, !done54 ? caretAt(t54.length) : null));
   if (done54) rows.push(row('[main 9c8d7e6] final fix for real this time', 2, C.mute));
@@ -103,7 +108,7 @@ export const Terminal: React.FC<{ f: number; day: number }> = ({ f, day }) => {
     </div>
   ));
   return (
-    <div style={{ position: 'absolute', left: 0, top: 0, width: r.w, height: r.h, transform: `translate(${r.x.toFixed(3)}px, ${r.y.toFixed(3)}px)`, ...surface(r.r), opacity: gone, overflow: 'hidden', filter: day > 0 ? `drop-shadow(0 20px 60px ${mixColor(C.ink, C.paper, 0.75)})` : undefined }}>
+    <div style={{ position: 'absolute', left: 0, top: 0, width: r.w, height: r.h, transform: `translate(${r.x.toFixed(3)}px, ${r.y.toFixed(3)}px)`, ...surface(r.r), opacity: gone, overflow: 'hidden' }}>
       {oldOut > 0 && <div style={{ opacity: oldOut }}>{cardRows}</div>}
       <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `scale(${r.k.toFixed(5)})`, opacity: newIn }}>{rows}</div>
     </div>

@@ -1,5 +1,5 @@
 import React from 'react';
-import { C, TYPE, typeStyle } from '../brand/tokens';
+import { C, FONT, TYPE, typeStyle } from '../brand/tokens';
 import { arrive, blurIn, blurOut, clamp, depart, E, lmix, mix, prog } from '../lib/anim';
 import { mixColor } from '../lib/color';
 import { baselineOf, measureTracked } from '../lib/measure';
@@ -16,12 +16,13 @@ export const tones = (day: number) => ({
 
 const wordSpan = (L: LineLayout, w: Word, style: React.CSSProperties) => {
   const t = TYPE[L.role];
-  const base = baselineOf(L.size, t.weight, 1);
+  const fam = w.mono ? FONT.mono : FONT.text;
+  const base = baselineOf(L.size, w.mono ? 500 : t.weight, 1, fam);
   return (
     <span
       key={w.k}
       data-text={`line${L.i}`}
-      style={{ ...typeStyle(L.role, L.size), lineHeight: 1, position: 'absolute', left: 0, top: 0, ...style, transform: `translate(${w.x.toFixed(3)}px, ${(w.y - base).toFixed(3)}px) ${style.transform ?? ''}` }}
+      style={{ ...typeStyle(L.role, L.size), ...(w.mono ? { fontFamily: FONT.mono, fontWeight: 500, letterSpacing: '-0.02em' } : {}), lineHeight: 1, position: 'absolute', left: 0, top: 0, ...style, transform: `translate(${w.x.toFixed(3)}px, ${(w.y - base).toFixed(3)}px) ${style.transform ?? ''}` }}
     >
       {w.text}
     </span>
