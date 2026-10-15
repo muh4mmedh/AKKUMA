@@ -1,0 +1,7910 @@
+{
+ "fps": 60,
+ "bpm": 120,
+ "total": 16076,
+ "acts": {
+  "intro": {
+   "from": 0,
+   "dur": 1690
+  },
+  "verse1": {
+   "from": 1690,
+   "dur": 2844
+  },
+  "pre": {
+   "from": 4534,
+   "dur": 933
+  },
+  "chorus": {
+   "from": 5467,
+   "dur": 2374
+  },
+  "verse2": {
+   "from": 7841,
+   "dur": 2909
+  },
+  "bridge": {
+   "from": 10750,
+   "dur": 800
+  },
+  "final": {
+   "from": 11550,
+   "dur": 2477
+  },
+  "outro": {
+   "from": 14027,
+   "dur": 1706
+  },
+  "end": {
+   "from": 15733,
+   "dur": 343
+  }
+ },
+ "cue": {
+  "push": 1196,
+  "land": 1229,
+  "wait": 10756,
+  "flood": 10931,
+  "home": 11001,
+  "rebuild": 11342,
+  "dawn": 14630,
+  "wait2": 14726,
+  "cpu": 15098,
+  "end": 16075
+ },
+ "events": [
+  {
+   "f": 9,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret0"
+  },
+  {
+   "f": 38,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret1"
+  },
+  {
+   "f": 68,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type0.0"
+  },
+  {
+   "f": 68,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret2"
+  },
+  {
+   "f": 97,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret3"
+  },
+  {
+   "f": 127,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type1.0"
+  },
+  {
+   "f": 127,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret4"
+  },
+  {
+   "f": 156,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret5"
+  },
+  {
+   "f": 185,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type1.9"
+  },
+  {
+   "f": 185,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret6"
+  },
+  {
+   "f": 215,
+   "kind": "tick",
+   "weight": 0.1,
+   "pan": 0,
+   "variant": "crisp",
+   "id": "intro:caret7"
+  },
+  {
+   "f": 244,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type1.19"
+  },
+  {
+   "f": 246,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick8"
+  },
+  {
+   "f": 276,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick9"
+  },
+  {
+   "f": 304,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type2.0"
+  },
+  {
+   "f": 306,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick10"
+  },
+  {
+   "f": 336,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick11"
+  },
+  {
+   "f": 364,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type2.9"
+  },
+  {
+   "f": 366,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick12"
+  },
+  {
+   "f": 396,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick13"
+  },
+  {
+   "f": 424,
+   "kind": "key",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:type3.0"
+  },
+  {
+   "f": 426,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick14"
+  },
+  {
+   "f": 457,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick15"
+  },
+  {
+   "f": 487,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick16"
+  },
+  {
+   "f": 517,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick17"
+  },
+  {
+   "f": 547,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick18"
+  },
+  {
+   "f": 577,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick19"
+  },
+  {
+   "f": 607,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick20"
+  },
+  {
+   "f": 638,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick21"
+  },
+  {
+   "f": 667,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick22"
+  },
+  {
+   "f": 671,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line0w0"
+  },
+  {
+   "f": 697,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick23"
+  },
+  {
+   "f": 726,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick24"
+  },
+  {
+   "f": 757,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick25"
+  },
+  {
+   "f": 780,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line0w1"
+  },
+  {
+   "f": 787,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick26"
+  },
+  {
+   "f": 818,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick27"
+  },
+  {
+   "f": 849,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick28"
+  },
+  {
+   "f": 879,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick29"
+  },
+  {
+   "f": 909,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick30"
+  },
+  {
+   "f": 939,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick31"
+  },
+  {
+   "f": 952,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line0w2"
+  },
+  {
+   "f": 968,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick32"
+  },
+  {
+   "f": 995,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line0w3"
+  },
+  {
+   "f": 1000,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick33"
+  },
+  {
+   "f": 1030,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick34"
+  },
+  {
+   "f": 1032,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line0w4"
+  },
+  {
+   "f": 1057,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line0w5"
+  },
+  {
+   "f": 1059,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick35"
+  },
+  {
+   "f": 1089,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick36"
+  },
+  {
+   "f": 1119,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick37"
+  },
+  {
+   "f": 1140,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line1w0"
+  },
+  {
+   "f": 1149,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick38"
+  },
+  {
+   "f": 1179,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick39"
+  },
+  {
+   "f": 1196,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line1w1"
+  },
+  {
+   "f": 1196,
+   "kind": "whoosh",
+   "weight": 1,
+   "pan": 0,
+   "apexFrac": 0.5,
+   "id": "intro:push"
+  },
+  {
+   "f": 1207,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick40"
+  },
+  {
+   "f": 1219,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line1w2"
+  },
+  {
+   "f": 1229,
+   "kind": "land",
+   "weight": 1,
+   "pan": 0,
+   "id": "intro:comma-lands"
+  },
+  {
+   "f": 1239,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick41"
+  },
+  {
+   "f": 1269,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick42"
+  },
+  {
+   "f": 1296,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line2w0"
+  },
+  {
+   "f": 1299,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick43"
+  },
+  {
+   "f": 1329,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick44"
+  },
+  {
+   "f": 1359,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick45"
+  },
+  {
+   "f": 1380,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line3w0"
+  },
+  {
+   "f": 1389,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick46"
+  },
+  {
+   "f": 1419,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick47"
+  },
+  {
+   "f": 1444,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line3w1"
+  },
+  {
+   "f": 1449,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick48"
+  },
+  {
+   "f": 1463,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line3w2"
+  },
+  {
+   "f": 1479,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick49"
+  },
+  {
+   "f": 1487,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line3w3"
+  },
+  {
+   "f": 1509,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick50"
+  },
+  {
+   "f": 1514,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line3w4"
+  },
+  {
+   "f": 1539,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick51"
+  },
+  {
+   "f": 1569,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick52"
+  },
+  {
+   "f": 1599,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick53"
+  },
+  {
+   "f": 1629,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "intro:tick54"
+  },
+  {
+   "f": 1658,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick55"
+  },
+  {
+   "f": 1669,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "intro:line4w0"
+  },
+  {
+   "f": 1687,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "intro:tick56"
+  },
+  {
+   "f": 1696,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w0"
+  },
+  {
+   "f": 1717,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick57"
+  },
+  {
+   "f": 1722,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line4w1"
+  },
+  {
+   "f": 1742,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w1"
+  },
+  {
+   "f": 1747,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick58"
+  },
+  {
+   "f": 1776,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick59"
+  },
+  {
+   "f": 1806,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick60"
+  },
+  {
+   "f": 1834,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w2"
+  },
+  {
+   "f": 1836,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick61"
+  },
+  {
+   "f": 1846,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w3"
+  },
+  {
+   "f": 1865,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick62"
+  },
+  {
+   "f": 1883,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w4"
+  },
+  {
+   "f": 1895,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick63"
+  },
+  {
+   "f": 1909,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w5"
+  },
+  {
+   "f": 1917,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w6"
+  },
+  {
+   "f": 1924,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick64"
+  },
+  {
+   "f": 1945,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line5w7"
+  },
+  {
+   "f": 1954,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick65"
+  },
+  {
+   "f": 1969,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w0"
+  },
+  {
+   "f": 1982,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick66"
+  },
+  {
+   "f": 1999,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w1"
+  },
+  {
+   "f": 2013,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick67"
+  },
+  {
+   "f": 2036,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w2"
+  },
+  {
+   "f": 2043,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick68"
+  },
+  {
+   "f": 2063,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w3"
+  },
+  {
+   "f": 2070,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick69"
+  },
+  {
+   "f": 2086,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w4"
+  },
+  {
+   "f": 2102,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick70"
+  },
+  {
+   "f": 2111,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w5"
+  },
+  {
+   "f": 2132,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick71"
+  },
+  {
+   "f": 2140,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w6"
+  },
+  {
+   "f": 2161,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick72"
+  },
+  {
+   "f": 2174,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line6w7"
+  },
+  {
+   "f": 2191,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick73"
+  },
+  {
+   "f": 2215,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w0"
+  },
+  {
+   "f": 2220,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick74"
+  },
+  {
+   "f": 2230,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w1"
+  },
+  {
+   "f": 2245,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w2"
+  },
+  {
+   "f": 2250,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick75"
+  },
+  {
+   "f": 2277,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w3"
+  },
+  {
+   "f": 2280,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick76"
+  },
+  {
+   "f": 2288,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w4"
+  },
+  {
+   "f": 2310,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick77"
+  },
+  {
+   "f": 2316,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w5"
+  },
+  {
+   "f": 2338,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick78"
+  },
+  {
+   "f": 2351,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w6"
+  },
+  {
+   "f": 2363,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w7"
+  },
+  {
+   "f": 2367,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick79"
+  },
+  {
+   "f": 2392,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line7w8"
+  },
+  {
+   "f": 2396,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick80"
+  },
+  {
+   "f": 2427,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick81"
+  },
+  {
+   "f": 2449,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w0"
+  },
+  {
+   "f": 2458,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick82"
+  },
+  {
+   "f": 2480,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w1"
+  },
+  {
+   "f": 2487,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick83"
+  },
+  {
+   "f": 2514,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w2"
+  },
+  {
+   "f": 2517,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick84"
+  },
+  {
+   "f": 2547,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick85"
+  },
+  {
+   "f": 2554,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w3"
+  },
+  {
+   "f": 2571,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w4"
+  },
+  {
+   "f": 2576,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick86"
+  },
+  {
+   "f": 2606,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick87"
+  },
+  {
+   "f": 2616,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w5"
+  },
+  {
+   "f": 2630,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w6"
+  },
+  {
+   "f": 2635,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick88"
+  },
+  {
+   "f": 2652,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line8w7"
+  },
+  {
+   "f": 2665,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick89"
+  },
+  {
+   "f": 2682,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w0"
+  },
+  {
+   "f": 2694,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick90"
+  },
+  {
+   "f": 2723,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w1"
+  },
+  {
+   "f": 2724,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick91"
+  },
+  {
+   "f": 2736,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w2"
+  },
+  {
+   "f": 2754,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick92"
+  },
+  {
+   "f": 2783,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick93"
+  },
+  {
+   "f": 2795,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w3"
+  },
+  {
+   "f": 2807,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w4"
+  },
+  {
+   "f": 2810,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w5"
+  },
+  {
+   "f": 2813,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick94"
+  },
+  {
+   "f": 2824,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w6"
+  },
+  {
+   "f": 2836,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line9w7"
+  },
+  {
+   "f": 2842,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick95"
+  },
+  {
+   "f": 2858,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w0"
+  },
+  {
+   "f": 2872,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick96"
+  },
+  {
+   "f": 2901,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick97"
+  },
+  {
+   "f": 2904,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w1"
+  },
+  {
+   "f": 2917,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w2"
+  },
+  {
+   "f": 2931,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick98"
+  },
+  {
+   "f": 2961,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick99"
+  },
+  {
+   "f": 2982,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w3"
+  },
+  {
+   "f": 2989,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick100"
+  },
+  {
+   "f": 3010,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w4"
+  },
+  {
+   "f": 3019,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick101"
+  },
+  {
+   "f": 3049,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick102"
+  },
+  {
+   "f": 3054,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w5"
+  },
+  {
+   "f": 3079,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick103"
+  },
+  {
+   "f": 3085,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line10w6"
+  },
+  {
+   "f": 3108,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick104"
+  },
+  {
+   "f": 3127,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line11w0"
+  },
+  {
+   "f": 3138,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick105"
+  },
+  {
+   "f": 3167,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick106"
+  },
+  {
+   "f": 3172,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line11w1"
+  },
+  {
+   "f": 3197,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick107"
+  },
+  {
+   "f": 3218,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line11w2"
+  },
+  {
+   "f": 3226,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick108"
+  },
+  {
+   "f": 3256,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick109"
+  },
+  {
+   "f": 3274,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line11w3"
+  },
+  {
+   "f": 3285,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick110"
+  },
+  {
+   "f": 3295,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line11w4"
+  },
+  {
+   "f": 3315,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick111"
+  },
+  {
+   "f": 3332,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line11w5"
+  },
+  {
+   "f": 3344,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick112"
+  },
+  {
+   "f": 3360,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w0"
+  },
+  {
+   "f": 3373,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick113"
+  },
+  {
+   "f": 3403,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick114"
+  },
+  {
+   "f": 3404,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w1"
+  },
+  {
+   "f": 3432,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick115"
+  },
+  {
+   "f": 3458,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w2"
+  },
+  {
+   "f": 3460,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick116"
+  },
+  {
+   "f": 3470,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w3"
+  },
+  {
+   "f": 3487,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w4"
+  },
+  {
+   "f": 3491,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick117"
+  },
+  {
+   "f": 3503,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w5"
+  },
+  {
+   "f": 3520,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick118"
+  },
+  {
+   "f": 3530,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w6"
+  },
+  {
+   "f": 3545,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w7"
+  },
+  {
+   "f": 3549,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick119"
+  },
+  {
+   "f": 3562,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w8"
+  },
+  {
+   "f": 3572,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line12w9"
+  },
+  {
+   "f": 3580,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick120"
+  },
+  {
+   "f": 3598,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line13w0"
+  },
+  {
+   "f": 3609,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick121"
+  },
+  {
+   "f": 3626,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line13w1"
+  },
+  {
+   "f": 3638,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick122"
+  },
+  {
+   "f": 3668,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick123"
+  },
+  {
+   "f": 3696,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick124"
+  },
+  {
+   "f": 3725,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick125"
+  },
+  {
+   "f": 3726,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line13w2"
+  },
+  {
+   "f": 3755,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick126"
+  },
+  {
+   "f": 3774,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line13w3"
+  },
+  {
+   "f": 3786,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick127"
+  },
+  {
+   "f": 3799,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line13w4"
+  },
+  {
+   "f": 3811,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line13w5"
+  },
+  {
+   "f": 3813,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick128"
+  },
+  {
+   "f": 3829,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w0"
+  },
+  {
+   "f": 3844,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick129"
+  },
+  {
+   "f": 3868,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w1"
+  },
+  {
+   "f": 3874,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick130"
+  },
+  {
+   "f": 3893,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w2"
+  },
+  {
+   "f": 3903,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick131"
+  },
+  {
+   "f": 3916,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w3"
+  },
+  {
+   "f": 3929,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w4"
+  },
+  {
+   "f": 3933,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick132"
+  },
+  {
+   "f": 3943,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w5"
+  },
+  {
+   "f": 3956,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w6"
+  },
+  {
+   "f": 3962,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick133"
+  },
+  {
+   "f": 3990,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick134"
+  },
+  {
+   "f": 4016,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w7"
+  },
+  {
+   "f": 4020,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick135"
+  },
+  {
+   "f": 4039,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line14w8"
+  },
+  {
+   "f": 4050,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick136"
+  },
+  {
+   "f": 4080,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick137"
+  },
+  {
+   "f": 4081,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w0"
+  },
+  {
+   "f": 4107,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick138"
+  },
+  {
+   "f": 4111,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w1"
+  },
+  {
+   "f": 4137,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick139"
+  },
+  {
+   "f": 4147,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w2"
+  },
+  {
+   "f": 4166,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick140"
+  },
+  {
+   "f": 4176,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w3"
+  },
+  {
+   "f": 4197,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick141"
+  },
+  {
+   "f": 4219,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w4"
+  },
+  {
+   "f": 4227,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick142"
+  },
+  {
+   "f": 4243,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w5"
+  },
+  {
+   "f": 4256,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick143"
+  },
+  {
+   "f": 4270,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w6"
+  },
+  {
+   "f": 4285,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick144"
+  },
+  {
+   "f": 4302,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line15w7"
+  },
+  {
+   "f": 4308,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w0"
+  },
+  {
+   "f": 4315,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick145"
+  },
+  {
+   "f": 4343,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w1"
+  },
+  {
+   "f": 4344,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick146"
+  },
+  {
+   "f": 4368,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w2"
+  },
+  {
+   "f": 4374,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick147"
+  },
+  {
+   "f": 4402,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w3"
+  },
+  {
+   "f": 4403,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick148"
+  },
+  {
+   "f": 4432,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick149"
+  },
+  {
+   "f": 4447,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w4"
+  },
+  {
+   "f": 4461,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse1:tick150"
+  },
+  {
+   "f": 4462,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w5"
+  },
+  {
+   "f": 4480,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w6"
+  },
+  {
+   "f": 4492,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick151"
+  },
+  {
+   "f": 4501,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w7"
+  },
+  {
+   "f": 4519,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse1:line16w8"
+  },
+  {
+   "f": 4521,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse1:tick152"
+  },
+  {
+   "f": 4540,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w0"
+  },
+  {
+   "f": 4550,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick153"
+  },
+  {
+   "f": 4561,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w1"
+  },
+  {
+   "f": 4579,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick154"
+  },
+  {
+   "f": 4580,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w2"
+  },
+  {
+   "f": 4590,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w3"
+  },
+  {
+   "f": 4609,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick155"
+  },
+  {
+   "f": 4618,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w4"
+  },
+  {
+   "f": 4632,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w5"
+  },
+  {
+   "f": 4638,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick156"
+  },
+  {
+   "f": 4651,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w6"
+  },
+  {
+   "f": 4668,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick157"
+  },
+  {
+   "f": 4679,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w7"
+  },
+  {
+   "f": 4694,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w8"
+  },
+  {
+   "f": 4697,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick158"
+  },
+  {
+   "f": 4722,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w9"
+  },
+  {
+   "f": 4726,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick159"
+  },
+  {
+   "f": 4744,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line17w10"
+  },
+  {
+   "f": 4756,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick160"
+  },
+  {
+   "f": 4772,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w0"
+  },
+  {
+   "f": 4785,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick161"
+  },
+  {
+   "f": 4815,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick162"
+  },
+  {
+   "f": 4834,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w1"
+  },
+  {
+   "f": 4844,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick163"
+  },
+  {
+   "f": 4854,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w2"
+  },
+  {
+   "f": 4870,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w3"
+  },
+  {
+   "f": 4873,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick164"
+  },
+  {
+   "f": 4895,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w4"
+  },
+  {
+   "f": 4902,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick165"
+  },
+  {
+   "f": 4932,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick166"
+  },
+  {
+   "f": 4934,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w5"
+  },
+  {
+   "f": 4961,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w6"
+  },
+  {
+   "f": 4961,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick167"
+  },
+  {
+   "f": 4974,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line18w7"
+  },
+  {
+   "f": 4990,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick168"
+  },
+  {
+   "f": 5003,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w0"
+  },
+  {
+   "f": 5019,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick169"
+  },
+  {
+   "f": 5046,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w1"
+  },
+  {
+   "f": 5049,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick170"
+  },
+  {
+   "f": 5063,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w2"
+  },
+  {
+   "f": 5075,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w3"
+  },
+  {
+   "f": 5079,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick171"
+  },
+  {
+   "f": 5107,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick172"
+  },
+  {
+   "f": 5119,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w4"
+  },
+  {
+   "f": 5122,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w5"
+  },
+  {
+   "f": 5131,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w6"
+  },
+  {
+   "f": 5137,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick173"
+  },
+  {
+   "f": 5166,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick174"
+  },
+  {
+   "f": 5167,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w7"
+  },
+  {
+   "f": 5190,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line19w8"
+  },
+  {
+   "f": 5196,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick175"
+  },
+  {
+   "f": 5224,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w0"
+  },
+  {
+   "f": 5225,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick176"
+  },
+  {
+   "f": 5251,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w1"
+  },
+  {
+   "f": 5254,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick177"
+  },
+  {
+   "f": 5270,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w2"
+  },
+  {
+   "f": 5283,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick178"
+  },
+  {
+   "f": 5305,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w3"
+  },
+  {
+   "f": 5310,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w4"
+  },
+  {
+   "f": 5313,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick179"
+  },
+  {
+   "f": 5322,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w5"
+  },
+  {
+   "f": 5341,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick180"
+  },
+  {
+   "f": 5349,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w6"
+  },
+  {
+   "f": 5369,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w7"
+  },
+  {
+   "f": 5371,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick181"
+  },
+  {
+   "f": 5388,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w8"
+  },
+  {
+   "f": 5401,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "pre:tick182"
+  },
+  {
+   "f": 5430,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick183"
+  },
+  {
+   "f": 5442,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "pre:line20w9"
+  },
+  {
+   "f": 5459,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "pre:tick184"
+  },
+  {
+   "f": 5473,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w0"
+  },
+  {
+   "f": 5488,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick185"
+  },
+  {
+   "f": 5513,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w1"
+  },
+  {
+   "f": 5518,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick186"
+  },
+  {
+   "f": 5530,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w2"
+  },
+  {
+   "f": 5545,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w3"
+  },
+  {
+   "f": 5548,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick187"
+  },
+  {
+   "f": 5560,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w4"
+  },
+  {
+   "f": 5576,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick188"
+  },
+  {
+   "f": 5605,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick189"
+  },
+  {
+   "f": 5608,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w5"
+  },
+  {
+   "f": 5621,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w6"
+  },
+  {
+   "f": 5632,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w7"
+  },
+  {
+   "f": 5634,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick190"
+  },
+  {
+   "f": 5652,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w8"
+  },
+  {
+   "f": 5664,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick191"
+  },
+  {
+   "f": 5675,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w9"
+  },
+  {
+   "f": 5694,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick192"
+  },
+  {
+   "f": 5722,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick193"
+  },
+  {
+   "f": 5752,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line21w10"
+  },
+  {
+   "f": 5752,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick194"
+  },
+  {
+   "f": 5777,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum22"
+  },
+  {
+   "f": 5781,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick195"
+  },
+  {
+   "f": 5783,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w0"
+  },
+  {
+   "f": 5811,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick196"
+  },
+  {
+   "f": 5840,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick197"
+  },
+  {
+   "f": 5844,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w1"
+  },
+  {
+   "f": 5854,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w2"
+  },
+  {
+   "f": 5864,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w3"
+  },
+  {
+   "f": 5869,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick198"
+  },
+  {
+   "f": 5892,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w4"
+  },
+  {
+   "f": 5898,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick199"
+  },
+  {
+   "f": 5906,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w5"
+  },
+  {
+   "f": 5921,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w6"
+  },
+  {
+   "f": 5927,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick200"
+  },
+  {
+   "f": 5942,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w7"
+  },
+  {
+   "f": 5956,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick201"
+  },
+  {
+   "f": 5968,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w8"
+  },
+  {
+   "f": 5982,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line22w9"
+  },
+  {
+   "f": 5983,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick202"
+  },
+  {
+   "f": 6001,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum23"
+  },
+  {
+   "f": 6007,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w0"
+  },
+  {
+   "f": 6014,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick203"
+  },
+  {
+   "f": 6037,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w1"
+  },
+  {
+   "f": 6044,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick204"
+  },
+  {
+   "f": 6073,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick205"
+  },
+  {
+   "f": 6102,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick206"
+  },
+  {
+   "f": 6119,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w2"
+  },
+  {
+   "f": 6131,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w3"
+  },
+  {
+   "f": 6132,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick207"
+  },
+  {
+   "f": 6142,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w4"
+  },
+  {
+   "f": 6161,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick208"
+  },
+  {
+   "f": 6166,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w5"
+  },
+  {
+   "f": 6185,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w6"
+  },
+  {
+   "f": 6190,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick209"
+  },
+  {
+   "f": 6204,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line23w7"
+  },
+  {
+   "f": 6215,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum24"
+  },
+  {
+   "f": 6219,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick210"
+  },
+  {
+   "f": 6221,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w0"
+  },
+  {
+   "f": 6240,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w1"
+  },
+  {
+   "f": 6248,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick211"
+  },
+  {
+   "f": 6252,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w2"
+  },
+  {
+   "f": 6277,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick212"
+  },
+  {
+   "f": 6281,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w3"
+  },
+  {
+   "f": 6306,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick213"
+  },
+  {
+   "f": 6331,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w4"
+  },
+  {
+   "f": 6335,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick214"
+  },
+  {
+   "f": 6362,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w5"
+  },
+  {
+   "f": 6365,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick215"
+  },
+  {
+   "f": 6379,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w6"
+  },
+  {
+   "f": 6394,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick216"
+  },
+  {
+   "f": 6404,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w7"
+  },
+  {
+   "f": 6423,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick217"
+  },
+  {
+   "f": 6446,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line24w8"
+  },
+  {
+   "f": 6451,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick218"
+  },
+  {
+   "f": 6467,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum25"
+  },
+  {
+   "f": 6473,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w0"
+  },
+  {
+   "f": 6481,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick219"
+  },
+  {
+   "f": 6491,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w1"
+  },
+  {
+   "f": 6505,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w2"
+  },
+  {
+   "f": 6510,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick220"
+  },
+  {
+   "f": 6539,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick221"
+  },
+  {
+   "f": 6540,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w3"
+  },
+  {
+   "f": 6551,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w4"
+  },
+  {
+   "f": 6564,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w5"
+  },
+  {
+   "f": 6568,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick222"
+  },
+  {
+   "f": 6597,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick223"
+  },
+  {
+   "f": 6599,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w6"
+  },
+  {
+   "f": 6627,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick224"
+  },
+  {
+   "f": 6641,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w7"
+  },
+  {
+   "f": 6656,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick225"
+  },
+  {
+   "f": 6668,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w8"
+  },
+  {
+   "f": 6680,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line25w9"
+  },
+  {
+   "f": 6685,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick226"
+  },
+  {
+   "f": 6701,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum26"
+  },
+  {
+   "f": 6707,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w0"
+  },
+  {
+   "f": 6714,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick227"
+  },
+  {
+   "f": 6743,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick228"
+  },
+  {
+   "f": 6757,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w1"
+  },
+  {
+   "f": 6772,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick229"
+  },
+  {
+   "f": 6784,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w2"
+  },
+  {
+   "f": 6796,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w3"
+  },
+  {
+   "f": 6801,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick230"
+  },
+  {
+   "f": 6822,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w4"
+  },
+  {
+   "f": 6830,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick231"
+  },
+  {
+   "f": 6860,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w5"
+  },
+  {
+   "f": 6860,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick232"
+  },
+  {
+   "f": 6889,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick233"
+  },
+  {
+   "f": 6897,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w6"
+  },
+  {
+   "f": 6918,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick234"
+  },
+  {
+   "f": 6930,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line26w7"
+  },
+  {
+   "f": 6947,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick235"
+  },
+  {
+   "f": 6972,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum27"
+  },
+  {
+   "f": 6976,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick236"
+  },
+  {
+   "f": 6978,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w0"
+  },
+  {
+   "f": 6981,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w1"
+  },
+  {
+   "f": 6997,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w2"
+  },
+  {
+   "f": 7005,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick237"
+  },
+  {
+   "f": 7021,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w3"
+  },
+  {
+   "f": 7033,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w4"
+  },
+  {
+   "f": 7034,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick238"
+  },
+  {
+   "f": 7063,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick239"
+  },
+  {
+   "f": 7067,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w5"
+  },
+  {
+   "f": 7074,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w6"
+  },
+  {
+   "f": 7082,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w7"
+  },
+  {
+   "f": 7092,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick240"
+  },
+  {
+   "f": 7104,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w8"
+  },
+  {
+   "f": 7116,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line27w9"
+  },
+  {
+   "f": 7121,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick241"
+  },
+  {
+   "f": 7150,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick242"
+  },
+  {
+   "f": 7179,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick243"
+  },
+  {
+   "f": 7209,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick244"
+  },
+  {
+   "f": 7238,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick245"
+  },
+  {
+   "f": 7241,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum28"
+  },
+  {
+   "f": 7247,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w0"
+  },
+  {
+   "f": 7267,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick246"
+  },
+  {
+   "f": 7292,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w1"
+  },
+  {
+   "f": 7295,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick247"
+  },
+  {
+   "f": 7324,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick248"
+  },
+  {
+   "f": 7332,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w2"
+  },
+  {
+   "f": 7335,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w3"
+  },
+  {
+   "f": 7354,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick249"
+  },
+  {
+   "f": 7364,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w4"
+  },
+  {
+   "f": 7383,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick250"
+  },
+  {
+   "f": 7398,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w5"
+  },
+  {
+   "f": 7409,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w6"
+  },
+  {
+   "f": 7411,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick251"
+  },
+  {
+   "f": 7421,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w7"
+  },
+  {
+   "f": 7441,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick252"
+  },
+  {
+   "f": 7447,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w8"
+  },
+  {
+   "f": 7470,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick253"
+  },
+  {
+   "f": 7481,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line28w9"
+  },
+  {
+   "f": 7499,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick254"
+  },
+  {
+   "f": 7528,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick255"
+  },
+  {
+   "f": 7558,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick256"
+  },
+  {
+   "f": 7585,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "chorus:drum29"
+  },
+  {
+   "f": 7587,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick257"
+  },
+  {
+   "f": 7591,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line29w0"
+  },
+  {
+   "f": 7615,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick258"
+  },
+  {
+   "f": 7622,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line29w1"
+  },
+  {
+   "f": 7645,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick259"
+  },
+  {
+   "f": 7654,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line29w2"
+  },
+  {
+   "f": 7674,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick260"
+  },
+  {
+   "f": 7681,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line29w3"
+  },
+  {
+   "f": 7703,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick261"
+  },
+  {
+   "f": 7711,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "chorus:line29w4"
+  },
+  {
+   "f": 7732,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "chorus:tick262"
+  },
+  {
+   "f": 7762,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick263"
+  },
+  {
+   "f": 7791,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick264"
+  },
+  {
+   "f": 7819,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "chorus:tick265"
+  },
+  {
+   "f": 7847,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w0"
+  },
+  {
+   "f": 7849,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick266"
+  },
+  {
+   "f": 7876,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick267"
+  },
+  {
+   "f": 7906,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick268"
+  },
+  {
+   "f": 7922,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w1"
+  },
+  {
+   "f": 7936,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick269"
+  },
+  {
+   "f": 7965,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick270"
+  },
+  {
+   "f": 7968,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w2"
+  },
+  {
+   "f": 7986,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w3"
+  },
+  {
+   "f": 7995,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick271"
+  },
+  {
+   "f": 8020,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w4"
+  },
+  {
+   "f": 8024,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick272"
+  },
+  {
+   "f": 8033,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w5"
+  },
+  {
+   "f": 8047,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line30w6"
+  },
+  {
+   "f": 8053,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick273"
+  },
+  {
+   "f": 8075,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w0"
+  },
+  {
+   "f": 8082,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick274"
+  },
+  {
+   "f": 8108,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w1"
+  },
+  {
+   "f": 8111,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick275"
+  },
+  {
+   "f": 8138,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w2"
+  },
+  {
+   "f": 8140,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick276"
+  },
+  {
+   "f": 8169,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick277"
+  },
+  {
+   "f": 8171,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w3"
+  },
+  {
+   "f": 8199,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick278"
+  },
+  {
+   "f": 8203,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w4"
+  },
+  {
+   "f": 8216,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w5"
+  },
+  {
+   "f": 8227,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick279"
+  },
+  {
+   "f": 8240,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w6"
+  },
+  {
+   "f": 8252,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w7"
+  },
+  {
+   "f": 8256,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick280"
+  },
+  {
+   "f": 8286,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick281"
+  },
+  {
+   "f": 8312,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line31w8"
+  },
+  {
+   "f": 8314,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick282"
+  },
+  {
+   "f": 8330,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w0"
+  },
+  {
+   "f": 8344,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick283"
+  },
+  {
+   "f": 8350,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w1"
+  },
+  {
+   "f": 8369,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w2"
+  },
+  {
+   "f": 8371,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick284"
+  },
+  {
+   "f": 8401,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick285"
+  },
+  {
+   "f": 8431,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick286"
+  },
+  {
+   "f": 8447,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w3"
+  },
+  {
+   "f": 8450,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w4"
+  },
+  {
+   "f": 8461,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick287"
+  },
+  {
+   "f": 8482,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w5"
+  },
+  {
+   "f": 8486,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w6"
+  },
+  {
+   "f": 8490,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick288"
+  },
+  {
+   "f": 8518,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick289"
+  },
+  {
+   "f": 8525,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w7"
+  },
+  {
+   "f": 8543,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line32w8"
+  },
+  {
+   "f": 8548,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick290"
+  },
+  {
+   "f": 8567,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w0"
+  },
+  {
+   "f": 8577,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick291"
+  },
+  {
+   "f": 8590,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w1"
+  },
+  {
+   "f": 8606,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick292"
+  },
+  {
+   "f": 8611,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w2"
+  },
+  {
+   "f": 8635,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick293"
+  },
+  {
+   "f": 8644,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w3"
+  },
+  {
+   "f": 8660,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w4"
+  },
+  {
+   "f": 8664,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick294"
+  },
+  {
+   "f": 8688,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w5"
+  },
+  {
+   "f": 8692,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick295"
+  },
+  {
+   "f": 8720,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w6"
+  },
+  {
+   "f": 8722,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick296"
+  },
+  {
+   "f": 8736,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w7"
+  },
+  {
+   "f": 8752,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick297"
+  },
+  {
+   "f": 8762,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w8"
+  },
+  {
+   "f": 8778,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line33w9"
+  },
+  {
+   "f": 8781,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick298"
+  },
+  {
+   "f": 8802,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w0"
+  },
+  {
+   "f": 8810,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick299"
+  },
+  {
+   "f": 8830,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w1"
+  },
+  {
+   "f": 8839,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick300"
+  },
+  {
+   "f": 8856,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w2"
+  },
+  {
+   "f": 8869,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick301"
+  },
+  {
+   "f": 8897,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick302"
+  },
+  {
+   "f": 8899,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w3"
+  },
+  {
+   "f": 8925,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick303"
+  },
+  {
+   "f": 8933,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w4"
+  },
+  {
+   "f": 8951,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w5"
+  },
+  {
+   "f": 8953,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick304"
+  },
+  {
+   "f": 8965,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w6"
+  },
+  {
+   "f": 8985,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick305"
+  },
+  {
+   "f": 9009,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w7"
+  },
+  {
+   "f": 9013,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick306"
+  },
+  {
+   "f": 9026,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w0"
+  },
+  {
+   "f": 9034,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line34w8"
+  },
+  {
+   "f": 9043,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick307"
+  },
+  {
+   "f": 9059,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w1"
+  },
+  {
+   "f": 9070,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick308"
+  },
+  {
+   "f": 9083,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w2"
+  },
+  {
+   "f": 9100,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick309"
+  },
+  {
+   "f": 9127,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w3"
+  },
+  {
+   "f": 9130,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick310"
+  },
+  {
+   "f": 9154,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w4"
+  },
+  {
+   "f": 9159,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick311"
+  },
+  {
+   "f": 9163,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w5"
+  },
+  {
+   "f": 9173,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w6"
+  },
+  {
+   "f": 9185,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w7"
+  },
+  {
+   "f": 9189,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick312"
+  },
+  {
+   "f": 9202,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w8"
+  },
+  {
+   "f": 9217,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick313"
+  },
+  {
+   "f": 9226,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w9"
+  },
+  {
+   "f": 9246,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick314"
+  },
+  {
+   "f": 9247,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line35w10"
+  },
+  {
+   "f": 9247,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w0"
+  },
+  {
+   "f": 9274,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick315"
+  },
+  {
+   "f": 9289,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w1"
+  },
+  {
+   "f": 9303,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick316"
+  },
+  {
+   "f": 9333,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick317"
+  },
+  {
+   "f": 9337,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w2"
+  },
+  {
+   "f": 9360,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w3"
+  },
+  {
+   "f": 9363,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick318"
+  },
+  {
+   "f": 9385,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w4"
+  },
+  {
+   "f": 9390,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w5"
+  },
+  {
+   "f": 9392,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick319"
+  },
+  {
+   "f": 9404,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w6"
+  },
+  {
+   "f": 9421,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick320"
+  },
+  {
+   "f": 9450,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick321"
+  },
+  {
+   "f": 9453,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line36w7"
+  },
+  {
+   "f": 9480,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick322"
+  },
+  {
+   "f": 9486,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w0"
+  },
+  {
+   "f": 9509,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick323"
+  },
+  {
+   "f": 9521,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w1"
+  },
+  {
+   "f": 9534,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w2"
+  },
+  {
+   "f": 9538,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick324"
+  },
+  {
+   "f": 9565,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick325"
+  },
+  {
+   "f": 9592,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w3"
+  },
+  {
+   "f": 9596,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick326"
+  },
+  {
+   "f": 9612,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w4"
+  },
+  {
+   "f": 9625,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick327"
+  },
+  {
+   "f": 9637,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w5"
+  },
+  {
+   "f": 9653,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w6"
+  },
+  {
+   "f": 9654,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick328"
+  },
+  {
+   "f": 9677,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w7"
+  },
+  {
+   "f": 9684,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick329"
+  },
+  {
+   "f": 9696,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w8"
+  },
+  {
+   "f": 9709,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line37w9"
+  },
+  {
+   "f": 9712,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick330"
+  },
+  {
+   "f": 9739,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w0"
+  },
+  {
+   "f": 9741,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick331"
+  },
+  {
+   "f": 9754,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w1"
+  },
+  {
+   "f": 9771,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick332"
+  },
+  {
+   "f": 9787,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w2"
+  },
+  {
+   "f": 9800,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick333"
+  },
+  {
+   "f": 9810,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w3"
+  },
+  {
+   "f": 9829,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick334"
+  },
+  {
+   "f": 9839,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w4"
+  },
+  {
+   "f": 9858,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick335"
+  },
+  {
+   "f": 9874,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w5"
+  },
+  {
+   "f": 9888,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick336"
+  },
+  {
+   "f": 9889,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w6"
+  },
+  {
+   "f": 9913,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w7"
+  },
+  {
+   "f": 9916,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick337"
+  },
+  {
+   "f": 9928,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w8"
+  },
+  {
+   "f": 9942,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line38w9"
+  },
+  {
+   "f": 9945,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick338"
+  },
+  {
+   "f": 9968,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w0"
+  },
+  {
+   "f": 9975,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick339"
+  },
+  {
+   "f": 10003,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick340"
+  },
+  {
+   "f": 10026,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w1"
+  },
+  {
+   "f": 10033,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick341"
+  },
+  {
+   "f": 10046,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w2"
+  },
+  {
+   "f": 10062,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick342"
+  },
+  {
+   "f": 10063,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w3"
+  },
+  {
+   "f": 10090,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick343"
+  },
+  {
+   "f": 10098,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w4"
+  },
+  {
+   "f": 10104,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w5"
+  },
+  {
+   "f": 10120,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick344"
+  },
+  {
+   "f": 10121,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w6"
+  },
+  {
+   "f": 10149,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick345"
+  },
+  {
+   "f": 10164,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line39w7"
+  },
+  {
+   "f": 10178,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick346"
+  },
+  {
+   "f": 10207,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick347"
+  },
+  {
+   "f": 10211,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w0"
+  },
+  {
+   "f": 10220,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w1"
+  },
+  {
+   "f": 10236,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick348"
+  },
+  {
+   "f": 10244,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w2"
+  },
+  {
+   "f": 10265,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick349"
+  },
+  {
+   "f": 10279,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w3"
+  },
+  {
+   "f": 10290,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w4"
+  },
+  {
+   "f": 10294,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick350"
+  },
+  {
+   "f": 10310,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w5"
+  },
+  {
+   "f": 10324,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick351"
+  },
+  {
+   "f": 10344,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w6"
+  },
+  {
+   "f": 10352,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick352"
+  },
+  {
+   "f": 10367,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w7"
+  },
+  {
+   "f": 10381,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick353"
+  },
+  {
+   "f": 10396,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w8"
+  },
+  {
+   "f": 10406,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line40w9"
+  },
+  {
+   "f": 10410,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick354"
+  },
+  {
+   "f": 10434,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w0"
+  },
+  {
+   "f": 10440,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick355"
+  },
+  {
+   "f": 10462,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w1"
+  },
+  {
+   "f": 10469,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick356"
+  },
+  {
+   "f": 10483,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w2"
+  },
+  {
+   "f": 10498,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick357"
+  },
+  {
+   "f": 10512,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w3"
+  },
+  {
+   "f": 10525,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w4"
+  },
+  {
+   "f": 10527,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick358"
+  },
+  {
+   "f": 10542,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w5"
+  },
+  {
+   "f": 10553,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w6"
+  },
+  {
+   "f": 10556,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick359"
+  },
+  {
+   "f": 10583,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w7"
+  },
+  {
+   "f": 10585,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick360"
+  },
+  {
+   "f": 10615,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick361"
+  },
+  {
+   "f": 10625,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w8"
+  },
+  {
+   "f": 10640,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "verse2:line41w9"
+  },
+  {
+   "f": 10644,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "verse2:tick362"
+  },
+  {
+   "f": 10673,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick363"
+  },
+  {
+   "f": 10702,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick364"
+  },
+  {
+   "f": 10731,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "verse2:tick365"
+  },
+  {
+   "f": 10756,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line42w0"
+  },
+  {
+   "f": 10760,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick366"
+  },
+  {
+   "f": 10789,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick367"
+  },
+  {
+   "f": 10818,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick368"
+  },
+  {
+   "f": 10847,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick369"
+  },
+  {
+   "f": 10876,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick370"
+  },
+  {
+   "f": 10889,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line42w1"
+  },
+  {
+   "f": 10905,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick371"
+  },
+  {
+   "f": 10914,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line42w2"
+  },
+  {
+   "f": 10917,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line42w3"
+  },
+  {
+   "f": 10931,
+   "kind": "hit",
+   "weight": 1.4,
+   "pan": 0,
+   "id": "bridge:flood"
+  },
+  {
+   "f": 10931,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line42w4"
+  },
+  {
+   "f": 10935,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick372"
+  },
+  {
+   "f": 10964,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick373"
+  },
+  {
+   "f": 10993,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick374"
+  },
+  {
+   "f": 11001,
+   "kind": "land",
+   "weight": 1,
+   "pan": 0,
+   "id": "bridge:comma-home"
+  },
+  {
+   "f": 11022,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick375"
+  },
+  {
+   "f": 11034,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line43w0"
+  },
+  {
+   "f": 11051,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick376"
+  },
+  {
+   "f": 11078,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line43w1"
+  },
+  {
+   "f": 11080,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick377"
+  },
+  {
+   "f": 11102,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line43w2"
+  },
+  {
+   "f": 11110,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick378"
+  },
+  {
+   "f": 11123,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line43w3"
+  },
+  {
+   "f": 11131,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line43w4"
+  },
+  {
+   "f": 11139,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick379"
+  },
+  {
+   "f": 11165,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line43w5"
+  },
+  {
+   "f": 11167,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick380"
+  },
+  {
+   "f": 11197,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick381"
+  },
+  {
+   "f": 11226,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick382"
+  },
+  {
+   "f": 11255,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick383"
+  },
+  {
+   "f": 11284,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick384"
+  },
+  {
+   "f": 11313,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick385"
+  },
+  {
+   "f": 11342,
+   "kind": "hit",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "bridge:layers"
+  },
+  {
+   "f": 11342,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w0"
+  },
+  {
+   "f": 11342,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick386"
+  },
+  {
+   "f": 11371,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick387"
+  },
+  {
+   "f": 11387,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w1"
+  },
+  {
+   "f": 11400,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w2"
+  },
+  {
+   "f": 11401,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick388"
+  },
+  {
+   "f": 11430,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick389"
+  },
+  {
+   "f": 11456,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w3"
+  },
+  {
+   "f": 11458,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "bridge:tick390"
+  },
+  {
+   "f": 11488,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick391"
+  },
+  {
+   "f": 11495,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w4"
+  },
+  {
+   "f": 11504,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w5"
+  },
+  {
+   "f": 11517,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick392"
+  },
+  {
+   "f": 11532,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "bridge:line44w6"
+  },
+  {
+   "f": 11546,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "bridge:tick393"
+  },
+  {
+   "f": 11556,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line44w7"
+  },
+  {
+   "f": 11556,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w0"
+  },
+  {
+   "f": 11561,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line44w8"
+  },
+  {
+   "f": 11567,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w1"
+  },
+  {
+   "f": 11575,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick394"
+  },
+  {
+   "f": 11586,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w2"
+  },
+  {
+   "f": 11602,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w3"
+  },
+  {
+   "f": 11604,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick395"
+  },
+  {
+   "f": 11616,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w4"
+  },
+  {
+   "f": 11634,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick396"
+  },
+  {
+   "f": 11648,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w5"
+  },
+  {
+   "f": 11662,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick397"
+  },
+  {
+   "f": 11677,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w6"
+  },
+  {
+   "f": 11690,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w7"
+  },
+  {
+   "f": 11691,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick398"
+  },
+  {
+   "f": 11707,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w8"
+  },
+  {
+   "f": 11721,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick399"
+  },
+  {
+   "f": 11730,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w9"
+  },
+  {
+   "f": 11747,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line45w10"
+  },
+  {
+   "f": 11751,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick400"
+  },
+  {
+   "f": 11779,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick401"
+  },
+  {
+   "f": 11808,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick402"
+  },
+  {
+   "f": 11832,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum46"
+  },
+  {
+   "f": 11838,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w0"
+  },
+  {
+   "f": 11838,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick403"
+  },
+  {
+   "f": 11867,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick404"
+  },
+  {
+   "f": 11879,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w1"
+  },
+  {
+   "f": 11896,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick405"
+  },
+  {
+   "f": 11910,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w2"
+  },
+  {
+   "f": 11918,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w3"
+  },
+  {
+   "f": 11925,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick406"
+  },
+  {
+   "f": 11946,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w4"
+  },
+  {
+   "f": 11955,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick407"
+  },
+  {
+   "f": 11969,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w5"
+  },
+  {
+   "f": 11982,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w6"
+  },
+  {
+   "f": 11984,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick408"
+  },
+  {
+   "f": 12002,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w7"
+  },
+  {
+   "f": 12013,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick409"
+  },
+  {
+   "f": 12024,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w8"
+  },
+  {
+   "f": 12037,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line46w9"
+  },
+  {
+   "f": 12040,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick410"
+  },
+  {
+   "f": 12056,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum47"
+  },
+  {
+   "f": 12062,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w0"
+  },
+  {
+   "f": 12070,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick411"
+  },
+  {
+   "f": 12092,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w1"
+  },
+  {
+   "f": 12100,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick412"
+  },
+  {
+   "f": 12130,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick413"
+  },
+  {
+   "f": 12159,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick414"
+  },
+  {
+   "f": 12163,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w2"
+  },
+  {
+   "f": 12187,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w3"
+  },
+  {
+   "f": 12189,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick415"
+  },
+  {
+   "f": 12197,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w4"
+  },
+  {
+   "f": 12217,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick416"
+  },
+  {
+   "f": 12223,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w5"
+  },
+  {
+   "f": 12242,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w6"
+  },
+  {
+   "f": 12246,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick417"
+  },
+  {
+   "f": 12262,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line47w7"
+  },
+  {
+   "f": 12271,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum48"
+  },
+  {
+   "f": 12275,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick418"
+  },
+  {
+   "f": 12277,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w0"
+  },
+  {
+   "f": 12301,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w1"
+  },
+  {
+   "f": 12304,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick419"
+  },
+  {
+   "f": 12317,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w2"
+  },
+  {
+   "f": 12333,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick420"
+  },
+  {
+   "f": 12354,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w3"
+  },
+  {
+   "f": 12363,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick421"
+  },
+  {
+   "f": 12390,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w4"
+  },
+  {
+   "f": 12391,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick422"
+  },
+  {
+   "f": 12420,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w5"
+  },
+  {
+   "f": 12420,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick423"
+  },
+  {
+   "f": 12431,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w6"
+  },
+  {
+   "f": 12450,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick424"
+  },
+  {
+   "f": 12457,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w7"
+  },
+  {
+   "f": 12478,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick425"
+  },
+  {
+   "f": 12502,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line48w8"
+  },
+  {
+   "f": 12506,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick426"
+  },
+  {
+   "f": 12522,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum49"
+  },
+  {
+   "f": 12528,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w0"
+  },
+  {
+   "f": 12536,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick427"
+  },
+  {
+   "f": 12548,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w1"
+  },
+  {
+   "f": 12559,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w2"
+  },
+  {
+   "f": 12565,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick428"
+  },
+  {
+   "f": 12595,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w3"
+  },
+  {
+   "f": 12595,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick429"
+  },
+  {
+   "f": 12607,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w4"
+  },
+  {
+   "f": 12619,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w5"
+  },
+  {
+   "f": 12624,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick430"
+  },
+  {
+   "f": 12653,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick431"
+  },
+  {
+   "f": 12654,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w6"
+  },
+  {
+   "f": 12682,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick432"
+  },
+  {
+   "f": 12695,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w7"
+  },
+  {
+   "f": 12711,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick433"
+  },
+  {
+   "f": 12724,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w8"
+  },
+  {
+   "f": 12736,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line49w9"
+  },
+  {
+   "f": 12740,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick434"
+  },
+  {
+   "f": 12766,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum50"
+  },
+  {
+   "f": 12769,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick435"
+  },
+  {
+   "f": 12772,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w0"
+  },
+  {
+   "f": 12798,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick436"
+  },
+  {
+   "f": 12812,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w1"
+  },
+  {
+   "f": 12826,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick437"
+  },
+  {
+   "f": 12838,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w2"
+  },
+  {
+   "f": 12850,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w3"
+  },
+  {
+   "f": 12856,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick438"
+  },
+  {
+   "f": 12883,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w4"
+  },
+  {
+   "f": 12885,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick439"
+  },
+  {
+   "f": 12905,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w5"
+  },
+  {
+   "f": 12914,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick440"
+  },
+  {
+   "f": 12931,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w6"
+  },
+  {
+   "f": 12943,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick441"
+  },
+  {
+   "f": 12961,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line50w7"
+  },
+  {
+   "f": 12972,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick442"
+  },
+  {
+   "f": 13002,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick443"
+  },
+  {
+   "f": 13015,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum51"
+  },
+  {
+   "f": 13021,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w0"
+  },
+  {
+   "f": 13030,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick444"
+  },
+  {
+   "f": 13042,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w1"
+  },
+  {
+   "f": 13050,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w2"
+  },
+  {
+   "f": 13060,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick445"
+  },
+  {
+   "f": 13074,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w3"
+  },
+  {
+   "f": 13088,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w4"
+  },
+  {
+   "f": 13088,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick446"
+  },
+  {
+   "f": 13117,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick447"
+  },
+  {
+   "f": 13124,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w5"
+  },
+  {
+   "f": 13128,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w6"
+  },
+  {
+   "f": 13139,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w7"
+  },
+  {
+   "f": 13146,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick448"
+  },
+  {
+   "f": 13158,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w8"
+  },
+  {
+   "f": 13171,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line51w9"
+  },
+  {
+   "f": 13176,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick449"
+  },
+  {
+   "f": 13187,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum52"
+  },
+  {
+   "f": 13193,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w0"
+  },
+  {
+   "f": 13204,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick450"
+  },
+  {
+   "f": 13230,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w1"
+  },
+  {
+   "f": 13234,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick451"
+  },
+  {
+   "f": 13263,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick452"
+  },
+  {
+   "f": 13292,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick453"
+  },
+  {
+   "f": 13320,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick454"
+  },
+  {
+   "f": 13332,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w2"
+  },
+  {
+   "f": 13350,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick455"
+  },
+  {
+   "f": 13355,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w3"
+  },
+  {
+   "f": 13378,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick456"
+  },
+  {
+   "f": 13379,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w4"
+  },
+  {
+   "f": 13408,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick457"
+  },
+  {
+   "f": 13425,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w5"
+  },
+  {
+   "f": 13436,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick458"
+  },
+  {
+   "f": 13460,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w6"
+  },
+  {
+   "f": 13465,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w7"
+  },
+  {
+   "f": 13466,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick459"
+  },
+  {
+   "f": 13482,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w8"
+  },
+  {
+   "f": 13495,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick460"
+  },
+  {
+   "f": 13500,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w9"
+  },
+  {
+   "f": 13524,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick461"
+  },
+  {
+   "f": 13534,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line52w10"
+  },
+  {
+   "f": 13553,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick462"
+  },
+  {
+   "f": 13582,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick463"
+  },
+  {
+   "f": 13611,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick464"
+  },
+  {
+   "f": 13640,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick465"
+  },
+  {
+   "f": 13669,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick466"
+  },
+  {
+   "f": 13698,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick467"
+  },
+  {
+   "f": 13727,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick468"
+  },
+  {
+   "f": 13756,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick469"
+  },
+  {
+   "f": 13780,
+   "kind": "snap",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "final:drum53"
+  },
+  {
+   "f": 13785,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick470"
+  },
+  {
+   "f": 13786,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line53w0"
+  },
+  {
+   "f": 13811,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line53w1"
+  },
+  {
+   "f": 13815,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick471"
+  },
+  {
+   "f": 13835,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line53w2"
+  },
+  {
+   "f": 13844,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick472"
+  },
+  {
+   "f": 13873,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick473"
+  },
+  {
+   "f": 13884,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line53w3"
+  },
+  {
+   "f": 13901,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick474"
+  },
+  {
+   "f": 13921,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "final:line53w4"
+  },
+  {
+   "f": 13931,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick475"
+  },
+  {
+   "f": 13960,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick476"
+  },
+  {
+   "f": 13989,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "final:tick477"
+  },
+  {
+   "f": 14018,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "final:tick478"
+  },
+  {
+   "f": 14033,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w0"
+  },
+  {
+   "f": 14047,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick479"
+  },
+  {
+   "f": 14061,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w1"
+  },
+  {
+   "f": 14074,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick480"
+  },
+  {
+   "f": 14105,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick481"
+  },
+  {
+   "f": 14109,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w2"
+  },
+  {
+   "f": 14130,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w3"
+  },
+  {
+   "f": 14134,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick482"
+  },
+  {
+   "f": 14164,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick483"
+  },
+  {
+   "f": 14186,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w4"
+  },
+  {
+   "f": 14193,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick484"
+  },
+  {
+   "f": 14208,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w5"
+  },
+  {
+   "f": 14221,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w6"
+  },
+  {
+   "f": 14222,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick485"
+  },
+  {
+   "f": 14233,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w7"
+  },
+  {
+   "f": 14248,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line54w8"
+  },
+  {
+   "f": 14251,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick486"
+  },
+  {
+   "f": 14280,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick487"
+  },
+  {
+   "f": 14308,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick488"
+  },
+  {
+   "f": 14338,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick489"
+  },
+  {
+   "f": 14367,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick490"
+  },
+  {
+   "f": 14396,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick491"
+  },
+  {
+   "f": 14424,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick492"
+  },
+  {
+   "f": 14428,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line55w0"
+  },
+  {
+   "f": 14454,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick493"
+  },
+  {
+   "f": 14484,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick494"
+  },
+  {
+   "f": 14491,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line55w1"
+  },
+  {
+   "f": 14512,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick495"
+  },
+  {
+   "f": 14541,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick496"
+  },
+  {
+   "f": 14570,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick497"
+  },
+  {
+   "f": 14599,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick498"
+  },
+  {
+   "f": 14628,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick499"
+  },
+  {
+   "f": 14630,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line56w0"
+  },
+  {
+   "f": 14630,
+   "kind": "swell",
+   "weight": 1,
+   "pan": 0,
+   "id": "outro:dawn"
+  },
+  {
+   "f": 14657,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick500"
+  },
+  {
+   "f": 14686,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick501"
+  },
+  {
+   "f": 14694,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line56w1"
+  },
+  {
+   "f": 14714,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick502"
+  },
+  {
+   "f": 14726,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line57w0"
+  },
+  {
+   "f": 14745,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick503"
+  },
+  {
+   "f": 14773,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick504"
+  },
+  {
+   "f": 14802,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick505"
+  },
+  {
+   "f": 14832,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick506"
+  },
+  {
+   "f": 14860,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick507"
+  },
+  {
+   "f": 14890,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick508"
+  },
+  {
+   "f": 14919,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick509"
+  },
+  {
+   "f": 14948,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick510"
+  },
+  {
+   "f": 14977,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick511"
+  },
+  {
+   "f": 15006,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick512"
+  },
+  {
+   "f": 15035,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick513"
+  },
+  {
+   "f": 15048,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w0"
+  },
+  {
+   "f": 15064,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick514"
+  },
+  {
+   "f": 15084,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w1"
+  },
+  {
+   "f": 15091,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w2"
+  },
+  {
+   "f": 15094,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick515"
+  },
+  {
+   "f": 15098,
+   "kind": "hit",
+   "weight": 0.8,
+   "pan": 0,
+   "id": "outro:cpu"
+  },
+  {
+   "f": 15098,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w3"
+  },
+  {
+   "f": 15116,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w4"
+  },
+  {
+   "f": 15123,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick516"
+  },
+  {
+   "f": 15134,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w5"
+  },
+  {
+   "f": 15140,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w6"
+  },
+  {
+   "f": 15151,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick517"
+  },
+  {
+   "f": 15154,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line58w7"
+  },
+  {
+   "f": 15180,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick518"
+  },
+  {
+   "f": 15210,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick519"
+  },
+  {
+   "f": 15238,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick520"
+  },
+  {
+   "f": 15267,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick521"
+  },
+  {
+   "f": 15296,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick522"
+  },
+  {
+   "f": 15299,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line59w0"
+  },
+  {
+   "f": 15318,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line59w1"
+  },
+  {
+   "f": 15325,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick523"
+  },
+  {
+   "f": 15336,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line59w2"
+  },
+  {
+   "f": 15355,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick524"
+  },
+  {
+   "f": 15384,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick525"
+  },
+  {
+   "f": 15412,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick526"
+  },
+  {
+   "f": 15442,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick527"
+  },
+  {
+   "f": 15471,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick528"
+  },
+  {
+   "f": 15500,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick529"
+  },
+  {
+   "f": 15529,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick530"
+  },
+  {
+   "f": 15558,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick531"
+  },
+  {
+   "f": 15587,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick532"
+  },
+  {
+   "f": 15616,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick533"
+  },
+  {
+   "f": 15629,
+   "kind": "pop",
+   "weight": 0.6,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line60w0"
+  },
+  {
+   "f": 15645,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "outro:tick534"
+  },
+  {
+   "f": 15665,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line60w1"
+  },
+  {
+   "f": 15675,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick535"
+  },
+  {
+   "f": 15677,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "variant": "word",
+   "id": "outro:line60w2"
+  },
+  {
+   "f": 15703,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick536"
+  },
+  {
+   "f": 15732,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "outro:tick537"
+  },
+  {
+   "f": 15762,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "end:tick538"
+  },
+  {
+   "f": 15790,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick539"
+  },
+  {
+   "f": 15820,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick540"
+  },
+  {
+   "f": 15850,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick541"
+  },
+  {
+   "f": 15879,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "end:tick542"
+  },
+  {
+   "f": 15909,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick543"
+  },
+  {
+   "f": 15933,
+   "kind": "tick",
+   "weight": 0.6,
+   "pan": 0,
+   "id": "end:slip"
+  },
+  {
+   "f": 15938,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick544"
+  },
+  {
+   "f": 15967,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick545"
+  },
+  {
+   "f": 15997,
+   "kind": "tick",
+   "weight": 0.4,
+   "pan": 0,
+   "id": "end:tick546"
+  },
+  {
+   "f": 16026,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick547"
+  },
+  {
+   "f": 16056,
+   "kind": "tick",
+   "weight": 0.15,
+   "pan": 0,
+   "id": "end:tick548"
+  }
+ ]
+}
