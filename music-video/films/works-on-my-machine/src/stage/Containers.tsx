@@ -58,7 +58,7 @@ export const ConfigCard: React.FC<{ f: number }> = ({ f }) => {
         <CodeRow key={r} text={s.slice(0, cols[r])} y={cardBase(r)} dim={r === 1 ? 1 : p.dim} />
       ))}
       {caret && (
-        <div style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: CODE.size * 1.08, background: C.paper, opacity: f < TYPED_DONE + 4 && intro ? 1 : caretAlpha(f), transform: `translate(${CARD.pad + caret.c * mono}px, ${cardBase(caret.r) - CODE.size * 0.86}px)` }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: CODE.size * 1.08, background: C.paper, opacity: caretAlpha(f), transform: `translate(${CARD.pad + caret.c * mono}px, ${cardBase(caret.r) - CODE.size * 0.86}px)` }} />
       )}
     </div>
   );
@@ -85,22 +85,26 @@ export const Terminal: React.FC<{ f: number; day?: number }> = ({ f }) => {
   const gone = 1 - prog(f, ACT.end.from + 12, ACT.end.from + 36, E.smooth);
   const size = TERM.size;
   const mono = size * 0.6;
-  const row = (text: string, k: number, color: string, extra?: React.ReactNode) => (
-    <div key={k} style={{ ...typeStyle('code', size), lineHeight: 1, position: 'absolute', left: 0, top: 0, color, transform: `translate(${TERM.pad}px, ${termBase(k) - baselineOf(size, CODE.weight, 1, FONT.mono)}px)` }}>
+  const row = (text: string, k: number, color: string, extra?: React.ReactNode, at = -1e9) => {
+    const p = prog(f, at, at + 8, E.out);
+    return (
+    <div key={k} style={{ ...typeStyle('code', size), lineHeight: 1, position: 'absolute', left: 0, top: 0, color, opacity: p, transform: `translate(${TERM.pad}px, ${termBase(k) - baselineOf(size, CODE.weight, 1, FONT.mono) + (1 - p) * 8}px)` }}>
       {text}
       {extra}
     </div>
-  );
+    );
+  };
   const l54 = LINES[54], l55 = LINES[55];
   const t54 = typedLine(54, f), t55 = typedLine(55, f);
-  const done54 = f > l54.words[l54.words.length - 1][1] + 14;
-  const done55 = f > l55.words[l55.words.length - 1][1] + 14;
+  const out54 = l54.words[l54.words.length - 1][1] + 14, out55 = l55.words[l55.words.length - 1][1] + 14;
+  const done54 = f > out54;
+  const done55 = f > out55;
   const caretAt = (n: number) => (caretOn(f) ? <span style={{ position: 'absolute', left: 0, top: 0, width: mono * 0.92, height: size * 1.08, background: C.paper, opacity: caretAlpha(f), transform: `translate(${(n + 2) * mono}px, ${-size * 0.08}px)` }} /> : null);
   const rows: React.ReactNode[] = [row(DIFF, 0, C.paper)];
-  if (f >= l54.in - 30) rows.push(row(`$ ${t54}`, 1, C.paper, !done54 ? caretAt(t54.length) : null));
-  if (done54) rows.push(row('[main 9c8d7e6] final fix for real this time', 2, C.mute));
-  if (f >= l55.in - 20) rows.push(row(`$ ${t55}`, 3, C.paper, !done55 ? caretAt(t55.length) : null));
-  if (done55) rows.push(row('   3f2a1b0..9c8d7e6  main -> main', 4, C.mute));
+  if (f >= l54.in - 30) rows.push(row(`$ ${t54}`, 1, C.paper, !done54 ? caretAt(t54.length) : null, l54.in - 30));
+  if (done54) rows.push(row('[main 9c8d7e6] final fix for real this time', 2, C.mute, undefined, out54));
+  if (f >= l55.in - 20) rows.push(row(`$ ${t55}`, 3, C.paper, !done55 ? caretAt(t55.length) : null, l55.in - 20));
+  if (done55) rows.push(row('   3f2a1b0..9c8d7e6  main -> main', 4, C.mute, undefined, out55));
   // The pinned card's own rows fade out inside the morph (the comma rides on in the device).
   const cardRows = ROWS.map((s, k) => (
     <div key={k} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `scale(${(r.w / CARD.w).toFixed(4)})` }}>

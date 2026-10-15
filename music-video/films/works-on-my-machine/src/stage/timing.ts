@@ -1,10 +1,10 @@
 // Per-line timing derived from the sung frames: entrances, the reading-order exit, the creep, and
 // the chorus drum. Pure functions of the frame (no React), shared by the lyric renderer and the
 // device so the comma always agrees with the words around it.
-import { E, lmix, prog, spr, SPR } from '../lib/anim';
+import { spr, SPR } from '../lib/anim';
 import { LINES } from '../song';
 import { exitOf, TOTAL } from '../timeline';
-import { MODE } from './layout';
+import { layoutLine, MODE } from './layout';
 
 /** Word reveal: it starts 3 f before its sung frame, so it is ~70% in (and readable) on the syllable. */
 export const WORD_LEAD = 3;
@@ -32,10 +32,15 @@ export const lineSpan = (i: number) => {
   return { from, to: exitPlan(i).cleared };
 };
 
-/** Slow push on a resting line (nothing sits still > 48 f): 1 -> 1.08 across the line's life (~0.3 px/f at the edges). */
+/**
+ * Slow push on a resting line (nothing sits still > 48 f): a constant rate in log space, 0.04% per
+ * frame (~0.6 px/f at the far edge of a full line), so a long hold through one of the song's holes
+ * keeps moving as visibly as a short line does.
+ */
+export const CREEP_RATE = 0.0004;
 export const creep = (i: number, f: number) => {
   const { from, to } = lineSpan(i);
-  return lmix(1, 1.08, prog(f, from, to, E.linear));
+  return Math.min(layoutLine(i).maxK, Math.exp(CREEP_RATE * (Math.min(Math.max(f, from), to) - from)));
 };
 
 // ── The chorus drum ─────────────────────────────────────────────────────────────────────────

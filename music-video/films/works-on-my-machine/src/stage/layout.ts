@@ -42,6 +42,7 @@ export type LineLayout = {
   words: Word[];
   rows: number;
   slot: { x: number; y: number; afterK: number; inLine: boolean }; // baseline-left of the comma slot
+  maxK: number; // largest creep that keeps the line inside the safe margins
   cx: number; // block centre, for the creep
   cy: number;
   top: number; // block top / bottom (ink-ish), for masks
@@ -121,6 +122,7 @@ export const layoutLine = (i: number): LineLayout => {
   }
   const out: LineLayout = {
     i, mode, size, role, words, rows: n, slot,
+    maxK: mode === 'drum' ? (W - 192) / Math.max(...res.widths) : (W - 96 - LEFT) / Math.max(...res.widths, 1),
     cx: mode === 'drum' ? W / 2 : LEFT, cy, // the creep scales a left-aligned line about its anchor
     top: firstBase - size * 0.8, bottom: firstBase + (n - 1) * lead + size * 0.3,
   };

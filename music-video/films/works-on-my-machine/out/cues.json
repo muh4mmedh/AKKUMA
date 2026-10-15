@@ -56,7 +56,7 @@
   {
    "f": 9,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type0.0"
   },
@@ -79,7 +79,7 @@
   {
    "f": 68,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type1.0"
   },
@@ -92,6 +92,62 @@
    "id": "intro:caret2"
   },
   {
+   "f": 70,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.1"
+  },
+  {
+   "f": 72,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.2"
+  },
+  {
+   "f": 74,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.3"
+  },
+  {
+   "f": 76,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.4"
+  },
+  {
+   "f": 78,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.5"
+  },
+  {
+   "f": 80,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.6"
+  },
+  {
+   "f": 82,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.7"
+  },
+  {
+   "f": 84,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.8"
+  },
+  {
    "f": 97,
    "kind": "tick",
    "weight": 0.1,
@@ -102,7 +158,7 @@
   {
    "f": 127,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type1.9"
   },
@@ -115,6 +171,69 @@
    "id": "intro:caret4"
   },
   {
+   "f": 129,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.10"
+  },
+  {
+   "f": 131,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.11"
+  },
+  {
+   "f": 133,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.12"
+  },
+  {
+   "f": 135,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.13"
+  },
+  {
+   "f": 137,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.14"
+  },
+  {
+   "f": 139,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.15"
+  },
+  {
+   "f": 141,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.16"
+  },
+  {
+   "f": 143,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.17"
+  },
+  {
+   "f": 145,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type1.18"
+  },
+  {
    "f": 156,
    "kind": "tick",
    "weight": 0.1,
@@ -125,7 +244,7 @@
   {
    "f": 185,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type1.19"
   },
@@ -146,9 +265,16 @@
   {
    "f": 244,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type2.0"
+  },
+  {
+   "f": 246,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.1"
   },
   {
    "f": 246,
@@ -156,6 +282,55 @@
    "weight": 0.15,
    "pan": 0,
    "id": "intro:tick8"
+  },
+  {
+   "f": 248,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.2"
+  },
+  {
+   "f": 250,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.3"
+  },
+  {
+   "f": 252,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.4"
+  },
+  {
+   "f": 254,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.5"
+  },
+  {
+   "f": 256,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.6"
+  },
+  {
+   "f": 258,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.7"
+  },
+  {
+   "f": 260,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.8"
   },
   {
    "f": 276,
@@ -167,9 +342,16 @@
   {
    "f": 304,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type2.9"
+  },
+  {
+   "f": 306,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.10"
   },
   {
    "f": 306,
@@ -177,6 +359,27 @@
    "weight": 0.4,
    "pan": 0,
    "id": "intro:tick10"
+  },
+  {
+   "f": 308,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.11"
+  },
+  {
+   "f": 310,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.12"
+  },
+  {
+   "f": 312,
+   "kind": "key",
+   "weight": 0.3,
+   "pan": 0,
+   "id": "intro:type2.13"
   },
   {
    "f": 336,
@@ -188,7 +391,7 @@
   {
    "f": 364,
    "kind": "key",
-   "weight": 0.4,
+   "weight": 0.3,
    "pan": 0,
    "id": "intro:type3.0"
   },

@@ -45,7 +45,7 @@ export default function cues(): SoundEvent[] {
   // own onsets. Each one is a frame the picture was built to hit.
   // Every sung word pops in on its syllable; every intro token is typed on its beat.
   LINES.forEach((l, i) => l.words.forEach(([, wf], k) => ev.push({ f: wf, kind: k === 0 ? 'pop' : 'key', weight: k === 0 ? 0.6 : 0.3, variant: 'word', id: `line${i}w${k}` })));
-  CONFIG_LINES.forEach((row, r) => { for (let c = 0; c < row.length; c++) { const t = charFrame(r, c); if (Number.isFinite(t) && (c === 0 || charFrame(r, c - 1) !== t - 2)) ev.push({ f: t, kind: 'key', weight: 0.4, id: `type${r}.${c}` }); } });
+  CONFIG_LINES.forEach((row, r) => { for (let c = 0; c < row.length; c++) { const t = charFrame(r, c); if (Number.isFinite(t)) ev.push({ f: t, kind: 'key', weight: 0.3, id: `type${r}.${c}` }); } });
   // The resting comma ticks on every downbeat once it exists (device.ts tickAt): the clock through the holds.
   // Before the comma exists, the config's caret blinks on the beat (Containers.tsx caretOn).
   BEATS.forEach((d, k) => ev.push(d >= TYPED_COMMA ? { f: d + 2, kind: 'tick', weight: k % 4 === DOWN ? 0.4 : 0.15, id: `tick${k}` } : { f: d, kind: 'tick', weight: 0.1, variant: 'crisp', id: `caret${k}` }));

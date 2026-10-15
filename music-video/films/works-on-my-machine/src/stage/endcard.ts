@@ -1,9 +1,8 @@
 // End-card geometry: the lockup is the mark `{ , }` beside the title, centred on the paper stage.
-// A slow push (1.0 -> 1.08 on E.dolly) keeps the hold alive; the comma's slot follows it.
+// A constant-rate push (0.035%/f in log space) keeps the hold alive; the comma's slot follows it.
 import { TYPE } from '../brand/tokens';
-import { E, lmix, prog } from '../lib/anim';
 import { measureTracked } from '../lib/measure';
-import { ACT, TOTAL } from '../timeline';
+import { ACT } from '../timeline';
 import { COMMA, MARK } from '../brand/Mark';
 
 export const END = { mark: 210, gap: 44, size: 112 };
@@ -18,7 +17,7 @@ export const lockup = () => {
 };
 
 /** The hold's push about the frame centre. */
-export const endPush = (f: number) => lmix(1, 1.08, prog(f, ACT.end.from + 70, TOTAL, E.dolly));
+export const endPush = (f: number) => Math.exp(0.00035 * Math.max(0, f - (ACT.end.from + 40)));
 
 /** The comma's slot in the mark (baseline-left, screen px) and its em, at frame f. */
 export const endMarkSlot = (f: number) => {

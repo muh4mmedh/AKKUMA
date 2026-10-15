@@ -83,7 +83,13 @@ export const terminalRect = (f: number): Rect => {
   const m = prog(f, MORPH.from, MORPH.from + MORPH.dur, E.whip);
   const d = prog(f, TERM_PIN.from, TERM_PIN.from + TERM_PIN.dur, E.whip);
   const lerp = (a: Rect, b: Rect, t: number): Rect => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t), r: mix(a.r, b.r, t), k: lmix(a.k, b.k, t) });
-  return d > 0 ? lerp(full, pin, d) : lerp(from, full, m);
+  // While it is full size the terminal pushes in slowly about its centre (typing has pauses).
+  const kk = Math.exp(0.0003 * Math.max(0, f - (MORPH.from + MORPH.dur)));
+  const fullK: Rect = { x: TERM.x + (TERM.w * (1 - kk)) / 2, y: TERM.y + (TERM.h * (1 - kk)) / 2, w: TERM.w * kk, h: TERM.h * kk, r: 22, k: kk };
+  const pinFrom = TERM_PIN.from;
+  const kPin = Math.exp(0.0003 * Math.max(0, pinFrom - (MORPH.from + MORPH.dur)));
+  const fullAtPin: Rect = { x: TERM.x + (TERM.w * (1 - kPin)) / 2, y: TERM.y + (TERM.h * (1 - kPin)) / 2, w: TERM.w * kPin, h: TERM.h * kPin, r: 22, k: kPin };
+  return d > 0 ? lerp(fullAtPin, pin, d) : m < 1 ? lerp(from, full, m) : fullK;
 };
 
 /** Terminal line baselines (terminal px at k = 1). Line 0 is the diff of the fix. */
