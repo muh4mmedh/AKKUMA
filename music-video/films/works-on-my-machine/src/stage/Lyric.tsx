@@ -5,7 +5,7 @@ import { mixColor } from '../lib/color';
 import { baselineOf, measureTracked } from '../lib/measure';
 import { LINES } from '../song';
 import { layoutLine, type LineLayout, type Word } from './layout';
-import { creep, DRUM, drumRun, drumTurn, exitPlan, isDrum, SWAP, WORD_DUR, WORD_LEAD } from './timing';
+import { creep, DRUM, drift, drumRun, drumTurn, exitPlan, isDrum, SWAP, WORD_DUR, WORD_LEAD } from './timing';
 
 /** The tone ladder (cl-read-state-tone-ladder) on the current stage: NOW, WAS, NEXT. `day` 0..1 is the dawn flip. */
 export const tones = (day: number) => ({
@@ -37,7 +37,7 @@ export const LyricLine: React.FC<{ i: number; f: number; day: number }> = ({ i, 
   const T = tones(day);
   const n = L.words.length;
   return (
-    <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${L.cx * (1 - k)}px, ${L.cy * (1 - k)}px) scale(${k})` }}>
+    <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: `translate(${(L.cx * (1 - k) + drift(i, f)).toFixed(3)}px, ${L.cy * (1 - k)}px) scale(${k})` }}>
       {L.words.map((w) => {
         const s = w.frame - WORD_LEAD;
         if (f < s) return null;
@@ -88,7 +88,7 @@ export const Drum: React.FC<{ i: number; f: number; day: number }> = ({ i, f, da
         key={k}
         style={{
           position: 'absolute', left: 0, top: 0, transformOrigin: `960px ${axis}px`,
-          transform: `translateY(${(DRUM.r * Math.sin(ang)).toFixed(3)}px) scale(${kk.toFixed(4)}, ${(kk * Math.cos(ang)).toFixed(4)})`,
+          transform: `translate(${drift(k, f).toFixed(3)}px, ${(DRUM.r * Math.sin(ang)).toFixed(3)}px) scale(${kk.toFixed(4)}, ${(kk * Math.cos(ang)).toFixed(4)})`,
           opacity: swap !== undefined && k === a ? clamp(sw / 0.4) : 1,
           filter: blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : undefined,
         }}

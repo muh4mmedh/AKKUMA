@@ -33,15 +33,17 @@ export const lineSpan = (i: number) => {
 };
 
 /**
- * Slow push on a resting line (nothing sits still > 48 f): a constant rate in log space, 0.04% per
- * frame (~0.6 px/f at the far edge of a full line), so a long hold through one of the song's holes
- * keeps moving as visibly as a short line does.
+ * Nothing sits still > 48 f: a resting line drifts right at a constant 0.4 px/f from its first word
+ * (capped at the safe margin). Horizontal only: a scale has a vertical part, and the headless shell
+ * snaps vertical text positions to whole pixels, which showed as 1 px row jumps (chromium-rendering.md §15).
  */
-export const CREEP_RATE = 0.0004;
-export const creep = (i: number, f: number) => {
+export const DRIFT = 0.4;
+export const drift = (i: number, f: number) => {
   const { from, to } = lineSpan(i);
-  return Math.min(layoutLine(i).maxK, Math.exp(CREEP_RATE * (Math.min(Math.max(f, from), to) - from)));
+  return Math.min(layoutLine(i).maxDrift, DRIFT * (Math.min(Math.max(f, from), to) - from));
 };
+/** Kept for callers that scale about the line: lines no longer scale. */
+export const creep = (_i: number, _f: number) => 1;
 
 // ── The chorus drum ─────────────────────────────────────────────────────────────────────────
 // Lines sit 0.6 rad apart on a 700 px drum; one detent roll per line, launched so it reaches the

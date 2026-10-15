@@ -15,7 +15,7 @@ import { ACT, CUE, SLIP } from '../timeline';
 import { cardPose, cardSlotScreen, CODE, MORPH, termSlotScreen } from './containers';
 import { endMarkSlot } from './endcard';
 import { layoutLine } from './layout';
-import { creep, drumRun, drumTurn, DRUM, hopStart, isDrum } from './timing';
+import { creep, drift, drumRun, drumTurn, DRUM, hopStart, isDrum } from './timing';
 import { TYPED_COMMA } from './typing';
 
 export type Dev = {
@@ -37,7 +37,7 @@ const HOSTS_LAST = 42;
 export const lineSlot = (i: number, f: number) => {
   const L = layoutLine(i);
   const k = creep(i, f);
-  const x = L.cx + (L.slot.x - L.cx) * k;
+  const x = L.cx + (L.slot.x - L.cx) * k + drift(i, f);
   let y = L.cy + (L.slot.y - L.cy) * k;
   if (isDrum(i)) {
     // On the drum, a line's offset from the axis follows its angle.
