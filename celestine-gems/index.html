@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CelestineGems — Ceylon Sapphire Wholesaler</title>
+    <meta
+      name="description"
+      content="CelestineGems — wholesaler of fine quality gemstones, specializing in heated & unheated blue sapphires exclusively from Sri Lanka. We ship worldwide."
+    />
+    <meta property="og:title" content="CelestineGems — Ceylon · Quality · Trust" />
+    <meta property="og:description" content="Heated & unheated Ceylon blue sapphires, wholesale. Shipped worldwide." />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="is-loading">
+    <div class="preloader" aria-hidden="true">
+      <div class="preloader__mark">
+        <span class="preloader__word">CelestineGems</span>
+        <span class="preloader__line"></span>
+        <span class="preloader__tag">Ceylon · Quality · Trust</span>
+      </div>
+    </div>
+
+    <canvas id="webgl" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><span></span></div>
+
+    <header class="nav">
+      <a href="#top" class="nav__brand" aria-label="CelestineGems home">
+        <svg class="nav__gem" viewBox="0 0 64 64" aria-hidden="true"><use href="#gem-icon" /></svg>
+        <span>Celestine<em>Gems</em></span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#treatment">Heated vs Unheated</a>
+        <a href="#journey">Journey</a>
+        <a href="#stones">Stones</a>
+        <a href="#trust">Trust</a>
+      </nav>
+      <a href="#contact" class="btn btn--ghost nav__cta" data-magnetic>Inquire</a>
+    </header>
+
+    <main id="top">
+      <!-- HERO -->
+      <section class="hero" data-gem="hero">
+        <div class="hero__inner">
+          <p class="eyebrow hero__eyebrow"><span class="dot"></span> Wholesale gemstones · Sri Lanka 🇱🇰</p>
+          <h1 class="hero__title">
+            <span class="line"><span>Born in Ceylon.</span></span>
+            <span class="line"><em>Cut for the world.</em></span>
+          </h1>
+          <p class="hero__lead">
+            Fine quality gemstones, specializing in heated &amp; unheated blue sapphires — sourced exclusively from Sri
+            Lanka and shipped worldwide.
+          </p>
+          <div class="hero__ctas">
+            <a href="#stones" class="btn btn--primary" data-magnetic>View the collection</a>
+            <a href="#" class="btn btn--ghost" data-whatsapp data-magnetic>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whatsapp" /></svg> Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+        <div class="hero__meta">
+          <span>Heated</span><span class="sep">✦</span><span>Unheated</span><span class="sep">✦</span><span>Worldwide shipping</span>
+        </div>
+        <a href="#intro" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+      </section>
+
+      <!-- MARQUEE -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>Ceylon</span><i>✦</i><span>Quality</span><i>✦</i><span>Trust</span><i>✦</i>
+          <span>Ceylon</span><i>✦</i><span>Quality</span><i>✦</i><span>Trust</span><i>✦</i>
+          <span>Ceylon</span><i>✦</i><span>Quality</span><i>✦</i><span>Trust</span><i>✦</i>
+          <span>Ceylon</span><i>✦</i><span>Quality</span><i>✦</i><span>Trust</span><i>✦</i>
+        </div>
+      </div>
+
+      <!-- INTRO STATEMENT -->
+      <section class="intro" id="intro" data-gem="intro">
+        <p class="eyebrow">Who we are</p>
+        <p class="intro__statement" data-scrub-text>
+          Sri Lanka has been called the island of gems for over two thousand years. We bring its finest blue sapphires
+          to jewellers, designers and dealers around the world — honestly described, carefully selected, and shipped to
+          your door.
+        </p>
+      </section>
+
+      <!-- HEATED VS UNHEATED (pinned) -->
+      <section class="treatment" id="treatment" data-gem="treatment">
+        <div class="treatment__inner">
+          <header class="treatment__head">
+            <p class="eyebrow">Know your stone</p>
+            <h2 class="section-title" data-split>Heated <em>or</em> unheated?</h2>
+          </header>
+
+          <article class="treatment__panel treatment__panel--unheated">
+            <span class="treatment__badge">01 · Unheated</span>
+            <h3>Exactly as the earth made it.</h3>
+            <p>
+              Untreated sapphires are cut and polished with nothing else done to them. Fine unheated stones are rarer and
+              carry a premium — prized by collectors and connoisseurs.
+            </p>
+            <ul>
+              <li>Natural colour &amp; clarity</li>
+              <li>Rarer, higher value per carat</li>
+              <li>Ideal for heirloom &amp; collector pieces</li>
+            </ul>
+          </article>
+
+          <article class="treatment__panel treatment__panel--heated">
+            <span class="treatment__badge">02 · Heated</span>
+            <h3>Tradition-refined brilliance.</h3>
+            <p>
+              Heat treatment is a long-accepted practice that refines a sapphire's colour and clarity. The result is
+              permanent and stable — giving vivid blues at a more accessible price.
+            </p>
+            <ul>
+              <li>Permanent, stable enhancement</li>
+              <li>Vivid, even colour</li>
+              <li>Great value for fine jewellery</li>
+            </ul>
+          </article>
+
+          <div class="treatment__progress" aria-hidden="true">
+            <span>Unheated</span>
+            <div class="treatment__bar"><i></i></div>
+            <span>Heated</span>
+          </div>
+          <p class="treatment__note">Every stone we sell is clearly disclosed as heated or unheated.</p>
+        </div>
+      </section>
+
+      <!-- MINE TO MARKET (pinned horizontal) -->
+      <section class="journey" id="journey" data-gem="journey">
+        <div class="journey__pin">
+          <header class="journey__head">
+            <p class="eyebrow">Mine to market</p>
+            <h2 class="section-title" data-split>The journey of <em>a Ceylon sapphire</em></h2>
+          </header>
+          <div class="journey__track">
+            <article class="step">
+              <span class="step__num">01</span>
+              <div class="step__icon"><svg viewBox="0 0 48 48"><use href="#i-mine" /></svg></div>
+              <h3>Sourced in Sri Lanka</h3>
+              <p>Rough stones are chosen from Sri Lanka's gem-bearing gravels — Ratnapura, the "City of Gems", and beyond.</p>
+            </article>
+            <article class="step">
+              <span class="step__num">02</span>
+              <div class="step__icon"><svg viewBox="0 0 48 48"><use href="#i-cut" /></svg></div>
+              <h3>Cut &amp; polished</h3>
+              <p>Skilled Sri Lankan cutters shape each stone to balance colour, brilliance and weight.</p>
+            </article>
+            <article class="step">
+              <span class="step__num">03</span>
+              <div class="step__icon"><svg viewBox="0 0 48 48"><use href="#i-cert" /></svg></div>
+              <h3>Graded &amp; certified</h3>
+              <p>Stones are examined and can be certified by recognised gem laboratories, with treatment clearly stated.</p>
+            </article>
+            <article class="step">
+              <span class="step__num">04</span>
+              <div class="step__icon"><svg viewBox="0 0 48 48"><use href="#i-ship" /></svg></div>
+              <h3>Shipped worldwide</h3>
+              <p>Fully insured, tracked shipping to jewellers, designers and dealers wherever they are.</p>
+            </article>
+          </div>
+          <div class="journey__progress" aria-hidden="true"><i></i></div>
+        </div>
+      </section>
+
+      <!-- FEATURED STONES -->
+      <section class="stones" id="stones" data-gem="stones">
+        <header class="stones__head">
+          <div>
+            <p class="eyebrow">The collection</p>
+            <h2 class="section-title" data-split>Featured <em>stones</em></h2>
+          </div>
+          <p class="stones__lead" data-reveal>
+            A glimpse of what's in our vault. Wholesale lots, calibrated parcels and single stones available — ask us for
+            the full list.
+          </p>
+        </header>
+        <div class="stones__grid" data-stones></div>
+      </section>
+
+      <!-- TRUST -->
+      <section class="trust" id="trust" data-gem="trust">
+        <header>
+          <p class="eyebrow">Why buy from us</p>
+          <h2 class="section-title" data-split>Built on <em>trust</em></h2>
+        </header>
+        <div class="trust__grid">
+          <article class="pillar" data-reveal>
+            <span class="pillar__icon">✦</span>
+            <h3>100% Ceylon origin</h3>
+            <p>We deal exclusively in gemstones from Sri Lanka — nothing else.</p>
+          </article>
+          <article class="pillar" data-reveal>
+            <span class="pillar__icon">✦</span>
+            <h3>Full disclosure</h3>
+            <p>Heated or unheated, every treatment is stated up front, in writing.</p>
+          </article>
+          <article class="pillar" data-reveal>
+            <span class="pillar__icon">✦</span>
+            <h3>Certification on request</h3>
+            <p>Lab reports from recognised laboratories available for qualifying stones.</p>
+          </article>
+          <article class="pillar" data-reveal>
+            <span class="pillar__icon">✦</span>
+            <h3>Wholesale pricing</h3>
+            <p>Direct-from-source prices for jewellers, designers and trade buyers.</p>
+          </article>
+        </div>
+        <div class="labs" data-reveal>
+          <p class="eyebrow">Certification from labs such as</p>
+          <ul class="labs__list">
+            <li>GIA</li>
+            <li>GRS</li>
+            <li>Gübelin</li>
+            <li>SSEF</li>
+            <li>NGJA Sri Lanka</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CONTACT -->
+      <section class="contact" id="contact" data-gem="contact">
+        <div class="contact__intro">
+          <p class="eyebrow">Let's talk stones</p>
+          <h2 class="section-title" data-split>Looking for <em>something specific?</em></h2>
+          <p data-reveal>
+            Tell us the colour, size and budget you have in mind — we'll send photos, videos and pricing from our current
+            stock.
+          </p>
+          <div class="contact__channels" data-reveal>
+            <a href="#" class="channel" data-whatsapp data-magnetic>
+              <svg viewBox="0 0 24 24"><use href="#i-whatsapp" /></svg>
+              <span><strong>WhatsApp</strong><small>Fastest reply</small></span>
+            </a>
+            <a href="#" class="channel" data-instagram data-magnetic target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24"><use href="#i-instagram" /></svg>
+              <span><strong>Instagram</strong><small>@celestinegems_</small></span>
+            </a>
+            <a href="#" class="channel" data-facebook data-magnetic target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24"><use href="#i-facebook" /></svg>
+              <span><strong>Facebook</strong><small>Celestinegems</small></span>
+            </a>
+            <a href="#" class="channel" data-email data-magnetic>
+              <svg viewBox="0 0 24 24"><use href="#i-mail" /></svg>
+              <span><strong>Email</strong><small data-email-label></small></span>
+            </a>
+          </div>
+        </div>
+
+        <form class="inquiry" data-reveal novalidate>
+          <h3>Send an inquiry</h3>
+          <div class="field">
+            <input id="f-name" name="name" required autocomplete="name" placeholder=" " />
+            <label for="f-name">Your name</label>
+          </div>
+          <div class="field">
+            <input id="f-email" name="email" type="email" required autocomplete="email" placeholder=" " />
+            <label for="f-email">Email</label>
+          </div>
+          <div class="field">
+            <select id="f-interest" name="interest">
+              <option>Blue sapphire — unheated</option>
+              <option>Blue sapphire — heated</option>
+              <option>Fancy sapphires</option>
+              <option>Wholesale parcel / lot</option>
+              <option>Something else</option>
+            </select>
+            <label for="f-interest" class="is-static">Interested in</label>
+          </div>
+          <div class="field">
+            <textarea id="f-message" name="message" rows="4" required placeholder=" "></textarea>
+            <label for="f-message">Size, shape, budget…</label>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full" data-magnetic>Send inquiry</button>
+          <p class="inquiry__status" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <footer class="footer">
+        <div class="footer__brand">
+          <span class="footer__word">Celestine<em>Gems</em></span>
+          <span class="footer__tag">Ceylon · Quality · Trust</span>
+        </div>
+        <p class="footer__copy">© <span data-year></span> CelestineGems · Sri Lanka · We ship worldwide</p>
+      </footer>
+    </main>
+
+    <!-- Icon sprite -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="gem-icon" viewBox="0 0 64 64">
+        <path d="M18 10h28l12 14-26 32L6 24z" fill="currentColor" opacity=".9" />
+        <path d="M6 24h52M18 10l6 14 8 32 8-32 6-14M24 24l8-14 8 14" fill="none" stroke="#05070f" stroke-opacity=".5" stroke-width="2" />
+      </symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3a.5.5 0 0 0 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/>
+      </symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" />
+      </symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4a20 20 0 0 0-2.2-.1c-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21Z" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+        <path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" />
+      </symbol>
+      <symbol id="i-mine" viewBox="0 0 48 48">
+        <path d="M6 40h36M10 40l8-16 6 8 6-12 8 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+        <path d="M30 8l4 4-4 4-4-4z" fill="currentColor" />
+      </symbol>
+      <symbol id="i-cut" viewBox="0 0 48 48">
+        <path d="M14 8h20l8 10-18 22L6 18z M6 18h36 M14 8l4 10 6 22 6-22 4-10 M18 18l6-10 6 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-cert" viewBox="0 0 48 48">
+        <rect x="9" y="6" width="30" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M15 15h18M15 21h18M15 27h10" stroke="currentColor" stroke-width="2" />
+        <circle cx="32" cy="34" r="5" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="i-ship" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="17" fill="none" stroke="currentColor" stroke-width="2" />
+        <path d="M7 24h34M24 7c5 5 7 11 7 17s-2 12-7 17c-5-5-7-11-7-17s2-12 7-17Z" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+    </svg>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
