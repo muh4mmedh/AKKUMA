@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stone — CelestineGems</title>
+    <meta name="description" content="Natural Ceylon sapphire from CelestineGems. Full details, treatment disclosure and inquiry." />
+    <meta property="og:title" content="CelestineGems — Ceylon sapphire" />
+    <!-- @include head -->
+  </head>
+  <body class="page page--stone">
+    <!-- @include nav -->
+
+    <main>
+      <article class="pdp" data-pdp>
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Home</a><span aria-hidden="true">/</span><a href="/collection">Collection</a><span aria-hidden="true">/</span
+          ><span data-crumb aria-current="page"></span>
+        </nav>
+
+        <div class="pdp__layout">
+          <div class="pdp__gallery">
+            <div class="pdp__stage" data-stage></div>
+            <div class="pdp__thumbs" data-thumbs hidden></div>
+            <p class="pdp__credit" data-credit hidden></p>
+          </div>
+
+          <div class="pdp__info">
+            <div class="pdp__tags" data-tags></div>
+            <h1 class="pdp__title" data-title></h1>
+            <p class="pdp__carat" data-carat></p>
+            <p class="pdp__desc" data-desc></p>
+
+            <dl class="pdp__specs" data-specs></dl>
+
+            <div class="pdp__actions">
+              <a href="#" class="btn btn--primary" data-stone-whatsapp data-magnetic>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whatsapp" /></svg> Ask on WhatsApp
+              </a>
+              <a href="#contact" class="btn btn--ghost" data-stone-inquire data-magnetic>Send an inquiry</a>
+              <button type="button" class="icon-btn" data-share aria-label="Share this stone">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-share" /></svg>
+              </button>
+            </div>
+            <p class="pdp__share-status" role="status" aria-live="polite"></p>
+
+            <ul class="pdp__assurances">
+              <li>Natural Ceylon sapphire</li>
+              <li>Treatment fully disclosed</li>
+              <li>Certification available on request</li>
+              <li>Insured worldwide shipping</li>
+            </ul>
+            <p class="pdp__sample" data-sample hidden>
+              Sample listing — the details and image are illustrative until this stone is photographed.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <section class="pdp-missing" data-missing hidden>
+        <p class="eyebrow">Not found</p>
+        <h1 class="section-title">This stone has <em>found a home.</em></h1>
+        <p>It may have been sold or the link has changed. Browse the collection or tell us what you're looking for.</p>
+        <a href="/collection" class="btn btn--primary" data-magnetic>View the collection</a>
+      </section>
+
+      <section class="related" data-related-section>
+        <header class="related__head">
+          <p class="eyebrow">You may also like</p>
+          <h2 class="section-title" data-split>Similar <em>stones</em></h2>
+        </header>
+        <div class="stones__grid related__grid" data-related></div>
+      </section>
+
+      <!-- @include contact -->
+      <!-- @include footer -->
+    </main>
+
+    <!-- @include icons -->
+    <script type="module" src="/src/pages/stone.js"></script>
+  </body>
+</html>

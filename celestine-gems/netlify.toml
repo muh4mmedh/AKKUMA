@@ -4,3 +4,14 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Stone pages: /stones/<slug> is rendered by stone.html
+[[redirects]]
+  from = "/stones/*"
+  to = "/stone.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

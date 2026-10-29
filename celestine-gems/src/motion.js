@@ -1,7 +1,8 @@
+// Home page choreography: 3D stone path, pinned sections, intro.
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
-import Lenis from 'lenis';
+import { initCardTilt, initReveals, initSplitHeadings } from './common.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -14,7 +15,8 @@ const GEM_PRESETS = {
     journey: { x: 3.0, y: -1.8, scale: 0.34, tilt: 0.9, glow: 0.6 },
     stones: { x: 0, y: 3.9, scale: 0.4, tilt: 1.4, glow: 0.2 },
     trust: { x: 2.6, y: 0.5, scale: 0.75, tilt: 0.6, glow: 0.65 },
-    contact: { x: 0.15, y: -0.1, scale: 1.3, tilt: 0.5, glow: 0.85 },
+    faq: { x: -2.75, y: -0.95, scale: 0.5, tilt: 0.8, glow: 0.45 },
+    contact: { x: 0.35, y: 1.8, scale: 0.4, tilt: 0.5, glow: 0.55 },
   },
   mobile: {
     hero: { x: 0, y: 1.05, scale: 0.6, tilt: 0.45, glow: 1 },
@@ -23,39 +25,15 @@ const GEM_PRESETS = {
     journey: { x: 0.55, y: -1.85, scale: 0.28, tilt: 0.9, glow: 0.5 },
     stones: { x: 0, y: 3.9, scale: 0.3, tilt: 1.4, glow: 0.2 },
     trust: { x: 0.6, y: -1.75, scale: 0.32, tilt: 0.6, glow: 0.5 },
-    contact: { x: 0.55, y: 1.45, scale: 0.32, tilt: 0.5, glow: 0.6 },
+    faq: { x: 0.72, y: 1.55, scale: 0.22, tilt: 0.8, glow: 0.35 },
+    contact: { x: 0.72, y: 1.55, scale: 0.24, tilt: 0.5, glow: 0.45 },
   },
 };
 
-const isFinePointer = () => window.matchMedia('(pointer: fine)').matches;
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
-export function initMotion({ gemState, reducedMotion }) {
-  document.documentElement.classList.toggle('reduced-motion', reducedMotion);
-
-  // ── Smooth scroll ──────────────────────────────────────────
-  let lenis = null;
-  if (!reducedMotion) {
-    lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add((time) => lenis.raf(time * 1000));
-    gsap.ticker.lagSmoothing(0);
-    lenis.stop(); // released after the preloader
-  }
-
-  document.querySelectorAll('a[href^="#"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const id = a.getAttribute('href');
-      if (id.length < 2) return;
-      const target = document.querySelector(id);
-      if (!target) return;
-      e.preventDefault();
-      if (lenis) lenis.scrollTo(target, { duration: 1.6 });
-      else target.scrollIntoView();
-    });
-  });
-
-  initNav();
+export function initMotion({ gemState, reducedMotion, lenis }) {
+  lenis?.stop(); // released after the preloader
 
   if (reducedMotion) {
     initGemChoreography(gemState, { pins: [] });
@@ -72,8 +50,6 @@ export function initMotion({ gemState, reducedMotion }) {
   initReveals();
   initStones();
   initMarquee();
-  initCursor();
-  initMagnetic();
 
   const choreography = initGemChoreography(gemState, { pins: [treatmentPin, journeyPin] });
 
@@ -215,19 +191,6 @@ function initJourney() {
 }
 
 // ── Text ─────────────────────────────────────────────────────
-function initSplitHeadings() {
-  document.querySelectorAll('[data-split]').forEach((el) => {
-    const split = SplitText.create(el, { type: 'words', mask: 'words' });
-    gsap.from(split.words, {
-      yPercent: 115,
-      duration: 1.2,
-      stagger: 0.06,
-      ease: 'expo.out',
-      scrollTrigger: { trigger: el, start: 'top 85%' },
-    });
-  });
-}
-
 function initScrubText() {
   document.querySelectorAll('[data-scrub-text]').forEach((el) => {
     const split = SplitText.create(el, { type: 'words' });
@@ -244,15 +207,6 @@ function initScrubText() {
   });
 }
 
-function initReveals() {
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 88%',
-    once: true,
-    onEnter: (els) => gsap.to(els, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.1, ease: 'expo.out' }),
-  });
-  gsap.set('[data-reveal]', { autoAlpha: 0, y: 40 });
-}
-
 // ── Stones ───────────────────────────────────────────────────
 function initStones() {
   const cards = gsap.utils.toArray('.stone');
@@ -266,31 +220,15 @@ function initStones() {
 
   cards.forEach((card) => {
     const art = card.querySelector('.gem-art');
-    if (art) {
-      gsap.to(art, {
-        yPercent: -10,
-        rotate: 8,
-        ease: 'none',
-        scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-    }
-    if (!isFinePointer()) return;
-    const rx = gsap.quickTo(card, 'rotationX', { duration: 0.6, ease: 'power3.out' });
-    const ry = gsap.quickTo(card, 'rotationY', { duration: 0.6, ease: 'power3.out' });
-    card.addEventListener('pointermove', (e) => {
-      const r = card.getBoundingClientRect();
-      const px = (e.clientX - r.left) / r.width;
-      const py = (e.clientY - r.top) / r.height;
-      rx((0.5 - py) * 12);
-      ry((px - 0.5) * 12);
-      card.style.setProperty('--mx', `${px * 100}%`);
-      card.style.setProperty('--my', `${py * 100}%`);
-    });
-    card.addEventListener('pointerleave', () => {
-      rx(0);
-      ry(0);
+    if (!art) return;
+    gsap.to(art, {
+      yPercent: -8,
+      rotate: 6,
+      ease: 'none',
+      scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
     });
   });
+  initCardTilt(cards);
 }
 
 // ── Marquee that reacts to scroll direction & speed ──────────
@@ -309,52 +247,4 @@ function initMarquee() {
     },
   });
   gsap.fromTo('.marquee', { rotate: -2 }, { rotate: 1.5, ease: 'none', scrollTrigger: { trigger: '.marquee', scrub: true } });
-}
-
-// ── Nav ──────────────────────────────────────────────────────
-function initNav() {
-  const nav = document.querySelector('.nav');
-  let last = 0;
-  ScrollTrigger.create({
-    start: 0,
-    end: 'max',
-    onUpdate: (self) => {
-      const y = self.scroll();
-      nav.classList.toggle('is-scrolled', y > 40);
-      nav.classList.toggle('is-hidden', y > 300 && y > last);
-      last = y;
-    },
-  });
-}
-
-// ── Cursor & magnetic buttons (desktop only) ─────────────────
-function initCursor() {
-  if (!isFinePointer()) return;
-  const cursor = document.querySelector('.cursor');
-  cursor.classList.add('is-on');
-  const x = gsap.quickTo(cursor, 'x', { duration: 0.35, ease: 'power3.out' });
-  const y = gsap.quickTo(cursor, 'y', { duration: 0.35, ease: 'power3.out' });
-  window.addEventListener('pointermove', (e) => {
-    x(e.clientX);
-    y(e.clientY);
-  });
-  document.addEventListener('pointerover', (e) => {
-    cursor.classList.toggle('is-hover', !!e.target.closest('a, button, .stone, select, input, textarea'));
-  });
-}
-
-function initMagnetic() {
-  if (!isFinePointer()) return;
-  document.querySelectorAll('[data-magnetic]').forEach((el) => {
-    const x = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
-    const y = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });
-    el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      x((e.clientX - r.left - r.width / 2) * 0.3);
-      y((e.clientY - r.top - r.height / 2) * 0.3);
-    });
-    el.addEventListener('pointerleave', () => {
-      gsap.to(el, { x: 0, y: 0, duration: 0.9, ease: 'elastic.out(1, 0.4)' });
-    });
-  });
 }

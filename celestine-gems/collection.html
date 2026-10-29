@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Collection — CelestineGems Ceylon Sapphires</title>
+    <meta
+      name="description"
+      content="Browse CelestineGems' collection of natural Ceylon sapphires — heated and unheated blue, padparadscha, yellow, pink and more. Wholesale and single stones, shipped worldwide."
+    />
+    <meta property="og:title" content="The Collection — CelestineGems" />
+    <meta property="og:description" content="Natural Ceylon sapphires, heated & unheated. Shipped worldwide." />
+    <meta property="og:url" content="https://celestine-gems.netlify.app/collection" />
+    <link rel="canonical" href="https://celestine-gems.netlify.app/collection" />
+    <!-- @include head -->
+  </head>
+  <body class="page page--collection">
+    <!-- @include nav -->
+
+    <main>
+      <section class="page-hero">
+        <p class="eyebrow">The vault</p>
+        <h1 class="page-hero__title" data-split>The <em>Collection</em></h1>
+        <p class="page-hero__lead" data-reveal>
+          Natural sapphires sourced and cut in Sri Lanka. Every stone is disclosed as heated or unheated — tap any stone for
+          its full details, or ask us for stones not listed here.
+        </p>
+      </section>
+
+      <section class="catalog" aria-label="Stones">
+        <div class="filters" data-filters>
+          <div class="filters__group" role="group" aria-label="Colour">
+            <span class="filters__label">Colour</span>
+            <div class="chips" data-filter="family"></div>
+          </div>
+          <div class="filters__group" role="group" aria-label="Treatment">
+            <span class="filters__label">Treatment</span>
+            <div class="chips" data-filter="treatment"></div>
+          </div>
+          <div class="filters__row">
+            <label class="select">
+              <span class="filters__label">Cut</span>
+              <select data-filter-select="shape">
+                <option value="">All cuts</option>
+                <option value="round">Round</option>
+                <option value="oval">Oval</option>
+                <option value="cushion">Cushion</option>
+                <option value="emerald">Emerald cut</option>
+                <option value="rough">Rough</option>
+              </select>
+            </label>
+            <label class="select">
+              <span class="filters__label">Sort</span>
+              <select data-sort>
+                <option value="featured">Featured</option>
+                <option value="carat-desc">Carat: high to low</option>
+                <option value="carat-asc">Carat: low to high</option>
+                <option value="name">Name</option>
+              </select>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" data-available />
+              <span class="toggle__track" aria-hidden="true"></span>
+              Available only
+            </label>
+          </div>
+        </div>
+
+        <div class="catalog__bar">
+          <p class="catalog__count" aria-live="polite"><strong data-count>0</strong> stones</p>
+          <button type="button" class="link-btn" data-reset hidden>Clear filters</button>
+        </div>
+
+        <div class="stones__grid catalog__grid" data-grid></div>
+
+        <div class="catalog__empty" data-empty hidden>
+          <h3>No stones match — yet.</h3>
+          <p>We have far more in stock than we list here. Tell us what you're looking for and we'll find it.</p>
+          <a href="#contact" class="btn btn--primary" data-magnetic>Ask us to source it</a>
+        </div>
+      </section>
+
+      <!-- @include contact -->
+      <!-- @include footer -->
+    </main>
+
+    <!-- @include icons -->
+    <script type="module" src="/src/pages/collection.js"></script>
+  </body>
+</html>

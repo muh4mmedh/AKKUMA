@@ -1,0 +1,71 @@
+<section class="contact" id="contact">
+  <div class="contact__intro">
+    <p class="eyebrow" data-contact-eyebrow>Let's talk stones</p>
+    <h2 class="section-title" data-split data-contact-title>Looking for <em>something specific?</em></h2>
+    <p data-reveal data-contact-lead>
+      Tell us the colour, size and budget you have in mind — we'll send photos, videos and pricing from our current
+      stock.
+    </p>
+    <div class="contact__channels" data-reveal>
+      <a href="#" class="channel" data-whatsapp data-magnetic>
+        <svg viewBox="0 0 24 24"><use href="#i-whatsapp" /></svg>
+        <span><strong>WhatsApp</strong><small>Fastest reply</small></span>
+      </a>
+      <a href="#" class="channel" data-instagram data-magnetic target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><use href="#i-instagram" /></svg>
+        <span><strong>Instagram</strong><small>@celestinegems_</small></span>
+      </a>
+      <a href="#" class="channel" data-facebook data-magnetic target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24"><use href="#i-facebook" /></svg>
+        <span><strong>Facebook</strong><small>Celestinegems</small></span>
+      </a>
+      <a href="#" class="channel" data-email data-magnetic>
+        <svg viewBox="0 0 24 24"><use href="#i-mail" /></svg>
+        <span><strong>Email</strong><small data-email-label></small></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Netlify Forms: detected at deploy time. Submissions appear in Netlify → Forms. -->
+  <form class="inquiry" name="inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field" data-reveal novalidate>
+    <input type="hidden" name="form-name" value="inquiry" />
+    <input type="hidden" name="subject" value="New gemstone inquiry (%{submissionId})" />
+    <p class="inquiry__trap" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+    <h3>Send an inquiry</h3>
+    <div class="field">
+      <input id="f-name" name="name" required autocomplete="name" placeholder=" " />
+      <label for="f-name">Your name</label>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <input id="f-email" name="email" type="email" required autocomplete="email" placeholder=" " />
+        <label for="f-email">Email</label>
+      </div>
+      <div class="field">
+        <input id="f-country" name="country" autocomplete="country-name" placeholder=" " />
+        <label for="f-country">Country</label>
+      </div>
+    </div>
+    <div class="field">
+      <select id="f-interest" name="interest">
+        <option>Blue sapphire — unheated</option>
+        <option>Blue sapphire — heated</option>
+        <option>Fancy sapphires</option>
+        <option>Wholesale parcel / lot</option>
+        <option>A specific stone</option>
+        <option>Something else</option>
+      </select>
+      <label for="f-interest" class="is-static">Interested in</label>
+    </div>
+    <div class="field">
+      <input id="f-stone" name="stone" placeholder=" " />
+      <label for="f-stone">Stone (optional)</label>
+    </div>
+    <div class="field">
+      <textarea id="f-message" name="message" rows="4" required placeholder=" "></textarea>
+      <label for="f-message">Size, shape, budget…</label>
+    </div>
+    <button type="submit" class="btn btn--primary btn--full" data-magnetic>Send inquiry</button>
+    <p class="inquiry__status" role="status" aria-live="polite"></p>
+  </form>
+</section>

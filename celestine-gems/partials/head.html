@@ -1,0 +1,19 @@
+<meta name="theme-color" content="#05070f" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600&display=swap"
+  rel="stylesheet"
+/>
+<meta property="og:site_name" content="CelestineGems" />
+<meta property="og:type" content="website" />
+<script>
+  // Cover the page while the previous page's curtain is still down (see initPageTransitions).
+  try {
+    if (sessionStorage.getItem('cg-transition')) {
+      document.documentElement.classList.add('is-arriving');
+      sessionStorage.removeItem('cg-transition');
+    }
+  } catch (e) {}
+</script>
