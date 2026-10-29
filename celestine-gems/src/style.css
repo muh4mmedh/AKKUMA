@@ -2051,3 +2051,6 @@ a.stone {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+.pdp__stage:has(img)::after {
+  display: none;
+}

@@ -5,7 +5,7 @@
 //  shape       cut used for the placeholder artwork:
 //              'round' | 'oval' | 'cushion' | 'emerald' | 'rough'
 //  colors      [deep, mid, light] — artwork colours and card accents
-//  images      real photos, e.g. ['/stones/royal-blue-1.jpg', …] (files in /public/stones).
+//  images      real photos, e.g. ['/images/stones/royal-blue-1.jpg', …] (files in /public/images/stones).
 //              The first one is used on cards; all of them on the stone page.
 //              While empty, the drawn artwork is shown.
 //  photo       credit for licensed stock photos: { author, license, source }.
@@ -100,20 +100,27 @@ export const stones = [
       'The lotus-blossom sapphire: a delicate balance of pink and orange that is found almost exclusively in Sri Lanka.',
   },
   {
-    slug: 'golden-yellow-sapphire-rough-4-60ct',
-    name: 'Golden Yellow Sapphire (Rough)',
-    family: 'Yellow',
+    slug: 'rough-sapphire-parcel-4-60ct',
+    name: 'Rough Sapphire Parcel',
+    family: 'Mixed',
     carat: 4.6,
     treatment: 'Unheated',
     shape: 'rough',
-    cut: 'Rough',
-    dimensions: '10.2 × 8.5 × 7.1 mm',
+    cut: 'Rough (5 pcs)',
+    dimensions: '8–12 mm per crystal',
     clarity: 'Facet grade',
-    colors: ['#b36a00', '#ffb92e', '#fff1b8'],
+    colors: ['#8e3a6b', '#e8c25a', '#fff1d6'],
     status: 'available',
     featured: true,
     sample: true,
-    description: 'Facet-grade golden rough with strong colour — for cutters and buyers who want to choose their own cut.',
+    images: ['/images/stones/rough-sapphires-mixed.webp'],
+    photo: {
+      author: 'Azuncha',
+      license: 'CC BY-SA 3.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Sapphire01.jpg',
+    },
+    description:
+      'Five natural rough sapphire crystals in yellow, pink and near-colourless tones — for cutters and designers who want to choose their own cut.',
   },
   {
     slug: 'canary-yellow-sapphire-2-48ct',
@@ -121,15 +128,21 @@ export const stones = [
     family: 'Yellow',
     carat: 2.48,
     treatment: 'Heated',
-    shape: 'cushion',
-    cut: 'Cushion',
-    dimensions: '8.0 × 7.6 × 5.0 mm',
+    shape: 'oval',
+    cut: 'Oval',
+    dimensions: '9.0 × 7.0 × 4.8 mm',
     clarity: 'Eye clean',
     colors: ['#c88a00', '#ffd23a', '#fff6c2'],
     status: 'available',
-    featured: false,
+    featured: true,
     sample: true,
-    description: 'A bright canary yellow with a sunny, even body colour and excellent brilliance.',
+    images: ['/images/stones/yellow-sapphire-oval.webp'],
+    photo: {
+      author: 'Gemsphoto',
+      license: 'CC BY-SA 3.0',
+      source: 'https://commons.wikimedia.org/wiki/File:Yellow_sapphire_oval_gemstone.JPG',
+    },
+    description: 'A bright canary yellow with a sunny, even body colour and lively brilliance from a well-cut oval.',
   },
   {
     slug: 'pink-sapphire-0-95ct',
