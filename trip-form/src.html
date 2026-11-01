@@ -225,7 +225,9 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 </main>
 
 <script>
-/* Paste your Google Apps Script web-app URL here to collect responses in a Google Sheet. */
+/* Responses are emailed via Web3Forms (key from web3forms.com; it is public by design).
+   Optional: also paste a Google Apps Script web-app URL to log responses in a Google Sheet. */
+const WEB3FORMS_KEY = "65c623bb-e325-4616-aaac-9e7229a64440";
 const SUBMIT_URL = "";
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
@@ -462,7 +464,7 @@ function render(focus) {
       <button type="button" class="btn primary" data-next>${step === SECTIONS.length ? "Review answers" : "Next"} ${ARROW}</button></div></div>`;
   } else if (step === LAST) {
     html = `<div class="pane"><div class="head"><span class="eyebrow">Final check</span><h2>Everything look right?</h2><p class="lede">Tap Edit on any section to change it. Blank answers are fine.</p></div>
-      ${SUBMIT_URL ? "" : `<div class="note">This copy of the form isn't connected to a response sheet yet, so answers stay on this device. You can still copy them at the end.</div>`}
+      ${(WEB3FORMS_KEY || SUBMIT_URL) ? "" : `<div class="note">This copy of the form isn't connected to a response sheet yet, so answers stay on this device. You can still copy them at the end.</div>`}
       <div class="rev">${SECTIONS.map((sec, i) => {
         const rows = sec.fields.filter(visible).map(f => [f.label, fmt(f)]).filter(r => r[1]);
         return `<section><header><h3><i>${String(i+1).padStart(2,"0")}</i>${esc(sec.title)}</h3><button type="button" class="link" data-go="${i+1}">Edit</button></header>${rows.length ? `<dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : `<p class="none">Nothing filled in yet</p>`}</section>`;
@@ -590,13 +592,30 @@ form.addEventListener("submit", async e => {
   if (step !== LAST) return;
   const btn = document.getElementById("send");
   S._ref = "TFG-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-  if (SUBMIT_URL) {
+  if (WEB3FORMS_KEY || SUBMIT_URL) {
     btn.disabled = true; btn.textContent = "Sending…";
+    const pairs = answerPairs();
     try {
-      await fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload: JSON.stringify({ref:S._ref, answers:answerPairs()})})});
+      if (WEB3FORMS_KEY) {
+        const body = {
+          access_key: WEB3FORMS_KEY,
+          subject: `New Sri Lanka trip questionnaire · ${S.name || "Guest"} · ${S._ref}`,
+          from_name: "Travel Fin Global trip form",
+          Reference: S._ref,
+        };
+        if (S.email) { body.email = S.email; body.replyto = S.email; }
+        pairs.forEach(([q, v]) => { if (v) body[q] = v; });
+        const res = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(body)});
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || json.success === false) throw new Error(json.message || "Send failed");
+      }
+      if (SUBMIT_URL) {
+        await fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload: JSON.stringify({ref:S._ref, answers:pairs})})});
+      }
     } catch (err) {
       btn.disabled = false; btn.innerHTML = `Try sending again ${ARROW}`;
-      const n = document.createElement("p"); n.className = "err"; n.textContent = "We couldn't reach our server. Check your connection and try again; your answers are still here.";
+      const old = form.querySelector(".send-err"); if (old) old.remove();
+      const n = document.createElement("p"); n.className = "err send-err"; n.textContent = "We couldn't send your answers. Check your connection and try again; everything you typed is still here.";
       btn.parentElement.after(n); return;
     }
   }

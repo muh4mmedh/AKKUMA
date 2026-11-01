@@ -2,7 +2,7 @@
 
 A branded, multi-step version of the *Sri Lanka Trip Planning Questionnaire*, with all 10 sections
 from the original Word file. The landscape behind the form (sky, Sigiriya rock, a stupa and palms)
-changes colour with each section. Responses go to a Google Sheet.
+changes colour with each section. Each response is emailed to you through Web3Forms (`WEB3FORMS_KEY` in `src.html`). You can also log responses to a Google Sheet.
 
 | File | What it is |
 | --- | --- |
@@ -11,12 +11,12 @@ changes colour with each section. Responses go to a Google Sheet.
 | `apps-script.gs` | Google Apps Script that saves each response as a row in a Google Sheet (and can email you). |
 | `logo.webp` | Travel Fin Global logo, embedded into the page by the build. |
 
-## Collect responses in Google Sheets
+## Optional: also collect responses in Google Sheets
 1. Follow the steps at the top of `apps-script.gs` to deploy it as a web app.
 2. Paste the web-app URL into `const SUBMIT_URL = "";` in `src.html`.
 3. Run `python3 build.py` and publish `index.html`.
 
-Until `SUBMIT_URL` is set, the form works but answers stay on the guest's device.
+Email delivery through Web3Forms works without this step.
 Guests can still copy their answers on the thank-you screen.
 
 ## Why not a plain Google Form?
