@@ -239,6 +239,8 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
    Optional: also paste a Google Apps Script web-app URL to log responses in a Google Sheet. */
 const WEB3FORMS_KEY = "65c623bb-e325-4616-aaac-9e7229a64440";
 const SUBMIT_URL = "";
+/* Saves every response to the site's database (Netlify function). Leave empty to turn off. */
+const DB_URL = "/api/submit";
 
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -604,6 +606,19 @@ function answerPairs() {
   out.push(["Booking terms shown", TERMS.join(" | ")]);
   return out;
 }
+function dbFields() {
+  const out = [];
+  SECTIONS.forEach((sec, i) => sec.fields.filter(visible).forEach(f => {
+    const v = S[f.id];
+    out.push({section: sec.title, sectionNo: i + 1, sectionAvail: !!sec.avail, id: f.id, label: f.label, type: f.type,
+      opts: f.opts || null, multi: !!f.multi, avail: !!f.avail, required: !!f.req,
+      selected: f.opts ? (Array.isArray(v) ? v : (v ? [v] : [])) : null,
+      other: f.other ? (S[f.id + "_other"] || "") : "", value: fmt(f)});
+  }));
+  out.push({section: "Booking terms", sectionNo: SECTIONS.length + 1, id: "terms", label: "Booking terms", type: "terms",
+    opts: TERMS, value: S.agree ? `Accepted ${S.agreedAt}` : "Not accepted", selected: S.agree ? TERMS : []});
+  return out;
+}
 function summaryText() {
   let t = `Sri Lanka Trip Questionnaire · Ref ${S._ref || ""}\n`;
   SECTIONS.forEach((sec, i) => {
@@ -630,27 +645,28 @@ form.addEventListener("submit", async e => {
   if (!S.agree) { document.getElementById("terms").classList.add("bad"); document.getElementById("f-agree").focus(); block("Tick the box to accept the booking terms before sending."); return; }
   S.agreedAt = new Date().toISOString();
   S._ref = "TFG-" + Math.random().toString(36).slice(2, 7).toUpperCase();
-  if (WEB3FORMS_KEY || SUBMIT_URL) {
+  if (WEB3FORMS_KEY || SUBMIT_URL || DB_URL) {
     btn.disabled = true; btn.textContent = "Sending…";
     const pairs = answerPairs();
-    try {
-      if (WEB3FORMS_KEY) {
-        const body = {
-          access_key: WEB3FORMS_KEY,
-          subject: `New Sri Lanka trip questionnaire · ${S.name || "Guest"} · ${S._ref}`,
-          from_name: "Travel Fin Global trip form",
-          Reference: S._ref,
-        };
-        if (S.email) { body.email = S.email; body.replyto = S.email; }
-        pairs.forEach(([q, v]) => { if (v) body[q] = v; });
-        const res = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(body)});
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok || json.success === false) throw new Error(json.message || "Send failed");
-      }
-      if (SUBMIT_URL) {
-        await fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload: JSON.stringify({ref:S._ref, answers:pairs})})});
-      }
-    } catch (err) {
+    const jobs = [];
+    if (DB_URL) jobs.push(fetch(DB_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+      ref:S._ref, name:S.name, email:S.email, phone:S.phone, arrival:S.arrival, paymentTerms:S.payTerms,
+      termsAcceptedAt:S.agreedAt, fields:dbFields()})}).then(r => { if (!r.ok) throw new Error("db " + r.status); }));
+    if (WEB3FORMS_KEY) {
+      const body = {
+        access_key: WEB3FORMS_KEY,
+        subject: `New Sri Lanka trip questionnaire · ${S.name || "Guest"} · ${S._ref}`,
+        from_name: "Travel Fin Global trip form",
+        Reference: S._ref,
+      };
+      if (S.email) { body.email = S.email; body.replyto = S.email; }
+      pairs.forEach(([q, v]) => { if (v) body[q] = v; });
+      jobs.push(fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(body)})
+        .then(async res => { const j = await res.json().catch(() => ({})); if (!res.ok || j.success === false) throw new Error(j.message || "email failed"); }));
+    }
+    if (SUBMIT_URL) jobs.push(fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload: JSON.stringify({ref:S._ref, answers:pairs})})}));
+    const results = await Promise.allSettled(jobs);
+    if (!results.some(r => r.status === "fulfilled")) {
       btn.disabled = false; btn.innerHTML = `Try sending again ${ARROW}`;
       const old = form.querySelector(".send-err"); if (old) old.remove();
       const n = document.createElement("p"); n.className = "err send-err"; n.textContent = "We couldn't send your answers. Check your connection and try again; everything you typed is still here.";
