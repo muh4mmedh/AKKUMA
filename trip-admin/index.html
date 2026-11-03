@@ -245,6 +245,7 @@ function renderDetail() {
   const groups = [];
   fields.forEach(f => { let g = groups.find(x => x.no === f.sectionNo); if (!g) groups.push(g = {no:f.sectionNo, title:f.section, avail:f.sectionAvail, fields:[]}); g.fields.push(f); });
   const contact = [r.email && `<span><i>Email</i>${esc(r.email)}</span>`, r.phone && `<span><i>Phone</i>${esc(r.phone)}</span>`,
+    (fields.find(f => f.id === "leadPassport") || {}).value && `<span><i>Passport</i>${esc(fields.find(f => f.id === "leadPassport").value)}</span>`,
     r.arrival && `<span><i>Arrives</i>${esc(day(r.arrival))}</span>`, r.payment_terms && `<span><i>Payment</i>${esc(r.payment_terms)}</span>`].filter(Boolean).join("");
   $("detail").innerHTML = `<div class="sheet">
     <button type="button" class="btn ghost back" id="back">← All responses</button>
