@@ -93,6 +93,16 @@ textarea.in{min-height:104px;resize:vertical}
 select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:38px}
 .field.bad .in{border-color:var(--danger);box-shadow:0 0 0 4px rgba(194,65,45,.12)}
 .err{color:var(--danger);font-size:13px;font-weight:600}
+.avail{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:2px;font:500 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#8A5A00;background:#FFF3D6;border:1px solid #F3D9A0;border-radius:999px;padding:4px 8px;white-space:nowrap}
+.fnote{font-size:13px;color:#7A4B00;background:#FFF6E5;border-radius:10px;padding:8px 12px}
+.secnote{display:flex;flex-direction:column;gap:6px;padding:14px 18px;border-radius:16px;background:#FFF6E5;border:1px solid #F3D9A0;color:#5E3B00;font-size:14px;max-width:62ch}
+.secnote strong{font-family:var(--f-display);font-size:15px;color:#7A4B00}
+.terms{margin-top:22px;border:1.5px solid var(--navy);border-radius:20px;background:#fff;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.terms h3{margin:0;font:800 18px/1.2 var(--f-display);color:var(--navy)}
+.terms ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink)}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--teal-soft);cursor:pointer;font-weight:600;color:var(--navy)}
+.agree input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--navy);cursor:pointer}
+.terms.bad{border-color:var(--danger);box-shadow:0 0 0 4px rgba(194,65,45,.12)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:transform .15s,background .2s,border-color .2s,color .2s}
@@ -240,6 +250,12 @@ const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const BACK  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
 
+const AVAIL = '<span class="avail">Subject to availability</span>';
+const TERMS = [
+  "Hotels, rooms, guides, vehicles and activities are subject to availability. If a first choice is unavailable, we'll offer the closest alternative.",
+  "Payment terms: 100% upfront, or 50% upfront and the remaining 50% on arrival, as selected in Budget and payment.",
+  "We accept bank transfer or cash only. No other payment methods are accepted.",
+];
 const LANGS = ["English","Chinese","Hindi","Russian","Arabic","French","German","Other"];
 
 /* Each section: sky gradient, sun colour + height, land colours (far, mid, near), stars, clouds */
@@ -265,7 +281,7 @@ const SECTIONS = [
   {id:"phone", label:"Phone / WhatsApp number", hint:"Include the country code", type:"tel", auto:"tel", ph:"+44 7700 900123"},
   {id:"app", label:"Best app to reach you", type:"chips", opts:["WhatsApp","Viber","Telegram","WeChat","Phone call","Email"]},
   {id:"residence", label:"Country and city of residence", type:"text", ph:"e.g. London, United Kingdom", full:true},
-  {id:"commLang", label:"Preferred language for communication", type:"chips", opts:LANGS, other:true, full:true},
+  {id:"commLang", label:"Preferred language for communication", type:"chips", opts:LANGS, other:true, full:true, avail:true},
  ]},
  {id:"dates", title:"Travel dates", blurb:"Rough dates are fine. We can adjust once you see the plan.", fields:[
   {id:"arrival", label:"Arrival date in Sri Lanka", type:"date"},
@@ -280,7 +296,7 @@ const SECTIONS = [
   {id:"children", label:"Number of children", type:"stepper", min:0, max:20, def:0},
   {id:"ages", label:"Age of each child", type:"ages", full:true, when:s=>(s.children||0)>0},
   {id:"mobility", label:"Any seniors (65+) or guests with limited mobility?", type:"chips", multi:true, opts:["Seniors 65+","Limited mobility","No"], full:true},
-  {id:"kit", label:"Do you need child seats, extra beds or baby cots?", type:"chips", multi:true, opts:["Child seats","Extra beds","Baby cots","None needed"], full:true},
+  {id:"kit", label:"Do you need child seats, extra beds or baby cots?", type:"chips", multi:true, opts:["Child seats","Extra beds","Baby cots","None needed"], full:true, avail:true},
  ]},
  {id:"visa", title:"Visa & flights", blurb:"So we can line up airport transfers with your flights.", fields:[
   {id:"nationality", label:"Passport nationality of all travellers", type:"text", ph:"e.g. British ×2, Indian ×1", full:true},
@@ -290,24 +306,25 @@ const SECTIONS = [
   {id:"flights", label:"Flight numbers, arrival and departure times", type:"textarea", full:true, ph:"e.g. UL 504 arrives CMB 14 Feb, 06:40 · UL 503 departs 28 Feb, 21:25", when:s=>s.booked==="Yes"},
   {id:"quoteFlights", label:"Should we arrange or quote flights for you?", type:"seg", opts:["Yes, please","No, thanks"], full:true, when:s=>s.booked!=="Yes"},
  ]},
- {id:"stay", title:"Accommodation", blurb:"Pick everything that appeals. Mixing styles across the trip is common.", fields:[
-  {id:"hotel", label:"Hotel category", type:"chips", multi:true, opts:["5-star","4-star","3-star","Boutique","Villa","Budget"], full:true},
-  {id:"areas", label:"Preferred locations", type:"chips", multi:true, opts:["Beach","Hill country","Cities","Wildlife","Cultural triangle"], full:true},
-  {id:"rooms", label:"Room type and number of rooms", type:"text", ph:"e.g. 2 double rooms + 1 twin", full:true},
-  {id:"requests", label:"Special requests", type:"chips", multi:true, opts:["Sea view","Pool","Connecting rooms","Ground floor","Honeymoon set-up","Other"], other:true, full:true},
+ {id:"stay", title:"Accommodation", avail:true, blurb:"Pick everything that appeals. Mixing styles across the trip is common.",
+  note:"We'll do our best to book the hotels and rooms you prefer, but nothing is guaranteed until it's confirmed. If a first choice is unavailable, we'll offer you the closest alternative.", fields:[
+  {id:"hotel", label:"Hotel category", type:"chips", multi:true, opts:["5-star","4-star","3-star","Boutique","Villa","Budget"], full:true, avail:true},
+  {id:"areas", label:"Preferred locations", type:"chips", multi:true, opts:["Beach","Hill country","Cities","Wildlife","Cultural triangle"], full:true, avail:true},
+  {id:"rooms", label:"Room type and number of rooms", type:"text", ph:"e.g. 2 double rooms + 1 twin", full:true, avail:true},
+  {id:"requests", label:"Special requests", type:"chips", multi:true, opts:["Sea view","Pool","Connecting rooms","Ground floor","Honeymoon set-up","Other"], other:true, full:true, avail:true},
  ]},
  {id:"tour", title:"Tour & activities", blurb:"The fun part. Choose as many as you like.", fields:[
   {id:"places", label:"Places you want to visit", type:"chips", multi:true, opts:["Sigiriya","Dambulla","Kandy","Nuwara Eliya","Ella","Yala","Udawalawe","Galle","Mirissa","Bentota","Trincomalee","Arugam Bay","Anuradhapura","Polonnaruwa","Colombo","Jaffna","Suggest a route for me"], full:true},
   {id:"interests", label:"Interests", type:"chips", multi:true, opts:["Culture","Nature","Safari","Beaches","Shopping","Adventure","Wellness & Ayurveda","Food"], full:true},
   {id:"pace", label:"Preferred pace", type:"seg", opts:["Relaxed","Moderate","Busy"], full:true},
-  {id:"activities", label:"Activities you want", type:"chips", multi:true, opts:["Whale watching","Kandy–Ella train ride","Hot air balloon","Cooking class","Tea factory visit","Surfing","Snorkelling","White-water rafting","Other"], other:true, full:true},
+  {id:"activities", label:"Activities you want", type:"chips", multi:true, opts:["Whale watching","Kandy–Ella train ride","Hot air balloon","Cooking class","Tea factory visit","Surfing","Snorkelling","White-water rafting","Other"], other:true, full:true, avail:true},
   {id:"transfer", label:"Airport pick-up and drop-off?", type:"chips", opts:["Both","Pick-up only","Drop-off only","Not needed"]},
-  {id:"transport", label:"Preferred transport", type:"chips", opts:["Private car","Van","Minibus","Not sure"]},
+  {id:"transport", label:"Preferred transport", type:"chips", opts:["Private car","Van","Minibus","Not sure"], avail:true},
  ]},
  {id:"guide", title:"Guide & language", blurb:"Sri Lanka's licensed guides speak many languages.", fields:[
   {id:"needGuide", label:"Do you need a guide for the full tour?", type:"seg", opts:["Full tour","Selected days","No guide"], full:true},
-  {id:"guideLang", label:"Preferred guide language", type:"chips", opts:LANGS, other:true, full:true, when:s=>s.needGuide!=="No guide"},
-  {id:"setup", label:"Driver-guide, or a separate guide and driver?", hint:"A driver-guide is one person who drives and guides", type:"seg", opts:["Driver-guide","Separate guide + driver","Not sure"], full:true},
+  {id:"guideLang", label:"Preferred guide language", type:"chips", opts:LANGS, other:true, full:true, when:s=>s.needGuide!=="No guide", avail:true},
+  {id:"setup", label:"Driver-guide, or a separate guide and driver?", hint:"A driver-guide is one person who drives and guides", type:"seg", opts:["Driver-guide","Separate guide + driver","Not sure"], full:true, avail:true},
  ]},
  {id:"food", title:"Food & health", blurb:"Helps us brief hotels and restaurants before you arrive.", fields:[
   {id:"cuisine", label:"Food preferences", type:"chips", multi:true, opts:["Local Sri Lankan","Western","Asian","Halal","Kosher","Vegetarian","Vegan"], full:true},
@@ -316,11 +333,12 @@ const SECTIONS = [
   {id:"medical", label:"Medical conditions or medication we should know about", type:"textarea", full:true},
   {id:"kidsDiet", label:"Special dietary needs for children", type:"text", full:true, when:s=>(s.children||0)>0},
  ]},
- {id:"budget", title:"Budget", blurb:"An honest range lets us suggest the right hotels from the start.", fields:[
+ {id:"budget", title:"Budget and payment", blurb:"An honest range lets us suggest the right hotels from the start.", fields:[
   {id:"amount", label:"Total trip budget, excluding flights", type:"money"},
   {id:"basis", label:"Is that per person or for the whole group?", type:"seg", opts:["Per person","Whole group"]},
   {id:"included", label:"What should be included?", type:"chips", multi:true, opts:["Hotels","Meals","Transport","Guide","Entry fees","Activities"], full:true},
-  {id:"payment", label:"Preferred payment method", type:"chips", opts:["Bank transfer","Credit / debit card","PayPal","Cash on arrival","Other"], other:true, full:true},
+  {id:"payTerms", label:"Payment terms", type:"seg", req:true, opts:["100% upfront","50% upfront, 50% on arrival"], full:true},
+  {id:"payment", label:"Payment method", type:"seg", opts:["Bank transfer","Cash"], full:true, note:"We accept bank transfer or cash only. No other payment methods are accepted."},
  ]},
  {id:"other", title:"Anything else", blurb:"Last one. Then you can check everything before sending.", fields:[
   {id:"occasion", label:"Special occasions during the trip", type:"text", ph:"e.g. Our 10th anniversary on 20 Feb", full:true},
@@ -334,6 +352,7 @@ const KEY = "tfg-srilanka-draft";
 let S = {};
 try { S = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { S = {}; }
 SECTIONS.forEach(sec => sec.fields.forEach(f => { if (f.type === "stepper" && S[f.id] == null && f.id !== "flexDays") S[f.id] = f.def; }));
+if (S.payment && !["Bank transfer","Cash"].includes(S.payment)) delete S.payment;
 let step = 0; // 0 intro, 1..10 sections, 11 review, 12 done
 const LAST = SECTIONS.length + 1;
 let savedTimer;
@@ -391,8 +410,9 @@ function fmt(f) {
 /* ---------- render a field ---------- */
 function renderField(f) {
   const id = "f-" + f.id;
-  const lab = `<label for="${id}">${esc(f.label)}${f.req ? ' <span class="req">*</span>' : ""}</label>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}`;
-  const grpLab = `<span class="lbl" id="${id}-l">${esc(f.label)}</span>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}`;
+  const tail = `${f.req ? ' <span class="req">*</span>' : ""}${f.avail ? AVAIL : ""}`;
+  const lab = `<label for="${id}">${esc(f.label)}${tail}</label>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}`;
+  const grpLab = `<span class="lbl" id="${id}-l">${esc(f.label)}${tail}</span>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}`;
   const v = S[f.id];
   let ctl = "";
   switch (f.type) {
@@ -430,6 +450,7 @@ function renderField(f) {
       break;
     }
   }
+  if (f.note) ctl += `<span class="fnote">${esc(f.note)}</span>`;
   return `<div class="field ${f.full ? "full" : ""}" data-f="${f.id}" ${visible(f) ? "" : "hidden"}>${ctl}</div>`;
 }
 
@@ -459,22 +480,24 @@ function render(focus) {
       <dl class="facts">
         <div><dt>Sections</dt><dd>10 short ones</dd></div>
         <div><dt>Time</dt><dd>About 6 minutes</dd></div>
-        <div><dt>Required</dt><dd>Name + one contact</dd></div>
+        <div><dt>Required</dt><dd>Name, contact + payment terms</dd></div>
         <div><dt>Progress</dt><dd>Saved as you type</dd></div>
       </dl></div>`;
   } else if (step <= SECTIONS.length) {
     const sec = SECTIONS[step-1];
-    html = `<div class="pane"><div class="head"><span class="eyebrow">Section ${String(step).padStart(2,"0")} of ${SECTIONS.length}</span><h2>${esc(sec.title)}</h2><p class="lede">${esc(sec.blurb)}</p></div>
+    html = `<div class="pane"><div class="head"><span class="eyebrow">Section ${String(step).padStart(2,"0")} of ${SECTIONS.length}</span><h2>${esc(sec.title)}${sec.avail ? AVAIL : ""}</h2><p class="lede">${esc(sec.blurb)}</p>${sec.note ? `<div class="secnote"><strong>Please note</strong>${esc(sec.note)}</div>` : ""}</div>
       <div class="grid">${sec.fields.map(renderField).join("")}</div>
       <div class="actions"><button type="button" class="btn ghost" data-prev>${BACK} Back</button><span class="saved" id="saved" aria-live="polite"></span>
       <button type="button" class="btn primary" data-next>${step === SECTIONS.length ? "Review answers" : "Next"} ${ARROW}</button></div></div>`;
   } else if (step === LAST) {
-    html = `<div class="pane"><div class="head"><span class="eyebrow">Final check</span><h2>Everything look right?</h2><p class="lede">Tap Edit on any section to change it. Blank answers are fine.</p></div>
+    html = `<div class="pane"><div class="head"><span class="eyebrow">Final check</span><h2>Everything look right?</h2><p class="lede">Tap Edit on any section to change it. Blank answers are fine, except payment terms.</p></div>
       ${(WEB3FORMS_KEY || SUBMIT_URL) ? "" : `<div class="note">This copy of the form isn't connected to a response sheet yet, so answers stay on this device. You can still copy them at the end.</div>`}
       <div class="rev">${SECTIONS.map((sec, i) => {
         const rows = sec.fields.filter(visible).map(f => [f.label, fmt(f)]).filter(r => r[1]);
         return `<section><header><h3><i>${String(i+1).padStart(2,"0")}</i>${esc(sec.title)}</h3><button type="button" class="link" data-go="${i+1}">Edit</button></header>${rows.length ? `<dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : `<p class="none">Nothing filled in yet</p>`}</section>`;
       }).join("")}</div>
+      <div class="terms" id="terms"><h3>Booking terms</h3><ul>${TERMS.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        <label class="agree" for="f-agree"><input type="checkbox" id="f-agree" ${S.agree ? "checked" : ""}> I have read and accept these booking terms.</label></div>
       <div class="actions"><button type="button" class="btn ghost" data-prev>${BACK} Back</button><button type="submit" class="btn primary" id="send">Send to Travel Fin ${ARROW}</button></div></div>`;
   } else {
     html = `<div class="pane done-box"><span class="eyebrow">Received</span><h1>Thank you, ${esc((S.name || "traveller").split(" ")[0])}!</h1>
@@ -533,6 +556,7 @@ document.addEventListener("click", e => {
     }
     const other = form.querySelector(`#f-${k}-other`);
     if (other) { const on = f.multi ? S[k].includes("Other") : S[k] === "Other"; other.hidden = !on; if (on) other.focus(); }
+    const fld = chip.closest(".field"); if (fld) { fld.classList.remove("bad"); const er = fld.querySelector(".err"); if (er) er.remove(); }
     refreshConditional(); save(); return;
   }
   const st = e.target.closest("[data-step]");
@@ -553,6 +577,7 @@ document.addEventListener("click", e => {
 });
 form.addEventListener("change", e => {
   const t = e.target;
+  if (t.id === "f-agree") { S.agree = t.checked; const b = document.getElementById("terms"); b.classList.remove("bad"); const er = form.querySelector(".terms-err"); if (er) er.remove(); save(); return; }
   if (t.dataset.age != null) { S.ages = S.ages || []; S.ages[+t.dataset.age] = t.value; save(); }
   else if (t.tagName === "SELECT" && t.dataset.k) { S[t.dataset.k] = t.value; save(); }
 });
@@ -563,8 +588,13 @@ function flag(id, msg) {
   if (!el.querySelector(".err")) el.insertAdjacentHTML("beforeend", `<span class="err">${esc(msg)}</span>`);
 }
 function validate() {
-  if (step !== 1) return true;
+  if (step < 1 || step > SECTIONS.length) return true;
   let ok = true;
+  SECTIONS[step-1].fields.filter(f => f.req && visible(f) && (f.type === "seg" || f.type === "chips")).forEach(f => {
+    const v = S[f.id]; if (!(Array.isArray(v) ? v.length : v)) { flag(f.id, f.id === "payTerms" ? "Choose how you'd like to pay: 100% upfront, or 50% upfront and 50% on arrival." : "Please choose an option."); ok = false; }
+  });
+  if (!ok) { const b = form.querySelector(".bad"); if (b) b.scrollIntoView({block:"center", behavior:"smooth"}); }
+  if (step !== 1) return ok;
   if (!(S.name || "").trim()) { flag("name", "Add the lead traveller's name so we know who to address."); ok = false; }
   const em = (S.email || "").trim(), ph = (S.phone || "").trim();
   if (!em && !ph) { flag("email", "Add an email or a phone number so we can reach you."); ok = false; }
@@ -576,6 +606,8 @@ function validate() {
 function answerPairs() {
   const out = [];
   SECTIONS.forEach(sec => sec.fields.filter(visible).forEach(f => out.push([`${sec.title} · ${f.label}`, fmt(f)])));
+  out.push(["Booking terms accepted", S.agree ? `Yes, ${S.agreedAt || new Date().toISOString()}` : "No"]);
+  out.push(["Booking terms shown", TERMS.join(" | ")]);
   return out;
 }
 function summaryText() {
@@ -585,6 +617,7 @@ function summaryText() {
     if (!rows.length) return;
     t += `\n${i+1}. ${sec.title}\n` + rows.map(r => `- ${r[0]}: ${r[1]}`).join("\n") + "\n";
   });
+  if (S.agree) t += `\nBooking terms accepted: Yes, ${S.agreedAt || ""}\n`;
   return t;
 }
 function copyAnswers() {
@@ -597,6 +630,11 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   if (step !== LAST) return;
   const btn = document.getElementById("send");
+  const prevErr = form.querySelector(".terms-err"); if (prevErr) prevErr.remove();
+  const block = msg => { const n = document.createElement("p"); n.className = "err terms-err"; n.textContent = msg; btn.parentElement.before(n); };
+  if (!S.payTerms) { block("Choose your payment terms in Budget and payment before sending."); return; }
+  if (!S.agree) { document.getElementById("terms").classList.add("bad"); document.getElementById("f-agree").focus(); block("Tick the box to accept the booking terms before sending."); return; }
+  S.agreedAt = new Date().toISOString();
   S._ref = "TFG-" + Math.random().toString(36).slice(2, 7).toUpperCase();
   if (WEB3FORMS_KEY || SUBMIT_URL) {
     btn.disabled = true; btn.textContent = "Sending…";
