@@ -1,0 +1,158 @@
+package com.akkuma.trail.ui
+
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.Alignment
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.compose.ui.unit.dp
+import com.akkuma.trail.domain.EntryFilter
+
+private data class Tab(val route: String, val label: String, val icon: ImageVector)
+
+private val TABS = listOf(
+    Tab("home", "Home", Icons.Filled.Home),
+    Tab("history", "History", Icons.AutoMirrored.Filled.ReceiptLong),
+    Tab("people", "People", Icons.Filled.Group),
+    Tab("reports", "Reports", Icons.Filled.BarChart),
+)
+
+/** What screens can ask for, so they never touch the nav controller themselves. */
+class Nav(private val controller: NavHostController, private val vm: MainViewModel) {
+    fun back() { controller.popBackStack() }
+    fun go(route: String) = controller.navigate(route) { launchSingleTop = true }
+
+    fun tab(route: String) = controller.navigate(route) {
+        popUpTo(controller.graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+
+    /** Drill-down: open History showing exactly the entries behind a number. */
+    fun history(filter: EntryFilter) {
+        vm.filter.value = filter
+        tab("history")
+    }
+
+    fun newEntry(prefill: Prefill = Prefill()) {
+        vm.prefill = prefill
+        go("form/0")
+    }
+}
+
+@Composable
+fun TrailApp(vm: MainViewModel = viewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    if (!state.loaded) return
+    if (!state.homeChosen) {
+        FirstRunScreen(state, vm)
+        return
+    }
+    TrailMain(state, vm)
+}
+
+@Composable
+private fun TrailMain(state: UiState, vm: MainViewModel) {
+    val controller = rememberNavController()
+    val nav = remember(controller) { Nav(controller, vm) }
+    val route = controller.currentBackStackEntryAsState().value?.destination?.route
+    val onTab = TABS.any { it.route == route }
+
+    val snackbar = remember { SnackbarHostState() }
+    val message by vm.message.collectAsStateWithLifecycle()
+    LaunchedEffect(message) {
+        message?.let {
+            vm.message.value = null
+            snackbar.showSnackbar(it)
+        }
+    }
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { SnackbarHost(snackbar) },
+        bottomBar = {
+            if (onTab) NavigationBar {
+                TABS.forEach { tab ->
+                    NavigationBarItem(
+                        selected = route == tab.route,
+                        onClick = { nav.tab(tab.route) },
+                        icon = { Icon(tab.icon, null) },
+                        label = { Text(tab.label) },
+                    )
+                }
+            }
+        },
+        floatingActionButton = {
+            if (onTab) FloatingActionButton(onClick = { nav.newEntry() }) { Icon(Icons.Filled.Add, "Add entry") }
+        },
+    ) { padding ->
+        NavHost(controller, startDestination = "home", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
+            composable("home") { HomeScreen(state, nav) }
+            composable("history") { HistoryScreen(state, vm, nav) }
+            composable("people") { PeopleScreen(state, vm, nav) }
+            composable("reports") { ReportsScreen(state, nav) }
+            composable("form/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                EntryFormScreen(state, vm, nav, it.arguments!!.getLong("id"))
+            }
+            composable("entry/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                EntryDetailScreen(state, vm, nav, it.arguments!!.getLong("id"))
+            }
+            composable("person/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                PersonScreen(state, vm, nav, it.arguments!!.getLong("id"))
+            }
+            composable("settings") { SettingsScreen(state, vm, nav) }
+            composable("categories") { CategoriesScreen(state, vm, nav) }
+            composable("trash") { TrashScreen(state, nav) }
+            composable("converter") { ConverterScreen(state, vm, nav) }
+        }
+    }
+
+}
+
+/** Asked once: every total is shown in this currency, so it has to be right from the start. */
+@Composable
+private fun FirstRunScreen(state: UiState, vm: MainViewModel) {
+    var code by remember { mutableStateOf(state.home) }
+    var picking by remember { mutableStateOf(false) }
+    Scaffold { padding ->
+        Column(
+            Modifier.fillMaxSize().padding(padding).padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        ) {
+            Text("Welcome to Trail", style = MaterialTheme.typography.headlineMedium)
+            Text(
+                "Choose your main currency. Balances and reports are shown in it. " +
+                    "You can still enter amounts in any other currency and Trail converts them.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TapField("Main currency", code) { picking = true }
+            Button(onClick = { vm.setHome(code) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Continue") }
+        }
+    }
+    if (picking) CurrencyDialog(state, { code = it }, { picking = false })
+}

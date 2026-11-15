@@ -1,0 +1,158 @@
+package com.akkuma.trail.ui
+
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import com.akkuma.trail.domain.formatDateTime
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+private const val MAX_BACKUP_BYTES = 50 * 1024 * 1024
+
+private suspend fun write(context: Context, uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
+    runCatching {
+        context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
+    }.isSuccess
+}
+
+private suspend fun read(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
+    runCatching {
+        context.contentResolver.openInputStream(uri)!!.use { input ->
+            val bytes = input.readNBytesCompat(MAX_BACKUP_BYTES + 1)
+            require(bytes.size <= MAX_BACKUP_BYTES)
+            bytes.toString(Charsets.UTF_8)
+        }
+    }.getOrNull()
+}
+
+private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (out.size() < limit) {
+        val n = read(buffer, 0, minOf(buffer.size, limit - out.size()))
+        if (n < 0) break
+        out.write(buffer, 0, n)
+    }
+    return out.toByteArray()
+}
+
+@Composable
+fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var pickingCurrency by remember { mutableStateOf(false) }
+    var pendingRestore by remember { mutableStateOf<String?>(null) }
+
+    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) scope.launch {
+            vm.message.value = if (write(context, uri, vm.backupJson())) "Backup saved" else "Could not save the backup"
+        }
+    }
+    val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) scope.launch {
+            vm.message.value = if (write(context, uri, vm.csv())) "CSV saved" else "Could not save the CSV"
+        }
+    }
+    val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            val text = read(context, uri)
+            if (text == null) vm.message.value = "Could not read that file. Your data was not changed." else pendingRestore = text
+        }
+    }
+
+    SubScreen("Settings", nav::back) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            SectionTitle("Money")
+            SettingLine("Main currency", state.home) {
+                if (state.entries.isEmpty()) pickingCurrency = true
+                else vm.message.value = "The main currency is fixed once entries exist, so past totals stay correct."
+            }
+            SettingLine(
+                "Exchange rates",
+                if (state.ratesAt == 0L) "Not downloaded yet. Tap to get them." else "Updated ${formatDateTime(state.ratesAt)}. Tap to refresh.",
+            ) { vm.refreshRates() }
+            SettingLine("Categories", "${state.categories.count { !it.archived }} in use") { nav.go("categories") }
+
+            SectionTitle("Your data")
+            SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }
+            SettingLine("Back up to a file", "Saves everything, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
+            SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }
+            SettingLine("Export as CSV", "Entries only, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
+        }
+    }
+
+    if (pickingCurrency) CurrencyDialog(state, { vm.setHome(it) }, { pickingCurrency = false })
+    pendingRestore?.let { text ->
+        ConfirmDialog(
+            "Replace all data?",
+            "Everything currently in the app (${state.entries.size} entries) will be replaced by the backup. This cannot be undone.",
+            "Replace", { vm.restoreBackup(text) }, { pendingRestore = null },
+        )
+    }
+}
+
+@Composable
+private fun SettingLine(title: String, subtitle: String, onClick: () -> Unit) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun CategoriesScreen(state: UiState, vm: MainViewModel, nav: Nav) {
+    var adding by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf<Long?>(null) }
+    SubScreen(
+        "Categories", nav::back,
+        floatingActionButton = { FloatingActionButton(onClick = { adding = true }) { Icon(Icons.Filled.Add, "Add category") } },
+    ) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+            items(state.categories, key = { it.id }) { c ->
+                Row(
+                    Modifier.fillMaxWidth().clickable { renaming = c.id }.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
+                    Text(
+                        c.name + if (c.archived) " (archived)" else "", Modifier.weight(1f),
+                        color = if (c.archived) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                    )
+                    TextButton(onClick = { vm.saveCategory(c.copy(archived = !c.archived)) }) { Text(if (c.archived) "Unarchive" else "Archive") }
+                }
+            }
+            item { EmptyHint("Tap a category to rename it. Archived categories stay on old entries but are not offered for new ones.") }
+        }
+    }
+    if (adding) NameDialog("New category", onSave = { vm.addCategory(it) }, onDismiss = { adding = false })
+    state.categories.find { it.id == renaming }?.let { c ->
+        NameDialog("Rename category", c.name, { vm.saveCategory(c.copy(name = it)) }, { renaming = null })
+    }
+}
+
+@Composable
+fun TrashScreen(state: UiState, nav: Nav) {
+    SubScreen("Trash", nav::back) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding)) {
+            if (state.trash.isEmpty()) item { EmptyHint("Nothing here. Deleted entries appear in this list and can be restored.") }
+            items(state.trash, key = { it.id }) { e ->
+                EntryRow(state, e, trailing = "Deleted ${formatDateTime(e.deletedAt!!)}") { nav.go("entry/${e.id}") }
+            }
+        }
+    }
+}

@@ -3,11 +3,12 @@ package com.akkuma.trail.ui
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { Text("Trail") }
+        enableEdgeToEdge()
+        setContent { TrailTheme { TrailApp() } }
     }
 }

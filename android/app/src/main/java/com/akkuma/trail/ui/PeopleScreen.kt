@@ -1,0 +1,142 @@
+package com.akkuma.trail.ui
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.akkuma.trail.domain.Entry
+import com.akkuma.trail.domain.EntryFilter
+import com.akkuma.trail.domain.EntryType
+import com.akkuma.trail.domain.formatAmount
+import com.akkuma.trail.domain.personBalances
+import kotlin.math.abs
+
+/** "Owes you USD 60.00" / "You owe LKR 500.00", one per currency, with the colour to show it in. */
+@Composable
+fun balanceLines(byCurrency: Map<String, Long>?): List<Pair<String, Color>> =
+    byCurrency.orEmpty().toSortedMap().map { (currency, amount) ->
+        (if (amount > 0) "Owes you" else "You owe") + " $currency ${formatAmount(abs(amount))}" to
+            if (amount > 0) moneyIn() else moneyOut()
+    }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PeopleScreen(state: UiState, vm: MainViewModel, nav: Nav) {
+    val balances = personBalances(state.live)
+    var adding by remember { mutableStateOf(false) }
+    // Anyone with money outstanding first, then the rest by name; archived people only if they still owe.
+    val people = state.people.filter { !it.archived || it.id in balances }
+        .sortedWith(compareBy({ it.id !in balances }, { it.name.lowercase() }))
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text("People") },
+                actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Filled.PersonAdd, "Add person") } },
+            )
+        },
+    ) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+            if (people.isEmpty()) item { EmptyHint("No people yet. Add someone here, or pick Lent or Borrowed when adding an entry.") }
+            items(people, key = { it.id }) { person ->
+                Column(Modifier.fillMaxWidth().clickable { nav.go("person/${person.id}") }.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text(person.name, style = MaterialTheme.typography.bodyLarge)
+                    val lines = balanceLines(balances[person.id])
+                    if (lines.isEmpty()) Text("Settled", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    lines.forEach { (text, color) -> Text(text, style = MaterialTheme.typography.bodyMedium, color = color) }
+                }
+                HorizontalDivider(Modifier.padding(start = 16.dp))
+            }
+        }
+    }
+    if (adding) NameDialog("Add person", onSave = { vm.addPerson(it) }, onDismiss = { adding = false })
+}
+
+/** entryId -> what the person owes me in that entry's currency right after it. */
+fun personRunning(entries: List<Entry>): Map<Long, Long> {
+    val totals = mutableMapOf<String, Long>()
+    return entries.sortedWith(compareBy({ it.date }, { it.id })).associate { e ->
+        val total = (totals[e.currency] ?: 0L) + e.amount * e.type.personSign
+        totals[e.currency] = total
+        e.id to total
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
+    val person = state.people.find { it.id == id }
+    if (person == null) {
+        SubScreen("Person", nav::back) { }
+        return
+    }
+    val entries = EntryFilter(personId = id).apply(state.live, state.personNames, state.categoryNames)
+    val running = personRunning(entries)
+    val lines = balanceLines(personBalances(state.live)[id])
+    var menu by remember { mutableStateOf(false) }
+    var renaming by remember { mutableStateOf(false) }
+
+    SubScreen(
+        person.name + if (person.archived) " (archived)" else "", nav::back,
+        actions = {
+            IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "More") }
+            DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem({ Text("Rename") }, { menu = false; renaming = true })
+                DropdownMenuItem({ Text(if (person.archived) "Unarchive" else "Archive") }, {
+                    menu = false
+                    vm.savePerson(person.copy(archived = !person.archived))
+                })
+                DropdownMenuItem({ Text("Show in History") }, { menu = false; nav.history(EntryFilter(personId = id)) })
+            }
+        },
+    ) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        if (lines.isEmpty()) Text("All settled", style = MaterialTheme.typography.titleMedium)
+                        lines.forEach { (text, color) ->
+                            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = color)
+                        }
+                    }
+                }
+            }
+            item {
+                FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        EntryType.LENT to "Lend", EntryType.GOT_BACK to "Got back",
+                        EntryType.BORROWED to "Borrow", EntryType.PAID_BACK to "Pay back",
+                    ).forEach { (type, label) ->
+                        AssistChip(onClick = { nav.newEntry(Prefill(type = type, personId = id)) }, label = { Text(label) })
+                    }
+                }
+            }
+            item { SectionTitle("Entries") }
+            if (entries.isEmpty()) item { EmptyHint("Nothing recorded with ${person.name} yet.") }
+            items(entries, key = { it.id }) { e ->
+                val total = running[e.id] ?: 0L
+                EntryRow(
+                    state, e,
+                    trailing = when {
+                        total > 0 -> "Owes ${formatAmount(total)} ${e.currency}"
+                        total < 0 -> "You owe ${formatAmount(-total)} ${e.currency}"
+                        else -> "Settled"
+                    },
+                ) { nav.go("entry/${e.id}") }
+            }
+        }
+    }
+    if (renaming) NameDialog("Rename", person.name, { vm.savePerson(person.copy(name = it)) }, { renaming = false })
+}
