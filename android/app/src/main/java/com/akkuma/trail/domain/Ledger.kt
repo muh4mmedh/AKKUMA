@@ -78,3 +78,16 @@ data class EntryFilter(
         }.sortedWith(compareByDescending<Entry> { it.date }.thenByDescending { it.id })
     }
 }
+
+/**
+ * Lent/borrowed entries past their due date whose person still has an outstanding
+ * balance in that currency in the same direction, oldest due first.
+ */
+fun overdue(entries: List<Entry>, now: Long): List<Entry> {
+    val balances = personBalances(entries)
+    return entries.filter { e ->
+        val due = e.dueDate
+        val outstanding = balances[e.personId]?.get(e.currency) ?: 0L
+        e.live && e.type.hasDueDate && due != null && due < now && outstanding * e.type.personSign > 0
+    }.sortedBy { it.dueDate }
+}

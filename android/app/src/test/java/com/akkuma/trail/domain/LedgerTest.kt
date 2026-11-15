@@ -116,4 +116,15 @@ class LedgerTest {
         val f = EntryFilter(from = day(2026, 11, 1), to = day(2026, 11, 2))
         assertEquals(listOf(b, a), f.apply(listOf(a, b, c), emptyMap(), emptyMap()))
     }
+
+    @Test fun overdueOnlyWhileStillOutstanding() {
+        val lent = e(EntryType.LENT, person = 1).copy(dueDate = day(2026, 11, 12))
+        val now = day(2026, 11, 20)
+        assertEquals(listOf(lent), overdue(listOf(lent), now))
+        assertEquals(emptyList<Entry>(), overdue(listOf(lent), day(2026, 11, 11)))
+        assertEquals(emptyList<Entry>(), overdue(listOf(lent, e(EntryType.GOT_BACK, person = 1)), now))
+        assertEquals(emptyList<Entry>(), overdue(listOf(lent.copy(deletedAt = 1)), now))
+        val borrowed = e(EntryType.BORROWED, person = 2).copy(dueDate = day(2026, 11, 1))
+        assertEquals(listOf(borrowed, lent), overdue(listOf(lent, borrowed), now))
+    }
 }
