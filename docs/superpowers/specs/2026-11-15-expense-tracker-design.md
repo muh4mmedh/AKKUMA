@@ -24,10 +24,12 @@ Everything else below is the builder's call unless marked otherwise.
 
 ## Non-goals (v1)
 
-- Bank or SMS sync, receipt scanning, cloud sync, multiple devices.
+- Bank or SMS sync, receipt scanning, cloud sync, multiple devices. The only
+  network use is fetching exchange rates.
 - Multiple accounts/wallets and transfers between them (one overall balance;
   an optional free-text "paid via" label on each entry instead).
-- Budgets, recurring entries, multi-currency, group bill splitting.
+- Budgets, recurring entries, group bill splitting.
+- Separate per-currency wallets (holding USD as USD and exchanging it later).
 - Due-date notifications (due dates are shown and overdue ones highlighted).
 - App lock / PIN.
 - Play Store release.
@@ -64,6 +66,8 @@ One table of entries. Each entry has:
 | category | for income and expense only |
 | person | required for the four lending types |
 | due date | optional, for lent and borrowed |
+| currency | the currency the amount was entered in; defaults to the home currency |
+| rate | home-currency units per 1 unit of the entry currency, fixed at save time |
 | paid via | optional free text (cash, UPI, bank) |
 | note | optional |
 
@@ -84,6 +88,29 @@ balances are computed from entries at read time; none is stored.
 People and categories are their own tables. Default categories are seeded
 (Food, Transport, Bills, Shopping, Health, Salary, Other); the user can add,
 rename, and archive them. An archived category or person stays on old entries.
+
+## Currencies
+
+Owner's request: "put USD and take it as LKR".
+
+- One **home currency** (LKR by default from the phone's locale, changeable).
+  The main balance, Home totals, and Reports are in the home currency.
+- Any entry can be entered in another currency (USD first in the picker, plus
+  a searchable list). The form shows the converted home amount live.
+- The rate is fetched from a free public rates service when online and cached;
+  offline, the last cached rate is used. The user can always type the rate by
+  hand (for example, the rate the bank actually gave). Builder's call on which
+  service, provided it covers LKR and needs no key.
+- The original amount, currency, and rate are stored on the entry and never
+  recalculated, so past totals do not shift when rates move. Changing the rate
+  later is an ordinary edit and appears in the edit history.
+- **People balances are kept per currency.** If Ravi is lent USD 100, Ravi
+  owes USD 100, and getting USD 100 back clears it whatever the rate is that
+  day. Home's "Owed to me" / "I owe" totals convert these to the home currency
+  at the latest cached rate and are labelled approximate when a foreign
+  currency is involved.
+- A standalone **Converter** screen (amount, from, to, rate) is reachable from
+  Home, with a "save as entry" shortcut.
 
 ## Backtracking
 
@@ -126,7 +153,7 @@ Bottom navigation: Home, History, People, Reports. A "+" button on every tab.
 - **People:** each person with their net balance; a person's page shows their
   entries with a running balance, plus quick "Got back" / "Lent more" buttons.
 - **Reports:** per month, income vs expense and spending by category.
-- **Settings:** currency symbol (defaults from the phone's locale), categories,
+- **Settings:** home currency (defaults from the phone's locale), categories,
   Trash, backup to file, restore from file, export CSV.
 
 ## Backup
@@ -148,7 +175,8 @@ a confirmation. CSV export is entries only, for spreadsheets.
 
 Unit tests for the balance maths (each entry type, partial repayments, deleted
 entries excluded), the change log (before/after on edit, delete, restore), and
-backup round-trip. The APK must build cleanly in this environment before
+backup round-trip, and currency handling (stored rate used for totals, per-currency
+person balances, offline fallback to the cached rate). The APK must build cleanly in this environment before
 hand-over.
 
 ## Left to the builder
