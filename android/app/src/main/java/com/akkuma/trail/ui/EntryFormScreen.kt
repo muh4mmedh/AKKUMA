@@ -22,6 +22,7 @@ import com.akkuma.trail.domain.formatDate
 import com.akkuma.trail.domain.formatRate
 import com.akkuma.trail.domain.parseAmount
 import com.akkuma.trail.domain.plainAmount
+import com.akkuma.trail.domain.rateFor
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -29,17 +30,28 @@ import java.time.format.DateTimeFormatter
 /**
  * A rate being edited. [exact] holds the untouched number (from an existing entry or the
  * rates table) so that opening and saving without typing never changes it by rounding.
+ * While [auto] is true the field follows the latest downloaded rate; typing turns that off.
  */
-class RateInput(exact: Double?) {
+class RateInput(exact: Double?, auto: Boolean) {
     var exact by mutableStateOf(exact)
         private set
     var text by mutableStateOf(exact?.let(::formatRate).orEmpty())
         private set
+    var auto by mutableStateOf(auto)
 
     val value: Double? get() = exact ?: text.toDoubleOrNull()?.takeIf { it > 0 && it.isFinite() }
 
-    fun type(newText: String) { text = newText.filter { it.isDigit() || it == '.' }.take(16); exact = null }
-    fun set(rate: Double?) { exact = rate; text = rate?.let(::formatRate).orEmpty() }
+    fun type(newText: String) {
+        text = newText.filter { it.isDigit() || it == '.' }.take(16)
+        exact = null
+        auto = false
+    }
+
+    fun set(rate: Double?, auto: Boolean = this.auto) {
+        exact = rate
+        text = rate?.let(::formatRate).orEmpty()
+        this.auto = auto
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -56,7 +68,9 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     var type by remember { mutableStateOf(existing?.type ?: prefill.type) }
     var amountText by remember { mutableStateOf((existing?.amount ?: prefill.amount)?.let(::plainAmount).orEmpty()) }
     var currency by remember { mutableStateOf(existing?.currency ?: prefill.currency ?: state.home) }
-    val rate = remember { RateInput(existing?.rate ?: prefill.rate ?: state.rateToHome(currency)) }
+    val rate = remember {
+        RateInput(existing?.rate ?: prefill.rate ?: state.rateToHome(currency), auto = existing == null && prefill.rate == null)
+    }
     var date by remember { mutableLongStateOf(existing?.date ?: System.currentTimeMillis()) }
     var categoryId by remember { mutableStateOf(existing?.categoryId) }
     var personId by remember { mutableStateOf(existing?.personId ?: prefill.personId) }
@@ -129,16 +143,15 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                         )
                     },
                     trailingIcon = {
-                        IconButton(onClick = { vm.refreshRates(); dialog = "" }) { Icon(Icons.Filled.Refresh, "Get latest rate") }
+                        IconButton(onClick = { rate.auto = true; vm.refreshRates() }) { Icon(Icons.Filled.Refresh, "Get latest rate") }
                     },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                // A refresh that brings a rate fills the field only if the user has not typed one.
-                val latest = com.akkuma.trail.domain.rateFor(state.rates, currency, state.home)
-                LaunchedEffect(state.ratesAt) {
-                    if (existing == null && rate.exact != null && latest != null) rate.set(latest)
-                    if (rate.value == null && rate.text.isEmpty() && latest != null) rate.set(latest)
+                // Follow the latest downloaded rate until the user types their own.
+                val latest = rateFor(state.rates, currency, state.home)
+                LaunchedEffect(state.ratesAt, currency, rate.auto) {
+                    if (rate.auto && latest != null) rate.set(latest)
                 }
             }
 
@@ -193,7 +206,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     when (dialog) {
         "currency" -> CurrencyDialog(state, {
             currency = it
-            rate.set(if (it == existing?.currency) existing.rate else state.rateToHome(it))
+            if (it == existing?.currency) rate.set(existing.rate, auto = false) else rate.set(state.rateToHome(it), auto = true)
         }, { dialog = "" })
         "person" -> PickerDialog(
             "Person", state.people.filter { !it.archived || it.id == personId }, { it.name },
@@ -203,7 +216,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
         "category" -> PickerDialog(
             "Category", state.categories.filter { !it.archived || it.id == categoryId }, { it.name },
             onPick = { categoryId = it.id }, onDismiss = { dialog = "" },
-            addLabel = "New category", onAdd = { vm.addCategory(it) },
+            addLabel = "New category", onAdd = { name -> vm.addCategory(name) { categoryId = it } },
         )
         "date" -> DateDialog(date, { date = it.atTime(local.toLocalTime()).atZone(zone).toInstant().toEpochMilli() }, { dialog = "" })
         "time" -> TimeDialog(local.toLocalTime(), { date = local.toLocalDate().atTime(it).atZone(zone).toInstant().toEpochMilli() }, { dialog = "" })

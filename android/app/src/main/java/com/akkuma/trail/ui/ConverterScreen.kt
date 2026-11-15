@@ -26,12 +26,12 @@ fun ConverterScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     var from by remember { mutableStateOf(if (state.home == "USD") "LKR" else "USD") }
     var to by remember { mutableStateOf(state.home) }
     var amountText by remember { mutableStateOf("") }
-    val rate = remember { RateInput(rateFor(state.rates, from, to)) }
+    val rate = remember { RateInput(rateFor(state.rates, from, to), auto = true) }
     var picking by remember { mutableStateOf("") }
 
-    // Fresh rates replace the shown rate unless the user typed their own.
-    LaunchedEffect(state.ratesAt, from, to) {
-        if (rate.exact != null || rate.text.isEmpty()) rate.set(rateFor(state.rates, from, to))
+    // Follow the latest downloaded rate until the user types their own.
+    LaunchedEffect(state.ratesAt, from, to, rate.auto) {
+        if (rate.auto) rate.set(rateFor(state.rates, from, to))
     }
 
     val amount = parseAmount(amountText)
@@ -54,7 +54,7 @@ fun ConverterScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TapField("To", to, Modifier.width(112.dp)) { picking = "to" }
-                IconButton(onClick = { val old = from; from = to; to = old; rate.set(rateFor(state.rates, from, to)) }) {
+                IconButton(onClick = { val old = from; from = to; to = old; rate.auto = true }) {
                     Icon(Icons.Filled.SwapVert, "Swap currencies")
                 }
             }
@@ -66,13 +66,13 @@ fun ConverterScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                     Text(
                         when {
                             rate.value == null -> "No saved rate. Type one, or go online and tap refresh."
-                            state.ratesAt != 0L && rate.exact != null -> "Rate from ${formatDateTime(state.ratesAt)}"
+                            state.ratesAt != 0L && rate.auto -> "Rate from ${formatDateTime(state.ratesAt)}"
                             else -> "Your own rate"
                         },
                     )
                 },
                 trailingIcon = {
-                    IconButton(onClick = { rate.set(rateFor(state.rates, from, to)); vm.refreshRates() }) { Icon(Icons.Filled.Refresh, "Get latest rate") }
+                    IconButton(onClick = { rate.auto = true; vm.refreshRates() }) { Icon(Icons.Filled.Refresh, "Get latest rate") }
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
@@ -110,7 +110,7 @@ fun ConverterScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     }
 
     when (picking) {
-        "from" -> CurrencyDialog(state, { from = it; rate.set(rateFor(state.rates, from, to)) }, { picking = "" })
-        "to" -> CurrencyDialog(state, { to = it; rate.set(rateFor(state.rates, from, to)) }, { picking = "" })
+        "from" -> CurrencyDialog(state, { from = it; rate.auto = true }, { picking = "" })
+        "to" -> CurrencyDialog(state, { to = it; rate.auto = true }, { picking = "" })
     }
 }

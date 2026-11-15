@@ -92,7 +92,7 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             SectionTitle("Your data")
             SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }
             SettingLine("Back up to a file", "Saves everything, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
-            SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream")) }
+            SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*")) }
             SettingLine("Export as CSV", "Entries only, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
         }
     }

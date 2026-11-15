@@ -92,7 +92,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun restore(id: Long) = viewModelScope.launch { repo.restoreEntry(id); message.value = "Restored" }
     fun addPerson(name: String) = viewModelScope.launch { repo.addPerson(name) }
     fun savePerson(person: Person) = viewModelScope.launch { repo.savePerson(person) }
-    fun addCategory(name: String) = viewModelScope.launch { repo.addCategory(name) }
+    fun addCategory(name: String, added: (Long) -> Unit = {}) = viewModelScope.launch { added(repo.addCategory(name)) }
     fun saveCategory(category: Category) = viewModelScope.launch { repo.saveCategory(category) }
 
     suspend fun backupJson(): String = repo.exportBackup()
