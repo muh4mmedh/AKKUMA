@@ -42,6 +42,18 @@ data class Entry(
     val paidVia: String = "",
     val note: String = "",
     val deletedAt: Long? = null,
+    val profileId: Long = 0,
+)
+
+/** A separate ledger (Personal, Business, ...). Everything else belongs to exactly one profile. */
+@Serializable
+@Entity
+data class Profile(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val homeCurrency: String,
+    val color: Int = 0,
+    val archived: Boolean = false,
 )
 
 @Serializable
@@ -50,6 +62,7 @@ data class Person(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val archived: Boolean = false,
+    val profileId: Long = 0,
 )
 
 @Serializable
@@ -58,6 +71,7 @@ data class Category(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val archived: Boolean = false,
+    val profileId: Long = 0,
 )
 
 /** One row per create/edit/delete/restore, holding the whole entry before and after as JSON. */

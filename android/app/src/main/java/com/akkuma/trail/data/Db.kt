@@ -9,16 +9,28 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
-import androidx.sqlite.db.SupportSQLiteDatabase
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
-import com.akkuma.trail.domain.DEFAULT_CATEGORIES
 import com.akkuma.trail.domain.Entry
 import com.akkuma.trail.domain.Person
+import com.akkuma.trail.domain.Profile
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TrailDao {
+    @Query("SELECT * FROM Profile ORDER BY id") fun profiles(): Flow<List<Profile>>
+    @Insert suspend fun insertProfile(profile: Profile): Long
+    @Update suspend fun updateProfile(profile: Profile)
+    @Insert suspend fun insertCategories(list: List<Category>)
+    @Query("SELECT * FROM Profile") suspend fun allProfiles(): List<Profile>
+    @Query("DELETE FROM Profile") suspend fun clearProfiles()
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putProfiles(list: List<Profile>)
+    @Query("DELETE FROM ChangeLog WHERE entryId IN (SELECT id FROM Entry WHERE profileId = :id)") suspend fun dropChangesOf(id: Long)
+    @Query("DELETE FROM Entry WHERE profileId = :id") suspend fun dropEntriesOf(id: Long)
+    @Query("DELETE FROM Person WHERE profileId = :id") suspend fun dropPeopleOf(id: Long)
+    @Query("DELETE FROM Category WHERE profileId = :id") suspend fun dropCategoriesOf(id: Long)
+    @Query("DELETE FROM Profile WHERE id = :id") suspend fun dropProfile(id: Long)
+
     @Query("SELECT * FROM Entry") fun entries(): Flow<List<Entry>>
     @Query("SELECT * FROM Person ORDER BY name COLLATE NOCASE") fun people(): Flow<List<Person>>
     @Query("SELECT * FROM Category ORDER BY id") fun categories(): Flow<List<Category>>
@@ -50,7 +62,7 @@ interface TrailDao {
 }
 
 @Database(
-    entities = [Entry::class, Person::class, Category::class, ChangeLog::class],
+    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class],
     version = 1,
     exportSchema = false,
 )
@@ -60,13 +72,6 @@ abstract class TrailDb : RoomDatabase() {
     companion object {
         fun open(context: Context): TrailDb =
             Room.databaseBuilder(context.applicationContext, TrailDb::class.java, "trail.db")
-                .addCallback(object : Callback() {
-                    override fun onCreate(db: SupportSQLiteDatabase) {
-                        DEFAULT_CATEGORIES.forEach {
-                            db.execSQL("INSERT INTO Category (name, archived) VALUES (?, 0)", arrayOf(it))
-                        }
-                    }
-                })
                 .build()
     }
 }

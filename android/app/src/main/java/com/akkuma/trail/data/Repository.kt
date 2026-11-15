@@ -5,8 +5,10 @@ import androidx.room.withTransaction
 import com.akkuma.trail.domain.BackupData
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
+import com.akkuma.trail.domain.DEFAULT_CATEGORIES
 import com.akkuma.trail.domain.Entry
 import com.akkuma.trail.domain.Person
+import com.akkuma.trail.domain.Profile
 import com.akkuma.trail.domain.changeFor
 import com.akkuma.trail.domain.decodeBackup
 import com.akkuma.trail.domain.encodeBackup
@@ -28,18 +30,36 @@ class Repository(context: Context) {
     private val dao = db.dao()
     private val prefs = Prefs(context)
 
+    val profiles: Flow<List<Profile>> = dao.profiles()
     val entries: Flow<List<Entry>> = dao.entries()
     val people: Flow<List<Person>> = dao.people()
     val categories: Flow<List<Category>> = dao.categories()
     fun changes(entryId: Long): Flow<List<ChangeLog>> = dao.changes(entryId)
 
-    private val _home = MutableStateFlow(prefs.homeCurrency)
-    /** Null until chosen on first run. */
-    val homeCurrency: StateFlow<String?> = _home
+    private val _active = MutableStateFlow(prefs.activeProfile)
+    val activeProfile: StateFlow<Long> = _active
 
-    fun setHomeCurrency(code: String) {
-        prefs.homeCurrency = code
-        _home.value = code
+    fun setActiveProfile(id: Long) {
+        prefs.activeProfile = id
+        _active.value = id
+    }
+
+    /** A new profile starts with the default categories and becomes the active one. */
+    suspend fun addProfile(name: String, homeCurrency: String, color: Int): Long {
+        val id = db.withTransaction {
+            val id = dao.insertProfile(Profile(name = name.trim(), homeCurrency = homeCurrency, color = color))
+            dao.insertCategories(DEFAULT_CATEGORIES.map { Category(name = it, profileId = id) })
+            id
+        }
+        setActiveProfile(id)
+        return id
+    }
+
+    suspend fun saveProfile(profile: Profile) = dao.updateProfile(profile)
+
+    /** Removes a profile and everything in it. There is no undo; callers confirm first. */
+    suspend fun deleteProfile(id: Long) = db.withTransaction {
+        dao.dropChangesOf(id); dao.dropEntriesOf(id); dao.dropPeopleOf(id); dao.dropCategoriesOf(id); dao.dropProfile(id)
     }
 
     private val _rates = MutableStateFlow(prefs.rates)
@@ -95,15 +115,15 @@ class Repository(context: Context) {
         dao.insertChange(changeFor(if (deleted) "DELETE" else "RESTORE", before, after, now))
     }
 
-    suspend fun addPerson(name: String): Long = dao.insertPerson(Person(name = name.trim()))
+    suspend fun addPerson(name: String, profileId: Long): Long = dao.insertPerson(Person(name = name.trim(), profileId = profileId))
     suspend fun savePerson(person: Person) = dao.updatePerson(person)
-    suspend fun addCategory(name: String): Long = dao.insertCategory(Category(name = name.trim()))
+    suspend fun addCategory(name: String, profileId: Long): Long = dao.insertCategory(Category(name = name.trim(), profileId = profileId))
     suspend fun saveCategory(category: Category) = dao.updateCategory(category)
 
     suspend fun exportBackup(): String = db.withTransaction {
         encodeBackup(
             BackupData(
-                homeCurrency = prefs.homeCurrency ?: Prefs.defaultCurrency(),
+                profiles = dao.allProfiles(),
                 entries = dao.allEntries(),
                 people = dao.allPeople(),
                 categories = dao.allCategories(),
@@ -114,18 +134,20 @@ class Repository(context: Context) {
 
     /** Replaces everything with the backup. Nothing is touched unless the file decodes cleanly. */
     suspend fun importBackup(json: String): Result<Unit> = decodeBackup(json).mapCatching { data ->
+        require(data.profiles.isNotEmpty()) { "This backup has no profiles in it." }
         db.withTransaction {
-            dao.clearEntries(); dao.clearPeople(); dao.clearCategories(); dao.clearChanges()
+            dao.clearEntries(); dao.clearPeople(); dao.clearCategories(); dao.clearChanges(); dao.clearProfiles()
+            dao.putProfiles(data.profiles)
             dao.putPeople(data.people)
             dao.putCategories(data.categories)
             dao.putEntries(data.entries)
             dao.putChanges(data.changes)
         }
-        setHomeCurrency(data.homeCurrency)
+        setActiveProfile((data.profiles.firstOrNull { !it.archived } ?: data.profiles.first()).id)
     }
 
-    suspend fun exportCsv(): String = toCsv(
-        dao.allEntries(),
+    suspend fun exportCsv(profileId: Long): String = toCsv(
+        dao.allEntries().filter { it.profileId == profileId },
         dao.allPeople().associate { it.id to it.name },
         dao.allCategories().associate { it.id to it.name },
         ZoneId.systemDefault(),

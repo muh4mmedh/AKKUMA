@@ -191,6 +191,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                         personId = personId.takeIf { type.needsPerson },
                         dueDate = dueDate.takeIf { type.hasDueDate },
                         paidVia = paidVia.trim(), note = note.trim(), deletedAt = existing?.deletedAt,
+                        profileId = existing?.profileId ?: state.profile!!.id,
                     )
                     vm.save(entry, newPerson.takeIf { type.needsPerson }) { nav.back() }
                 },

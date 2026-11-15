@@ -6,10 +6,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CurrencyExchange
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -49,7 +53,7 @@ fun UiState.owed(): Owed {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(state: UiState, nav: Nav) {
+fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     val zone = ZoneId.systemDefault()
     val month = YearMonth.now(zone)
     val (from, to) = monthRange(month, zone)
@@ -57,11 +61,12 @@ fun HomeScreen(state: UiState, nav: Nav) {
     val owed = state.owed()
     val late = overdue(state.live, System.currentTimeMillis())
     val recent = EntryFilter().apply(state.live, state.personNames, state.categoryNames).take(8)
+    var switching by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Trail", fontWeight = FontWeight.SemiBold) },
+                title = { ProfileSwitch(state) { switching = true } },
                 actions = {
                     IconButton(onClick = { nav.go("converter") }) { Icon(Icons.Filled.CurrencyExchange, "Currency converter") }
                     IconButton(onClick = { nav.go("settings") }) { Icon(Icons.Filled.Settings, "Settings") }
@@ -121,6 +126,22 @@ fun HomeScreen(state: UiState, nav: Nav) {
                 }
             }
         }
+    }
+    if (switching) ProfileSheet(state, vm, nav) { switching = false }
+}
+
+/** The active profile's name in the top bar; tapping it opens the switcher. */
+@Composable
+private fun ProfileSwitch(state: UiState, onClick: () -> Unit) {
+    val profile = state.profile ?: return
+    Row(
+        Modifier.clip(RoundedCornerShape(50)).clickable(onClick = onClick).padding(start = 4.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ProfileDot(profile.color, profile.name)
+        Spacer(Modifier.width(10.dp))
+        Text(profile.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Icon(Icons.Filled.ArrowDropDown, "Switch profile")
     }
 }
 

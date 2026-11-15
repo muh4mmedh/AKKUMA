@@ -13,7 +13,7 @@ const val SCHEMA_VERSION = 1
 data class BackupData(
     val app: String = "trail",
     val version: Int = SCHEMA_VERSION,
-    val homeCurrency: String,
+    val profiles: List<Profile>,
     val entries: List<Entry>,
     val people: List<Person>,
     val categories: List<Category>,

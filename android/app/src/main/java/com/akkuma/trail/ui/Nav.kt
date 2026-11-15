@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import com.akkuma.trail.data.Prefs
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Add
@@ -67,12 +69,13 @@ class Nav(private val controller: NavHostController, private val vm: MainViewMod
 @Composable
 fun TrailApp(vm: MainViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    if (!state.loaded) return
-    if (!state.homeChosen) {
-        FirstRunScreen(state, vm)
-        return
+    TrailTheme(state.profile?.color ?: 0) {
+        when {
+            !state.loaded -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+            state.profile == null -> FirstRunScreen(state, vm)
+            else -> TrailMain(state, vm)
+        }
     }
-    TrailMain(state, vm)
 }
 
 @Composable
@@ -111,7 +114,7 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
         },
     ) { padding ->
         NavHost(controller, startDestination = "home", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {
-            composable("home") { HomeScreen(state, nav) }
+            composable("home") { HomeScreen(state, vm, nav) }
             composable("history") { HistoryScreen(state, vm, nav) }
             composable("people") { PeopleScreen(state, vm, nav) }
             composable("reports") { ReportsScreen(state, nav) }
@@ -128,30 +131,45 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
             composable("categories") { CategoriesScreen(state, vm, nav) }
             composable("trash") { TrashScreen(state, nav) }
             composable("converter") { ConverterScreen(state, vm, nav) }
+            composable("profiles") { ProfilesScreen(state, vm, nav) }
         }
     }
 
 }
 
-/** Asked once: every total is shown in this currency, so it has to be right from the start. */
+/** Shown until a profile exists: the first ledger needs a name and a main currency. */
 @Composable
 private fun FirstRunScreen(state: UiState, vm: MainViewModel) {
-    var code by remember { mutableStateOf(state.home) }
+    var name by remember { mutableStateOf("Personal") }
+    var code by remember { mutableStateOf(Prefs.defaultCurrency()) }
     var picking by remember { mutableStateOf(false) }
     Scaffold { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         ) {
-            Text("Welcome to Trail", style = MaterialTheme.typography.headlineMedium)
+            Text("Welcome to Trail", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
             Text(
-                "Choose your main currency. Balances and reports are shown in it. " +
-                    "You can still enter amounts in any other currency and Trail converts them.",
+                "Set up your first profile. A profile is a separate ledger, so you can keep personal " +
+                    "and business money apart. You can add more later.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            OutlinedTextField(
+                name, { name = it.take(30) }, label = { Text("Profile name") }, singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
             TapField("Main currency", code) { picking = true }
-            Button(onClick = { vm.setHome(code) }, modifier = Modifier.fillMaxWidth().height(52.dp)) { Text("Continue") }
+            Text(
+                "Balances and reports are shown in the main currency. You can still enter amounts in any other currency.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                enabled = name.isNotBlank(),
+                onClick = { vm.addProfile(name, code, 0) },
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+            ) { Text("Continue") }
         }
     }
     if (picking) CurrencyDialog(state, { code = it }, { picking = false })

@@ -183,3 +183,26 @@ hand-over.
 
 Visual styling (Material 3, light and dark), exact wording, database schema
 details, navigation library, icon.
+
+## Addendum (2026-11-15): profiles and design bar
+
+Owner's request: "create multiple profile to maintain my personal my business and
+if there is anything else all those should be able to handle individually as well
+a profile maintainer", and "the design should be impeccable".
+
+- A **profile** is a completely separate ledger: its own entries, people,
+  categories, Trash, reports, and main currency. Nothing is shared or summed
+  across profiles except the profile list itself, which shows each balance.
+- The first-run screen creates the first profile (name, main currency).
+- Home's top bar shows the active profile; tapping it opens a switcher listing
+  every profile with its balance, plus "Manage profiles".
+- **Profile manager:** add, rename, pick a colour, archive and unarchive.
+  A profile's main currency can change only while it has no entries. Permanent
+  delete is offered only for an archived profile, behind a confirmation.
+- Each profile has an accent colour that tints the app while it is active, so
+  it is obvious which ledger an entry is going into.
+- Backup and restore cover all profiles in one file. CSV export covers the
+  active profile.
+- Design bar: every screen is reviewed on a running device in light and dark
+  before hand-over; spacing, type hierarchy, empty states and touch targets are
+  treated as requirements, not polish.

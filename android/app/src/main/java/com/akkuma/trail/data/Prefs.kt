@@ -4,14 +4,14 @@ import android.content.Context
 import java.util.Currency
 import java.util.Locale
 
-/** Small settings that are not ledger data: home currency and the last fetched rates. */
+/** Small settings that are not ledger data: active profile and the last fetched rates. */
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("trail", Context.MODE_PRIVATE)
 
-    /** Null until the user has confirmed a home currency on first run. */
-    var homeCurrency: String?
-        get() = sp.getString("home", null)
-        set(value) = sp.edit().putString("home", value).apply()
+    /** The profile the app is showing; 0 until one exists. */
+    var activeProfile: Long
+        get() = sp.getLong("profile", 0)
+        set(value) = sp.edit().putLong("profile", value).apply()
 
     var ratesAt: Long
         get() = sp.getLong("ratesAt", 0)

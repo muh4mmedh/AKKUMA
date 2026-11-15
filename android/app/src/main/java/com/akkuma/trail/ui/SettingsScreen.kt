@@ -56,7 +56,6 @@ private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
 fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var pickingCurrency by remember { mutableStateOf(false) }
     var pendingRestore by remember { mutableStateOf<String?>(null) }
 
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -78,11 +77,8 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
 
     SubScreen("Settings", nav::back) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            SectionTitle("Money")
-            SettingLine("Main currency", state.home) {
-                if (state.entries.isEmpty()) pickingCurrency = true
-                else vm.message.value = "The main currency is fixed once entries exist, so past totals stay correct."
-            }
+            SectionTitle(state.profile?.name ?: "Profile")
+            SettingLine("Profiles", "${state.profiles.count { !it.archived }} in use · main currency ${state.home}") { nav.go("profiles") }
             SettingLine(
                 "Exchange rates",
                 if (state.ratesAt == 0L) "Not downloaded yet. Tap to get them." else "Updated ${formatDateTime(state.ratesAt)}. Tap to refresh.",
@@ -91,17 +87,16 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
 
             SectionTitle("Your data")
             SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }
-            SettingLine("Back up to a file", "Saves everything, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
+            SettingLine("Back up to a file", "Saves every profile, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
             SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*")) }
-            SettingLine("Export as CSV", "Entries only, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
+            SettingLine("Export as CSV", "Entries of ${state.profile?.name.orEmpty()}, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
         }
     }
 
-    if (pickingCurrency) CurrencyDialog(state, { vm.setHome(it) }, { pickingCurrency = false })
     pendingRestore?.let { text ->
         ConfirmDialog(
             "Replace all data?",
-            "Everything currently in the app (${state.entries.size} entries) will be replaced by the backup. This cannot be undone.",
+            "Every profile currently in the app (${state.allEntries.size} entries in total) will be replaced by the backup. This cannot be undone.",
             "Replace", { vm.restoreBackup(text) }, { pendingRestore = null },
         )
     }
