@@ -5,12 +5,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import java.time.format.DateTimeFormatter
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowDownward
-import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.NorthEast
+import androidx.compose.material.icons.filled.SouthWest
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -64,6 +73,7 @@ fun SubScreen(
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") }
                 },
                 actions = actions,
+                colors = flatBar(),
             )
         },
         floatingActionButton = floatingActionButton,
@@ -75,9 +85,9 @@ fun SubScreen(
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text,
-        style = MaterialTheme.typography.titleSmall,
+        style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = 28.dp, end = 28.dp, top = 22.dp, bottom = 8.dp),
     )
 }
 
@@ -87,43 +97,121 @@ fun EmptyHint(text: String) {
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 24.dp),
+        modifier = Modifier.padding(horizontal = 28.dp, vertical = 20.dp),
     )
 }
 
 @Composable
-fun TypeBadge(type: EntryType) {
+fun TypeBadge(type: EntryType, size: Int = 40) {
     val color = signColor(type.balanceSign)
     Box(
-        Modifier.size(40.dp).background(color.copy(alpha = 0.14f), CircleShape),
+        Modifier.size(size.dp).background(color.copy(alpha = 0.12f), CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             when {
                 type.needsPerson -> Icons.Filled.Handshake
-                type.balanceSign > 0 -> Icons.Filled.ArrowDownward
-                else -> Icons.Filled.ArrowUpward
+                type.balanceSign > 0 -> Icons.Filled.SouthWest
+                else -> Icons.Filled.NorthEast
             },
             contentDescription = null,
             tint = color,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size((size / 2).dp),
         )
     }
 }
 
-/** One ledger line. [trailing] is an optional extra line under the amount, e.g. a running balance. */
+/** A number with its decimals dimmed, optionally led by a small currency code: "LKR 223,530.00". */
 @Composable
-fun EntryRow(state: UiState, e: Entry, trailing: String? = null, onClick: () -> Unit) {
+fun MoneyText(
+    text: String,
+    style: TextStyle,
+    color: Color,
+    currency: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    val cut = text.lastIndexOf('.')
+    Text(
+        buildAnnotatedString {
+            if (currency != null) {
+                withStyle(SpanStyle(fontSize = style.fontSize * 0.55f, fontWeight = FontWeight.Medium, color = color.copy(alpha = 0.75f))) { append("$currency ") }
+            }
+            append(if (cut < 0) text else text.substring(0, cut))
+            if (cut >= 0) withStyle(SpanStyle(color = color.copy(alpha = 0.72f))) { append(text.substring(cut)) }
+        },
+        style = style, color = color, maxLines = 1, softWrap = false, modifier = modifier,
+    )
+}
+
+/** White rounded block that list rows sit in; consecutive rows share one block. */
+@Composable
+fun GroupItem(index: Int, count: Int, dividerInset: Int = 68, content: @Composable () -> Unit) {
+    val r = 20.dp
+    val shape = RoundedCornerShape(
+        topStart = if (index == 0) r else 0.dp, topEnd = if (index == 0) r else 0.dp,
+        bottomStart = if (index == count - 1) r else 0.dp, bottomEnd = if (index == count - 1) r else 0.dp,
+    )
+    Column(Modifier.padding(horizontal = 16.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
+        content()
+        if (index < count - 1) HorizontalDivider(Modifier.padding(start = dividerInset.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
+}
+
+/** A single white block for content that is not a list. */
+@Composable
+fun Block(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+        content = content,
+    )
+}
+
+/** "Today", "Yesterday", "Fri, 13 Nov" (with the year when it is not this year). */
+fun dayLabel(ms: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+    val day = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+    val today = LocalDate.now(zone)
+    return when {
+        day == today -> "Today"
+        day == today.minusDays(1) -> "Yesterday"
+        day.year == today.year -> DateTimeFormatter.ofPattern("EEE, d MMM").format(day)
+        else -> DateTimeFormatter.ofPattern("EEE, d MMM yyyy").format(day)
+    }
+}
+
+/** Entries (already newest first) as day-headed blocks. [trailing] adds a line under each amount. */
+fun LazyListScope.entryDays(
+    state: UiState,
+    entries: List<Entry>,
+    trailing: (Entry) -> String? = { null },
+    onClick: (Entry) -> Unit,
+) {
+    val zone = ZoneId.systemDefault()
+    entries.groupBy { Instant.ofEpochMilli(it.date).atZone(zone).toLocalDate() }.forEach { (day, list) ->
+        item(key = "day$day") { SectionTitle(dayLabel(list.first().date, zone)) }
+        itemsIndexed(list, key = { _, e -> e.id }) { i, e ->
+            GroupItem(i, list.size) { EntryRow(state, e, trailing = trailing(e), showDate = false) { onClick(e) } }
+        }
+    }
+}
+
+/**
+ * One ledger line. [trailing] is an optional extra line under the amount, e.g. a running balance.
+ * Under a day header the date is left out ([showDate] false) and the time is shown when there is no note.
+ */
+@Composable
+fun EntryRow(state: UiState, e: Entry, trailing: String? = null, showDate: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TypeBadge(e.type)
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(state.title(e), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(state.title(e), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val time = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(e.date).atZone(ZoneId.systemDefault()))
             Text(
-                listOf(formatDate(e.date), e.note).filter { it.isNotBlank() }.joinToString(" · "),
+                if (showDate) listOf(formatDate(e.date), e.note).filter { it.isNotBlank() }.joinToString(" · ") else e.note.ifBlank { time },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -132,11 +220,10 @@ fun EntryRow(state: UiState, e: Entry, trailing: String? = null, onClick: () -> 
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End) {
-            Text(
+            MoneyText(
                 signed(e.amount, e.type.balanceSign) + if (e.currency != state.home) " ${e.currency}" else "",
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                color = signColor(e.type.balanceSign),
+                MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                signColor(e.type.balanceSign),
             )
             val sub = listOfNotNull(
                 if (e.currency != state.home) "${state.home} ${formatAmount(e.homeAmount)}" else null,
@@ -230,7 +317,11 @@ private fun PickerLine(text: String, onClick: () -> Unit) {
 
 /** Home currency and USD first, then every currency we have a rate for (or know of when offline). */
 fun UiState.currencyCodes(): List<String> {
-    val known = rates.keys.ifEmpty { Currency.getAvailableCurrencies().map { it.currencyCode }.toSet() }
+    // Offline with no saved rates: fall back to the phone's own list, minus retired currencies
+    // (their names carry year ranges, like "Afghan Afghani (1927-2002)").
+    val known = rates.keys.ifEmpty {
+        Currency.getAvailableCurrencies().filter { !Regex("""\(\d{4}""").containsMatchIn(it.displayName) }.map { it.currencyCode }.toSet()
+    }
     return (listOf(home, "USD", "LKR") + known.sorted()).distinct()
 }
 
@@ -312,3 +403,11 @@ fun TapField(label: String, value: String, modifier: Modifier = Modifier, onClea
         )
     }
 }
+
+/** Top bars sit flat on the page: same colour as the background, scrolled or not. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun flatBar() = TopAppBarDefaults.topAppBarColors(
+    containerColor = MaterialTheme.colorScheme.background,
+    scrolledContainerColor = MaterialTheme.colorScheme.background,
+)

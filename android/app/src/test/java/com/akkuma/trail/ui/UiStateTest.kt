@@ -1,0 +1,57 @@
+package com.akkuma.trail.ui
+
+import com.akkuma.trail.domain.Category
+import com.akkuma.trail.domain.Entry
+import com.akkuma.trail.domain.EntryType
+import com.akkuma.trail.domain.Person
+import com.akkuma.trail.domain.Profile
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class UiStateTest {
+    private fun e(id: Long, type: EntryType, amount: Long, currency: String, profile: Long, person: Long? = null, rate: Double = 1.0) =
+        Entry(id = id, type = type, amount = amount, currency = currency, rate = rate, homeAmount = (amount * rate).toLong(), date = id, personId = person, profileId = profile)
+
+    private val state = UiState(
+        loaded = true,
+        profiles = listOf(Profile(1, "Personal", "LKR"), Profile(2, "Business", "USD"), Profile(3, "Old", "EUR", archived = true)),
+        activeId = 1,
+        allEntries = listOf(
+            e(1, EntryType.INCOME, 10000, "LKR", profile = 1),
+            e(2, EntryType.INCOME, 99900, "USD", profile = 2),
+            e(3, EntryType.LENT, 10000, "USD", profile = 1, person = 7, rate = 300.0),
+            e(4, EntryType.GOT_BACK, 4000, "USD", profile = 1, person = 7, rate = 300.0),
+            e(5, EntryType.BORROWED, 50000, "LKR", profile = 1, person = 8),
+        ),
+        allPeople = listOf(Person(7, "Ravi", profileId = 1), Person(8, "Nimal", profileId = 1), Person(9, "Client", profileId = 2)),
+        allCategories = listOf(Category(1, "Food", profileId = 1), Category(2, "Fees", profileId = 2)),
+    )
+
+    @Test fun screensSeeOnlyTheActiveProfile() {
+        assertEquals("LKR", state.home)
+        assertEquals(listOf(1L, 3L, 4L, 5L), state.entries.map { it.id })
+        assertEquals(listOf("Ravi", "Nimal"), state.people.map { it.name })
+        assertEquals(listOf("Food"), state.categories.map { it.name })
+
+        val business = state.copy(activeId = 2)
+        assertEquals("USD", business.home)
+        assertEquals(listOf(2L), business.entries.map { it.id })
+        assertEquals(listOf("Client"), business.people.map { it.name })
+    }
+
+    @Test fun missingOrArchivedActiveProfileFallsBackToAUsableOne() {
+        assertEquals(1L, state.copy(activeId = 99).profile?.id)
+        assertEquals(1L, state.copy(activeId = 3).profile?.id)
+        assertNull(UiState(loaded = true).profile)
+    }
+
+    @Test fun repaymentDefaultsToTheCurrencyOwed() {
+        assertEquals("USD", state.owedCurrency(7, EntryType.GOT_BACK))
+        assertNull(state.owedCurrency(7, EntryType.PAID_BACK))
+        assertEquals("LKR", state.owedCurrency(8, EntryType.PAID_BACK))
+        assertNull(state.owedCurrency(8, EntryType.GOT_BACK))
+        assertNull(state.owedCurrency(7, EntryType.LENT))
+        assertNull(state.owedCurrency(null, EntryType.GOT_BACK))
+    }
+}

@@ -45,15 +45,19 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                TypeBadge(e.type)
-                Spacer(Modifier.width(12.dp))
-                Column {
-                    Text(state.title(e), style = MaterialTheme.typography.titleMedium)
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                TypeBadge(e.type, 56)
+                Spacer(Modifier.height(12.dp))
+                Text(state.title(e), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(2.dp))
+                MoneyText(
+                    signed(e.amount, e.type.balanceSign), MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.SemiBold),
+                    signColor(e.type.balanceSign), currency = e.currency,
+                )
+                if (e.currency != state.home) {
                     Text(
-                        "${signed(e.amount, e.type.balanceSign)} ${e.currency}",
-                        style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold,
-                        color = signColor(e.type.balanceSign),
+                        "${state.home} ${formatAmount(e.homeAmount)} at ${formatRate(e.rate)}",
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -61,26 +65,30 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 Text(
                     "In Trash since ${formatDateTime(e.deletedAt!!)}. It is not counted in any total.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp).padding(bottom = 12.dp),
                 )
             }
-            HorizontalDivider()
-            DetailLine("Type", e.type.label)
-            if (e.currency != state.home) {
-                DetailLine("In ${state.home}", formatAmount(e.homeAmount))
-                DetailLine("Rate", "1 ${e.currency} = ${formatRate(e.rate)} ${state.home}")
+            Block {
+                Spacer(Modifier.height(6.dp))
+                DetailLine("Type", e.type.label)
+                DetailLine("Date", formatDateTime(e.date))
+                if (e.type.hasCategory) DetailLine("Category", state.categoryNames[e.categoryId] ?: "None")
+                if (e.type.needsPerson) {
+                    DetailLine("Person", state.personNames[e.personId] ?: "Unknown", onClick = e.personId?.let { { nav.go("person/$it") } })
+                }
+                e.dueDate?.let { DetailLine("Due", formatDate(it)) }
+                if (e.currency != state.home) DetailLine("Rate", "1 ${e.currency} = ${formatRate(e.rate)} ${state.home}")
+                if (e.paidVia.isNotBlank()) DetailLine("Paid via", e.paidVia)
+                if (e.note.isNotBlank()) DetailLine("Note", e.note)
+                Spacer(Modifier.height(6.dp))
             }
-            DetailLine("Date", formatDateTime(e.date))
-            if (e.type.hasCategory) DetailLine("Category", state.categoryNames[e.categoryId] ?: "None")
-            if (e.type.needsPerson) {
-                DetailLine("Person", state.personNames[e.personId] ?: "Unknown", onClick = e.personId?.let { { nav.go("person/$it") } })
-            }
-            e.dueDate?.let { DetailLine("Due", formatDate(it)) }
-            if (e.paidVia.isNotBlank()) DetailLine("Paid via", e.paidVia)
-            if (e.note.isNotBlank()) DetailLine("Note", e.note)
 
             SectionTitle("Edit history")
-            changes.forEach { ChangeRow(it, state) }
+            Block {
+                Spacer(Modifier.height(6.dp))
+                changes.forEach { ChangeRow(it, state) }
+                Spacer(Modifier.height(6.dp))
+            }
             Spacer(Modifier.height(24.dp))
         }
     }

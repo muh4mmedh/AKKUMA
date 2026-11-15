@@ -110,7 +110,11 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
             }
         },
         floatingActionButton = {
-            if (onTab) FloatingActionButton(onClick = { nav.newEntry() }) { Icon(Icons.Filled.Add, "Add entry") }
+            if (onTab) FloatingActionButton(
+                onClick = { nav.newEntry() },
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ) { Icon(Icons.Filled.Add, "Add entry") }
         },
     ) { padding ->
         NavHost(controller, startDestination = "home", modifier = Modifier.padding(padding).consumeWindowInsets(padding)) {

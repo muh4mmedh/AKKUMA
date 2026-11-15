@@ -80,6 +80,17 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     var note by remember { mutableStateOf(existing?.note.orEmpty()) }
     var dialog by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
+    var currencyChosen by remember { mutableStateOf(existing != null || prefill.currency != null) }
+
+    // A repayment defaults to the currency that is actually owed, so "got back 60" from someone
+    // who owes USD 60 settles it instead of opening a second balance in the main currency.
+    LaunchedEffect(type, personId) {
+        val owedIn = state.owedCurrency(personId, type)
+        if (!currencyChosen && owedIn != null && owedIn != currency) {
+            currency = owedIn
+            rate.set(state.rateToHome(owedIn), auto = true)
+        }
+    }
 
     val foreign = currency != state.home
     val amount = parseAmount(amountText)
@@ -206,6 +217,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     val local = Instant.ofEpochMilli(date).atZone(zone)
     when (dialog) {
         "currency" -> CurrencyDialog(state, {
+            currencyChosen = true
             currency = it
             if (it == existing?.currency) rate.set(existing.rate, auto = false) else rate.set(state.rateToHome(it), auto = true)
         }, { dialog = "" })

@@ -6,7 +6,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -42,22 +42,20 @@ fun ConverterScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TapField("From", from, Modifier.width(112.dp)) { picking = "from" }
-                OutlinedTextField(
-                    amountText, { amountText = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(18) },
-                    label = { Text("Amount") }, singleLine = true,
-                    isError = amountText.isNotEmpty() && amount == null,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f),
-                )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                TapField("To", to, Modifier.width(112.dp)) { picking = "to" }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                TapField("From", from, Modifier.weight(1f)) { picking = "from" }
                 IconButton(onClick = { val old = from; from = to; to = old; rate.auto = true }) {
-                    Icon(Icons.Filled.SwapVert, "Swap currencies")
+                    Icon(Icons.Filled.SwapHoriz, "Swap currencies")
                 }
+                TapField("To", to, Modifier.weight(1f)) { picking = "to" }
             }
+            OutlinedTextField(
+                amountText, { amountText = it.filter { c -> c.isDigit() || c == '.' || c == ',' }.take(18) },
+                label = { Text("Amount in $from") }, singleLine = true,
+                isError = amountText.isNotEmpty() && amount == null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth(),
+            )
             OutlinedTextField(
                 rate.text, rate::type,
                 label = { Text("Rate: 1 $from in $to") }, singleLine = true,

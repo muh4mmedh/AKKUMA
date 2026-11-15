@@ -5,7 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -48,7 +48,7 @@ private fun ProfileLine(state: UiState, p: Profile, trailing: @Composable () -> 
         ProfileDot(p.color, p.name, 40)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(p.name + if (p.archived) " (archived)" else "", style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(p.name + if (p.archived) " (archived)" else "", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 "${p.homeCurrency} ${formatAmount(balance(entries))} · ${entries.size} ${if (entries.size == 1) "entry" else "entries"}",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -98,11 +98,12 @@ fun ProfilesScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                 Text(
                     "Each profile is a separate ledger with its own entries, people, categories and main currency.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp).padding(top = 4.dp, bottom = 16.dp),
                 )
             }
-            items(state.profiles.sortedBy { it.archived }, key = { it.id }) { p ->
-                ProfileLine(state, p, trailing = {
+            val ordered = state.profiles.sortedBy { it.archived }
+            itemsIndexed(ordered, key = { _, p -> p.id }) { i, p ->
+                GroupItem(i, ordered.size, dividerInset = 70) { ProfileLine(state, p, trailing = {
                     if (p.id == state.profile?.id) {
                         Text("Active", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
@@ -122,7 +123,7 @@ fun ProfilesScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                             }
                         }
                     }
-                }) { if (!p.archived) { vm.switchProfile(p.id); nav.back() } else editing = p.id }
+                }) { if (!p.archived) { vm.switchProfile(p.id); nav.back() } else editing = p.id } }
             }
         }
     }

@@ -25,7 +25,21 @@ import kotlinx.coroutines.withContext
 
 private const val RATES_URL = "https://open.er-api.com/v6/latest/USD"
 
-class Repository(context: Context) {
+class Repository private constructor(context: Context) {
+    companion object {
+        @Volatile private var instance: Repository? = null
+
+        /** One repository (and one database connection) for the whole app. */
+        fun get(context: Context): Repository =
+            instance ?: synchronized(this) { instance ?: Repository(context.applicationContext).also { instance = it } }
+
+        /** Tests run several fresh apps in one process; each needs its own database. */
+        fun resetForTests() = synchronized(this) {
+            instance?.db?.close()
+            instance = null
+        }
+    }
+
     private val db = TrailDb.open(context)
     private val dao = db.dao()
     private val prefs = Prefs(context)

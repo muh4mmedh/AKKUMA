@@ -7,7 +7,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.text.font.FontWeight
+import com.akkuma.trail.domain.formatDate
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -77,19 +79,32 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
 
     SubScreen("Settings", nav::back) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
-            SectionTitle(state.profile?.name ?: "Profile")
-            SettingLine("Profiles", "${state.profiles.count { !it.archived }} in use · main currency ${state.home}") { nav.go("profiles") }
-            SettingLine(
-                "Exchange rates",
-                if (state.ratesAt == 0L) "Not downloaded yet. Tap to get them." else "Updated ${formatDateTime(state.ratesAt)}. Tap to refresh.",
-            ) { vm.refreshRates() }
-            SettingLine("Categories", "${state.categories.count { !it.archived }} in use") { nav.go("categories") }
-
+            SectionTitle("Profile")
+            Block {
+                SettingLine("Profiles", "${state.profile?.name.orEmpty()} is open · ${state.profiles.count { !it.archived }} in total") { nav.go("profiles") }
+                Line()
+                SettingLine("Categories", "${state.categories.count { !it.archived }} in ${state.profile?.name.orEmpty()}") { nav.go("categories") }
+                Line()
+                SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }
+            }
+            SectionTitle("Currency")
+            Block {
+                SettingLine(
+                    "Exchange rates",
+                    if (state.ratesAt == 0L) "Not downloaded yet. Tap to get them." else "Updated ${formatDateTime(state.ratesAt)}. Tap to refresh.",
+                ) { vm.refreshRates() }
+                Line()
+                SettingLine("Currency converter", "Convert between any two currencies") { nav.go("converter") }
+            }
             SectionTitle("Your data")
-            SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }
-            SettingLine("Back up to a file", "Saves every profile, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
-            SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*")) }
-            SettingLine("Export as CSV", "Entries of ${state.profile?.name.orEmpty()}, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
+            Block {
+                SettingLine("Back up to a file", "Saves every profile, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
+                Line()
+                SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*")) }
+                Line()
+                SettingLine("Export as CSV", "Entries of ${state.profile?.name.orEmpty()}, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
+            }
+            Spacer(Modifier.height(24.dp))
         }
     }
 
@@ -103,9 +118,12 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
 }
 
 @Composable
+private fun Line() = HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+@Composable
 private fun SettingLine(title: String, subtitle: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp)) {
-        Text(title, style = MaterialTheme.typography.bodyLarge)
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp)) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -119,16 +137,18 @@ fun CategoriesScreen(state: UiState, vm: MainViewModel, nav: Nav) {
         floatingActionButton = { FloatingActionButton(onClick = { adding = true }) { Icon(Icons.Filled.Add, "Add category") } },
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
-            items(state.categories, key = { it.id }) { c ->
-                Row(
-                    Modifier.fillMaxWidth().clickable { renaming = c.id }.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
-                    Text(
-                        c.name + if (c.archived) " (archived)" else "", Modifier.weight(1f),
-                        color = if (c.archived) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                    )
-                    TextButton(onClick = { vm.saveCategory(c.copy(archived = !c.archived)) }) { Text(if (c.archived) "Unarchive" else "Archive") }
+            itemsIndexed(state.categories, key = { _, c -> c.id }) { i, c ->
+                GroupItem(i, state.categories.size, dividerInset = 16) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { renaming = c.id }.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            c.name + if (c.archived) " (archived)" else "", Modifier.weight(1f),
+                            color = if (c.archived) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                        )
+                        TextButton(onClick = { vm.saveCategory(c.copy(archived = !c.archived)) }) { Text(if (c.archived) "Unarchive" else "Archive") }
+                    }
                 }
             }
             item { EmptyHint("Tap a category to rename it. Archived categories stay on old entries but are not offered for new ones.") }
@@ -145,8 +165,8 @@ fun TrashScreen(state: UiState, nav: Nav) {
     SubScreen("Trash", nav::back) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding)) {
             if (state.trash.isEmpty()) item { EmptyHint("Nothing here. Deleted entries appear in this list and can be restored.") }
-            items(state.trash, key = { it.id }) { e ->
-                EntryRow(state, e, trailing = "Deleted ${formatDateTime(e.deletedAt!!)}") { nav.go("entry/${e.id}") }
+            itemsIndexed(state.trash, key = { _, e -> e.id }) { i, e ->
+                GroupItem(i, state.trash.size) { EntryRow(state, e, trailing = "Deleted ${formatDate(e.deletedAt!!)}") { nav.go("entry/${e.id}") } }
             }
         }
     }

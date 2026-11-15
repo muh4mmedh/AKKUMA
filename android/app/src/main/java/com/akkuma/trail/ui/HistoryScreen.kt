@@ -14,6 +14,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.akkuma.trail.domain.EntryType
 import com.akkuma.trail.domain.formatAmount
@@ -31,7 +34,7 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     var sheet by remember { mutableStateOf(false) }
     val extraFilters = listOfNotNull(filter.personId, filter.categoryId, filter.from, filter.to).size
 
-    Scaffold(topBar = { TopAppBar(title = { Text("History") }) }) { padding ->
+    Scaffold(topBar = { TopAppBar(title = { Text("History", fontWeight = FontWeight.SemiBold) }, colors = flatBar()) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
                 filter.query, { vm.filter.value = filter.copy(query = it) },
@@ -43,10 +46,16 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                     }
                 },
                 singleLine = true,
+                shape = RoundedCornerShape(28.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                    unfocusedBorderColor = Color.Transparent,
+                ),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )
             Row(
-                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+                Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 FilterChip(
@@ -66,7 +75,7 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             }
             if (!filter.isEmpty) {
                 val net = shown.sumOf { it.homeAmount * it.type.balanceSign }
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start = 28.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "${shown.size} ${if (shown.size == 1) "entry" else "entries"} · net ${state.home} ${formatAmount(net)}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -76,13 +85,11 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                     TextButton(onClick = { vm.filter.value = com.akkuma.trail.domain.EntryFilter() }) { Text("Clear") }
                 }
             }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
                 if (shown.isEmpty()) item {
                     EmptyHint(if (filter.isEmpty) "Nothing recorded yet. Tap + to add your first entry." else "No entries match these filters.")
                 }
-                items(shown, key = { it.id }) { e ->
-                    EntryRow(state, e, trailing = running[e.id]?.let { "Bal ${formatAmount(it)}" }) { nav.go("entry/${e.id}") }
-                }
+                entryDays(state, shown, trailing = { e -> running[e.id]?.let { "Bal ${formatAmount(it)}" } }) { nav.go("entry/${it.id}") }
             }
         }
     }

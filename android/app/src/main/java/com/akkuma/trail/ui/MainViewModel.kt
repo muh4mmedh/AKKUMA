@@ -12,6 +12,7 @@ import com.akkuma.trail.domain.EntryType
 import com.akkuma.trail.domain.Person
 import com.akkuma.trail.domain.Profile
 import com.akkuma.trail.domain.convert
+import com.akkuma.trail.domain.personBalances
 import com.akkuma.trail.domain.rateFor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +53,21 @@ data class UiState(
         rateFor(rates, currency, home)
             ?: live.filter { it.currency == currency }.maxByOrNull { it.date }?.rate
 
+    /**
+     * For a repayment with [personId]: the currency of what is outstanding in that direction
+     * (the largest one if there are several), or null if nothing is.
+     */
+    fun owedCurrency(personId: Long?, type: EntryType): String? {
+        val wanted = when (type) {
+            EntryType.GOT_BACK -> 1
+            EntryType.PAID_BACK -> -1
+            else -> return null
+        }
+        return personBalances(live)[personId].orEmpty()
+            .filterValues { it * wanted > 0 }
+            .maxByOrNull { (currency, amount) -> toHome(kotlin.math.abs(amount), currency) ?: 0L }?.key
+    }
+
     fun toHome(amount: Long, currency: String): Long? =
         if (currency == home) amount else rateToHome(currency)?.let { convert(amount, it) }
 }
@@ -66,7 +82,7 @@ data class Prefill(
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
-    private val repo = Repository(app)
+    private val repo = Repository.get(app)
 
     val state: StateFlow<UiState> = combine(
         combine(repo.profiles, repo.activeProfile) { p, a -> p to a },

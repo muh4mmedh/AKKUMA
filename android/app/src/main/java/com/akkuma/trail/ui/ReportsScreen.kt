@@ -3,7 +3,10 @@ package com.akkuma.trail.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -34,8 +37,8 @@ fun ReportsScreen(state: UiState, nav: Nav) {
     val biggest = byCategory.firstOrNull()?.second ?: 0L
     val inMonth = state.live.filter { it.date in from..to }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Reports") }) }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+    Scaffold(topBar = { TopAppBar(title = { Text("Reports", fontWeight = FontWeight.SemiBold) }, colors = flatBar()) }) { padding ->
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 104.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { month = month.minusMonths(1) }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous month") }
@@ -61,38 +64,52 @@ fun ReportsScreen(state: UiState, nav: Nav) {
                 Text(
                     (if (net >= 0) "Saved " else "Overspent ") + "${state.home} ${formatAmount(kotlin.math.abs(net))} this month",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp),
                 )
             }
             item { SectionTitle("Spending by category") }
-            if (byCategory.isEmpty()) item { EmptyHint("No expenses this month.") }
-            items(byCategory, key = { it.first ?: -1L }) { (categoryId, total) ->
-                Column(
-                    Modifier.fillMaxWidth().clickable {
-                        nav.history(EntryFilter(types = setOf(EntryType.EXPENSE), categoryId = categoryId, from = from, to = to))
-                    }.padding(horizontal = 16.dp, vertical = 10.dp),
-                ) {
-                    Row {
-                        Text(state.categoryNames[categoryId] ?: "No category", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                        Text(formatAmount(total), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            if (byCategory.isEmpty()) item { Block { EmptyHint("No expenses this month.") } }
+            itemsIndexed(byCategory, key = { _, it -> it.first ?: -1L }) { i, (categoryId, total) ->
+                GroupItem(i, byCategory.size, dividerInset = 16) {
+                    Column(
+                        Modifier.fillMaxWidth().clickable {
+                            nav.history(EntryFilter(types = setOf(EntryType.EXPENSE), categoryId = categoryId, from = from, to = to))
+                        }.padding(horizontal = 16.dp, vertical = 14.dp),
+                    ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(state.categoryNames[categoryId] ?: "No category", Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                            Text(
+                                "${if (totals.moneyOut == 0L) 0 else total * 100 / totals.moneyOut}%",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            MoneyText(formatAmount(total), MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), MaterialTheme.colorScheme.onSurface)
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                            Box(
+                                Modifier.fillMaxWidth(if (biggest == 0L) 0f else (total.toFloat() / biggest).coerceIn(0.02f, 1f))
+                                    .fillMaxHeight().clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { if (biggest == 0L) 0f else total.toFloat() / biggest },
-                        modifier = Modifier.fillMaxWidth().height(6.dp),
-                        drawStopIndicator = {},
-                    )
                 }
             }
             item { SectionTitle("Lending") }
-            items(listOf(EntryType.LENT, EntryType.GOT_BACK, EntryType.BORROWED, EntryType.PAID_BACK), key = { it.name }) { type ->
+            val lending = listOf(EntryType.LENT, EntryType.GOT_BACK, EntryType.BORROWED, EntryType.PAID_BACK)
+            itemsIndexed(lending, key = { _, it -> it.name }) { i, type ->
                 val total = inMonth.filter { it.type == type }.sumOf { it.homeAmount }
-                Row(
-                    Modifier.fillMaxWidth().clickable { nav.history(EntryFilter(types = setOf(type), from = from, to = to)) }
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                ) {
-                    Text(type.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                    Text(formatAmount(total), style = MaterialTheme.typography.bodyLarge, color = signColor(if (total == 0L) 0 else type.balanceSign))
+                GroupItem(i, lending.size, dividerInset = 16) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { nav.history(EntryFilter(types = setOf(type), from = from, to = to)) }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                    ) {
+                        Text(type.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                        MoneyText(
+                            formatAmount(total), MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                            if (total == 0L) MaterialTheme.colorScheme.onSurfaceVariant else signColor(type.balanceSign),
+                        )
+                    }
                 }
             }
         }

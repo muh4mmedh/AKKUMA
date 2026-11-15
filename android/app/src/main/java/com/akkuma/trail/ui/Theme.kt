@@ -32,13 +32,13 @@ private fun light(a: Accent) = lightColorScheme(
     primary = a.light, onPrimary = Color.White,
     primaryContainer = a.lightContainer, onPrimaryContainer = a.onLightContainer,
     secondary = Color(0xFF55615C), secondaryContainer = a.lightContainer, onSecondaryContainer = a.onLightContainer,
-    background = Color(0xFFF6F7F7), onBackground = Color(0xFF171C1B),
-    surface = Color(0xFFF6F7F7), onSurface = Color(0xFF171C1B),
+    background = Color(0xFFF1F3F2), onBackground = Color(0xFF171C1B),
+    surface = Color(0xFFF1F3F2), onSurface = Color(0xFF171C1B),
     surfaceVariant = Color(0xFFE7EAE9), onSurfaceVariant = Color(0xFF5A6462),
     surfaceContainerLowest = Color(0xFFFFFFFF), surfaceContainerLow = Color(0xFFFFFFFF),
     surfaceContainer = Color(0xFFFFFFFF), surfaceContainerHigh = Color(0xFFFFFFFF),
     surfaceContainerHighest = Color(0xFFECEFEE),
-    outline = Color(0xFF8A9491), outlineVariant = Color(0xFFDDE1E0),
+    outline = Color(0xFF8A9491), outlineVariant = Color(0xFFE6E9E8),
     error = Color(0xFFB3352B),
 )
 

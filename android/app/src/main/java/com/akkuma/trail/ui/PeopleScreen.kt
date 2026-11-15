@@ -4,6 +4,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonAdd
@@ -40,25 +45,42 @@ fun PeopleScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("People") },
+                title = { Text("People", fontWeight = FontWeight.SemiBold) },
                 actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Filled.PersonAdd, "Add person") } },
+                colors = flatBar(),
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 96.dp)) {
+        LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(top = 4.dp, bottom = 104.dp)) {
             if (people.isEmpty()) item { EmptyHint("No people yet. Add someone here, or pick Lent or Borrowed when adding an entry.") }
-            items(people, key = { it.id }) { person ->
-                Column(Modifier.fillMaxWidth().clickable { nav.go("person/${person.id}") }.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    Text(person.name, style = MaterialTheme.typography.bodyLarge)
-                    val lines = balanceLines(balances[person.id])
-                    if (lines.isEmpty()) Text("Settled", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    lines.forEach { (text, color) -> Text(text, style = MaterialTheme.typography.bodyMedium, color = color) }
+            itemsIndexed(people, key = { _, p -> p.id }) { i, person ->
+                GroupItem(i, people.size) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { nav.go("person/${person.id}") }.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Initial(person.name)
+                        Spacer(Modifier.width(14.dp))
+                        Text(person.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Column(horizontalAlignment = Alignment.End) {
+                            val lines = balanceLines(balances[person.id])
+                            if (lines.isEmpty()) Text("Settled", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            lines.forEach { (text, color) -> Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = color) }
+                        }
+                    }
                 }
-                HorizontalDivider(Modifier.padding(start = 16.dp))
             }
         }
     }
     if (adding) NameDialog("Add person", onSave = { vm.addPerson(it) }, onDismiss = { adding = false })
+}
+
+/** A person's initial in a neutral circle. */
+@Composable
+fun Initial(name: String) {
+    Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceVariant, CircleShape), contentAlignment = Alignment.Center) {
+        Text(name.trim().take(1).uppercase(), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 /** entryId -> what the person owes me in that entry's currency right after it. */
@@ -101,20 +123,19 @@ fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     ) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 24.dp)) {
             item {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        if (lines.isEmpty()) Text("All settled", style = MaterialTheme.typography.titleMedium)
+                Block {
+                    Column(Modifier.padding(20.dp)) {
+                        Text("Balance with ${person.name}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(6.dp))
+                        if (lines.isEmpty()) Text("All settled", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
                         lines.forEach { (text, color) ->
-                            Text(text, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = color)
+                            Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = color)
                         }
                     }
                 }
             }
             item {
-                FlowRow(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(Modifier.padding(horizontal = 16.dp).padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(
                         EntryType.LENT to "Lend", EntryType.GOT_BACK to "Got back",
                         EntryType.BORROWED to "Borrow", EntryType.PAID_BACK to "Pay back",
@@ -123,19 +144,15 @@ fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                     }
                 }
             }
-            item { SectionTitle("Entries") }
             if (entries.isEmpty()) item { EmptyHint("Nothing recorded with ${person.name} yet.") }
-            items(entries, key = { it.id }) { e ->
+            entryDays(state, entries, trailing = { e ->
                 val total = running[e.id] ?: 0L
-                EntryRow(
-                    state, e,
-                    trailing = when {
-                        total > 0 -> "Owes ${formatAmount(total)} ${e.currency}"
-                        total < 0 -> "You owe ${formatAmount(-total)} ${e.currency}"
-                        else -> "Settled"
-                    },
-                ) { nav.go("entry/${e.id}") }
-            }
+                when {
+                    total > 0 -> "Owes ${formatAmount(total)} ${e.currency}"
+                    total < 0 -> "You owe ${formatAmount(-total)} ${e.currency}"
+                    else -> "Settled"
+                }
+            }) { nav.go("entry/${it.id}") }
         }
     }
     if (renaming) NameDialog("Rename", person.name, { vm.savePerson(person.copy(name = it)) }, { renaming = false })
