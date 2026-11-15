@@ -1,0 +1,75 @@
+package com.akkuma.trail.domain
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import kotlinx.serialization.Serializable
+
+/**
+ * [balanceSign] is the effect on my own balance; [personSign] is the effect on what
+ * the other person owes me (positive = they owe me more).
+ */
+enum class EntryType(val label: String, val balanceSign: Int, val personSign: Int) {
+    INCOME("Income", +1, 0),
+    EXPENSE("Expense", -1, 0),
+    LENT("Lent", -1, +1),
+    GOT_BACK("Got back", +1, -1),
+    BORROWED("Borrowed", +1, -1),
+    PAID_BACK("Paid back", -1, +1);
+
+    val needsPerson: Boolean get() = personSign != 0
+    val hasCategory: Boolean get() = personSign == 0
+    val hasDueDate: Boolean get() = this == LENT || this == BORROWED
+}
+
+/**
+ * [amount] is in [currency] minor units as typed. [homeAmount] is its value in the home
+ * currency at [rate], fixed when the entry was saved so that past totals never shift.
+ */
+@Serializable
+@Entity
+data class Entry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val type: EntryType,
+    val amount: Long,
+    val currency: String,
+    val rate: Double,
+    val homeAmount: Long,
+    val date: Long,
+    val categoryId: Long? = null,
+    val personId: Long? = null,
+    val dueDate: Long? = null,
+    val paidVia: String = "",
+    val note: String = "",
+    val deletedAt: Long? = null,
+)
+
+@Serializable
+@Entity
+data class Person(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val archived: Boolean = false,
+)
+
+@Serializable
+@Entity
+data class Category(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val archived: Boolean = false,
+)
+
+/** One row per create/edit/delete/restore, holding the whole entry before and after as JSON. */
+@Serializable
+@Entity(indices = [Index("entryId")])
+data class ChangeLog(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val entryId: Long,
+    val at: Long,
+    val action: String,
+    val before: String?,
+    val after: String?,
+)
+
+val DEFAULT_CATEGORIES = listOf("Food", "Transport", "Bills", "Shopping", "Health", "Salary", "Other")
