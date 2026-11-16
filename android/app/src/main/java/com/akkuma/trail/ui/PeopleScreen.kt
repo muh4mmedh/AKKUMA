@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -25,13 +26,15 @@ import com.akkuma.trail.domain.formatAmount
 import com.akkuma.trail.domain.personBalances
 import kotlin.math.abs
 
-/** "Owes you USD 60.00" / "You owe LKR 500.00", one per currency, with the colour to show it in. */
+/**
+ * "Owes you LKR 53,113.50" / "You owe LKR 500.00": one figure in the main currency, with
+ * anything lent in another currency converted at today's rate. Null when settled.
+ */
 @Composable
-fun balanceLines(byCurrency: Map<String, Long>?): List<Pair<String, Color>> =
-    byCurrency.orEmpty().toSortedMap().map { (currency, amount) ->
-        (if (amount > 0) "Owes you" else "You owe") + " $currency ${formatAmount(abs(amount))}" to
-            if (amount > 0) moneyIn() else moneyOut()
-    }
+fun balanceLine(state: UiState, total: Long?): Pair<String, Color>? = total?.let {
+    (if (it > 0) "Owes you" else "You owe") + " ${state.home} ${formatAmount(abs(it))}" to
+        if (it > 0) moneyIn() else moneyOut()
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,10 +66,11 @@ fun PeopleScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                         Initial(person.name)
                         Spacer(Modifier.width(14.dp))
                         Text(person.name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Column(horizontalAlignment = Alignment.End) {
-                            val lines = balanceLines(balances[person.id])
-                            if (lines.isEmpty()) Text("Settled", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            lines.forEach { (text, color) -> Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = color) }
+                        val line = balanceLine(state, state.personTotal(person.id))
+                        if (line == null) {
+                            Text("Settled", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        } else {
+                            Text(line.first, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = line.second)
                         }
                     }
                 }
@@ -84,13 +88,15 @@ fun Initial(name: String) {
     }
 }
 
-/** entryId -> what the person owes me in that entry's currency right after it. */
-fun personRunning(entries: List<Entry>): Map<Long, Long> {
+/**
+ * entryId -> what the person owes me right after that entry, in the main currency at today's
+ * rate (the same basis as their total, so the last line always matches it).
+ */
+fun personRunning(state: UiState, entries: List<Entry>): Map<Long, Long> {
     val totals = mutableMapOf<String, Long>()
     return entries.sortedWith(compareBy({ it.date }, { it.id })).associate { e ->
-        val total = (totals[e.currency] ?: 0L) + e.amount * e.type.personSign
-        totals[e.currency] = total
-        e.id to total
+        totals[e.currency] = (totals[e.currency] ?: 0L) + e.amount * e.type.personSign
+        e.id to state.totalInHome(totals)
     }
 }
 
@@ -103,8 +109,9 @@ fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
         return
     }
     val entries = EntryFilter(personId = id).apply(state.live, state.personNames, state.categoryNames)
-    val running = personRunning(entries)
-    val lines = balanceLines(personBalances(state.live)[id])
+    val running = personRunning(state, entries)
+    val total = state.personTotal(id)
+    val line = balanceLine(state, total)
     var menu by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf(false) }
 
@@ -128,9 +135,25 @@ fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                     Column(Modifier.padding(20.dp)) {
                         Text("Balance with ${person.name}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Spacer(Modifier.height(6.dp))
-                        if (lines.isEmpty()) Text("All settled", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                        lines.forEach { (text, color) ->
-                            Text(text, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = color)
+                        if (line == null) {
+                            Text("All settled", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+                        } else {
+                            Text(line.first, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = line.second)
+                            if (state.personTotalConverted(id)) {
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "Converted to ${state.home} at today's rate",
+                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        if (total != null && total > 0) {
+                            Spacer(Modifier.height(16.dp))
+                            Button(onClick = { nav.go("request/$id") }, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+                                Icon(Icons.Filled.RequestQuote, null, Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text("Ask for payment", fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
@@ -147,10 +170,10 @@ fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
             }
             if (entries.isEmpty()) item { EmptyHint("Nothing recorded with ${person.name} yet.") }
             entryDays(state, entries, trailing = { e ->
-                val total = running[e.id] ?: 0L
+                val after = running[e.id] ?: 0L
                 when {
-                    total > 0 -> "Owes ${formatAmount(total)} ${e.currency}"
-                    total < 0 -> "You owe ${formatAmount(-total)} ${e.currency}"
+                    after > 0 -> "Owes ${formatAmount(after)}"
+                    after < 0 -> "You owe ${formatAmount(-after)}"
                     else -> "Settled"
                 }
             }) { nav.go("entry/${it.id}") }

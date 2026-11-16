@@ -172,7 +172,7 @@ private fun ProfileSwitch(state: UiState, onClick: () -> Unit) {
         Modifier.clip(RoundedCornerShape(50)).clickable(onClickLabel = "Switch profile", onClick = onClick).padding(start = 2.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ProfileDot(profile.color, profile.name)
+        ProfileDot(profile)
         Spacer(Modifier.width(10.dp))
         Text(profile.name, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         Icon(Icons.Filled.KeyboardArrowDown, "Switch profile", tint = MaterialTheme.colorScheme.onSurfaceVariant)

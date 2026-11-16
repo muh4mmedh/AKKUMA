@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material.icons.filled.SouthWest
 import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -208,7 +209,16 @@ fun EntryRow(state: UiState, e: Entry, trailing: String? = null, showDate: Boole
         TypeBadge(e.type)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(state.title(e), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    state.title(e), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                )
+                if (state.photosOf(e.id).isNotEmpty()) {
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.Filled.AttachFile, "Has photos", Modifier.size(15.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             val time = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(e.date).atZone(ZoneId.systemDefault()))
             Text(
                 if (showDate) listOf(formatDate(e.date), e.note).filter { it.isNotBlank() }.joinToString(" · ") else e.note.ifBlank { time },

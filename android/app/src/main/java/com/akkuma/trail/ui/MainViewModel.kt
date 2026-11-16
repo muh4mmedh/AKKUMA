@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.akkuma.trail.data.Repository
+import com.akkuma.trail.domain.Attachment
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
 import com.akkuma.trail.domain.Entry
@@ -31,6 +32,7 @@ data class UiState(
     val allCategories: List<Category> = emptyList(),
     val rates: Map<String, Double> = emptyMap(),
     val ratesAt: Long = 0,
+    val allAttachments: List<Attachment> = emptyList(),
 ) {
     /** The ledger being shown: the chosen profile, or the first usable one if that is gone. */
     val profile: Profile? = profiles.find { it.id == activeId && !it.archived }
@@ -47,6 +49,24 @@ data class UiState(
     val categoryNames: Map<Long, String> = categories.associate { it.id to it.name }
 
     fun entriesOf(profileId: Long): List<Entry> = allEntries.filter { it.profileId == profileId }
+
+    private val photosByEntry: Map<Long, List<Attachment>> = allAttachments.groupBy { it.entryId }
+    fun photosOf(entryId: Long): List<Attachment> = photosByEntry[entryId].orEmpty()
+
+    /**
+     * What a person owes me (negative: what I owe them) as one figure in the main currency,
+     * with every other currency converted at today's rate. Null when they are settled.
+     */
+    fun personTotal(personId: Long): Long? =
+        personBalances(live)[personId]?.let { owed -> totalInHome(owed) }?.takeIf { it != 0L }
+
+    /** True when [personTotal] includes money in another currency, so its value moves with the rate. */
+    fun personTotalConverted(personId: Long): Boolean =
+        personBalances(live)[personId].orEmpty().keys.any { it != home }
+
+    /** Per-currency amounts as one main-currency figure; a currency with no rate at all counts as zero. */
+    fun totalInHome(byCurrency: Map<String, Long>): Long =
+        byCurrency.entries.sumOf { (currency, amount) -> toHome(amount, currency) ?: 0L }
 
     /** Today's rate if we have one, otherwise the rate of the latest entry in that currency. */
     fun rateToHome(currency: String): Double? =
@@ -87,9 +107,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val state: StateFlow<UiState> = combine(
         combine(repo.profiles, repo.activeProfile) { p, a -> p to a },
         combine(repo.entries, repo.people, repo.categories) { e, p, c -> Triple(e, p, c) },
-        repo.rates, repo.ratesAt,
-    ) { (profiles, active), (entries, people, categories), rates, ratesAt ->
-        UiState(true, profiles, active, entries, people, categories, rates, ratesAt)
+        combine(repo.rates, repo.ratesAt) { r, at -> r to at },
+        repo.attachments,
+    ) { (profiles, active), (entries, people, categories), (rates, ratesAt), attachments ->
+        UiState(true, profiles, active, entries, people, categories, rates, ratesAt, attachments)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
 
     val themeMode: StateFlow<String> = repo.themeMode
@@ -99,7 +120,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val message = MutableStateFlow<String?>(null)
     var prefill = Prefill()
 
+    val images = repo.images
+
     init {
+        viewModelScope.launch { repo.cleanUpImages() }
         // Rates older than 12 hours are refreshed quietly; failure just keeps the cache.
         if (System.currentTimeMillis() - repo.ratesAt.value > 12 * 3600_000L) {
             viewModelScope.launch { repo.refreshRates() }
@@ -126,9 +150,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         message.value = if (repo.refreshRates()) "Rates updated" else "Could not get rates. Check your connection."
     }
 
-    fun save(entry: Entry, newPersonName: String? = null, done: () -> Unit) = viewModelScope.launch {
+    fun save(
+        entry: Entry,
+        newPersonName: String? = null,
+        addPhotos: List<String> = emptyList(),
+        removePhotos: List<Long> = emptyList(),
+        done: () -> Unit,
+    ) = viewModelScope.launch {
         val personId = newPersonName?.let { repo.addPerson(it, entry.profileId) } ?: entry.personId
-        repo.saveEntry(entry.copy(personId = personId))
+        repo.saveEntry(entry.copy(personId = personId), addPhotos, removePhotos)
         done()
     }
 
@@ -141,11 +171,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
     fun saveCategory(category: Category) = viewModelScope.launch { repo.saveCategory(category) }
 
-    suspend fun backupJson(): String = repo.exportBackup()
+    suspend fun backup(out: java.io.OutputStream) = repo.exportBackup(out)
     suspend fun csv(): String = repo.exportCsv(state.value.profile?.id ?: 0)
 
-    fun restoreBackup(json: String) = viewModelScope.launch {
-        message.value = repo.importBackup(json).fold(
+    fun restoreBackup(open: () -> java.io.InputStream?) = viewModelScope.launch {
+        val result = runCatching { open() ?: error("Could not open that file.") }
+            .fold({ input -> input.use { repo.importBackup(it) } }, { Result.failure(it) })
+        message.value = result.fold(
             onSuccess = { "Backup restored" },
             onFailure = { "Restore failed: " + (it as? IllegalArgumentException)?.message.orEmpty().ifEmpty { "this file is not a valid Trail backup." } + " Your data was not changed." },
         )

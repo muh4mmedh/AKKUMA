@@ -9,6 +9,9 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.akkuma.trail.domain.Attachment
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
 import com.akkuma.trail.domain.Entry
@@ -59,11 +62,39 @@ interface TrailDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putPeople(list: List<Person>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putCategories(list: List<Category>)
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putChanges(list: List<ChangeLog>)
+
+    @Query("SELECT * FROM Attachment ORDER BY addedAt, id") fun attachments(): Flow<List<Attachment>>
+    @Query("SELECT * FROM Attachment") suspend fun allAttachments(): List<Attachment>
+    @Query("SELECT * FROM Attachment WHERE id = :id") suspend fun attachment(id: Long): Attachment?
+    @Insert suspend fun insertAttachment(a: Attachment): Long
+    @Query("DELETE FROM Attachment WHERE id = :id") suspend fun deleteAttachment(id: Long)
+    @Query("DELETE FROM Attachment") suspend fun clearAttachments()
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putAttachments(list: List<Attachment>)
+    @Query("SELECT * FROM Attachment WHERE entryId IN (SELECT id FROM Entry WHERE profileId = :id)") suspend fun attachmentsOf(id: Long): List<Attachment>
+    @Query("DELETE FROM Attachment WHERE entryId IN (SELECT id FROM Entry WHERE profileId = :id)") suspend fun dropAttachmentsOf(id: Long)
+}
+
+/**
+ * Version 2 added profile details (logo, contact, payment, wording) and entry photos.
+ * Existing data is kept: new profile columns start blank and there are no photos yet.
+ */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `Profile` ADD COLUMN `logo` TEXT")
+        for (column in listOf("contact", "payment", "invoiceNote", "friendlyTemplate")) {
+            db.execSQL("ALTER TABLE `Profile` ADD COLUMN `$column` TEXT NOT NULL DEFAULT ''")
+        }
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `Attachment` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`entryId` INTEGER NOT NULL, `file` TEXT NOT NULL, `addedAt` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_Attachment_entryId` ON `Attachment` (`entryId`)")
+    }
 }
 
 @Database(
-    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class],
-    version = 1,
+    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class, Attachment::class],
+    version = 2,
     exportSchema = false,
 )
 abstract class TrailDb : RoomDatabase() {
@@ -72,6 +103,7 @@ abstract class TrailDb : RoomDatabase() {
     companion object {
         fun open(context: Context): TrailDb =
             Room.databaseBuilder(context.applicationContext, TrailDb::class.java, "trail.db")
+                .addMigrations(MIGRATION_1_2)
                 .build()
     }
 }

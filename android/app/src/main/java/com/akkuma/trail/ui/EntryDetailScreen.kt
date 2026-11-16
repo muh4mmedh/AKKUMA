@@ -31,6 +31,7 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     }
     val changes by remember(id) { vm.changes(id) }.collectAsStateWithLifecycle(emptyList())
     var confirmDelete by remember { mutableStateOf(false) }
+    var viewing by remember { mutableStateOf<java.io.File?>(null) }
     val deleted = e.deletedAt != null
 
     SubScreen(
@@ -83,6 +84,14 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 Spacer(Modifier.height(6.dp))
             }
 
+            val photos = state.photosOf(id)
+            if (photos.isNotEmpty()) {
+                SectionTitle("Receipts and photos")
+                Box(Modifier.padding(horizontal = 16.dp)) {
+                    PhotoStrip(photos.map { vm.images.file(it.file) }, onOpen = { viewing = it })
+                }
+            }
+
             SectionTitle("Edit history")
             Block {
                 Spacer(Modifier.height(6.dp))
@@ -93,6 +102,7 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
         }
     }
 
+    viewing?.let { PhotoViewer(it) { viewing = null } }
     if (confirmDelete) ConfirmDialog(
         "Delete this entry?", "It moves to Trash and stops counting in your totals. You can restore it from Settings.",
         "Delete", { vm.delete(id); nav.back() }, { confirmDelete = false },
@@ -122,6 +132,8 @@ private fun ChangeRow(log: ChangeLog, state: UiState) {
                 "EDIT" -> "Edited"
                 "DELETE" -> "Moved to Trash"
                 "RESTORE" -> "Restored from Trash"
+                "ATTACH" -> "Photo added"
+                "DETACH" -> "Photo removed"
                 else -> log.action
             } + " · " + formatDateTime(log.at),
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,

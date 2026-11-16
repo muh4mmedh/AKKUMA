@@ -1,0 +1,106 @@
+package com.akkuma.trail.data
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import androidx.test.core.app.ApplicationProvider
+import com.akkuma.trail.domain.Entry
+import com.akkuma.trail.domain.EntryType
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class StorageTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
+
+    @Before fun fresh() {
+        Repository.resetForTests()
+        context.deleteDatabase("trail.db")
+    }
+
+    @After fun close() = Repository.resetForTests()
+
+    /** The exact tables the first released version created. */
+    private val version1 = listOf(
+        "CREATE TABLE IF NOT EXISTS `Profile` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `homeCurrency` TEXT NOT NULL, `color` INTEGER NOT NULL, `archived` INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS `Entry` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `type` TEXT NOT NULL, `amount` INTEGER NOT NULL, `currency` TEXT NOT NULL, `rate` REAL NOT NULL, `homeAmount` INTEGER NOT NULL, `date` INTEGER NOT NULL, `categoryId` INTEGER, `personId` INTEGER, `dueDate` INTEGER, `paidVia` TEXT NOT NULL, `note` TEXT NOT NULL, `deletedAt` INTEGER, `profileId` INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS `Person` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `archived` INTEGER NOT NULL, `profileId` INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS `Category` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, `archived` INTEGER NOT NULL, `profileId` INTEGER NOT NULL)",
+        "CREATE TABLE IF NOT EXISTS `ChangeLog` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `entryId` INTEGER NOT NULL, `at` INTEGER NOT NULL, `action` TEXT NOT NULL, `before` TEXT, `after` TEXT)",
+        "CREATE INDEX IF NOT EXISTS `index_ChangeLog_entryId` ON `ChangeLog` (`entryId`)",
+        "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+        "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '78592543420babb14fce415fcc185054')",
+        "INSERT INTO Profile (id, name, homeCurrency, color, archived) VALUES (1, 'Personal', 'LKR', 0, 0)",
+        "INSERT INTO Entry (id, type, amount, currency, rate, homeAmount, date, paidVia, note, profileId) VALUES (5, 'INCOME', 18500000, 'LKR', 1.0, 18500000, 1000, '', 'Salary', 1)",
+    )
+
+    @Test fun upgradingFromTheFirstVersionKeepsEverything() = runBlocking {
+        val file = context.getDatabasePath("trail.db").apply { parentFile!!.mkdirs() }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            version1.forEach(db::execSQL)
+            db.version = 1
+        }
+        val repo = Repository.get(context)
+        val profile = repo.profiles.first().single()
+        assertEquals("Personal", profile.name)
+        assertNull(profile.logo)
+        assertEquals("", profile.contact)
+        assertEquals("Salary", repo.entries.first().single().note)
+        // The new photo table works straight away.
+        repo.saveEntry(repo.entries.first().single(), addPhotos = listOf("a.jpg"))
+        assertEquals(listOf("a.jpg"), repo.attachments.first().map { it.file })
+    }
+
+    @Test fun photosAreLoggedAndTravelInBackups() = runBlocking {
+        val repo = Repository.get(context)
+        val p = repo.addProfile("Personal", "LKR", 0)
+        repo.images.file("receipt.jpg").writeBytes(byteArrayOf(1, 2, 3))
+        repo.images.file("logo.png").writeBytes(byteArrayOf(9))
+        repo.saveProfile(repo.profiles.first().single().copy(logo = "logo.png", payment = "Bank 123"))
+        val id = repo.saveEntry(
+            Entry(type = EntryType.EXPENSE, amount = 100, currency = "LKR", rate = 1.0, homeAmount = 100, date = 1, profileId = p),
+            addPhotos = listOf("receipt.jpg"),
+        )
+        assertEquals(listOf("CREATE", "ATTACH").sorted(), repo.changes(id).first().map { it.action }.sorted())
+
+        val zip = ByteArrayOutputStream().also { repo.exportBackup(it) }.toByteArray()
+
+        // Wipe the photo and change the data, then restore.
+        val photo = repo.attachments.first().single()
+        repo.saveEntry(repo.entries.first().single(), removePhotos = listOf(photo.id))
+        assertTrue(!repo.images.file("receipt.jpg").exists())
+        assertTrue(repo.changes(id).first().any { it.action == "DETACH" })
+
+        assertTrue(repo.importBackup(ByteArrayInputStream(zip)).isSuccess)
+        assertEquals(listOf("receipt.jpg"), repo.attachments.first().map { it.file })
+        assertEquals(listOf<Byte>(1, 2, 3), repo.images.file("receipt.jpg").readBytes().toList())
+        assertEquals("Bank 123", repo.profiles.first().single().payment)
+        assertEquals("logo.png", repo.profiles.first().single().logo)
+    }
+
+    @Test fun aBrokenBackupChangesNothing() = runBlocking {
+        val repo = Repository.get(context)
+        repo.addProfile("Personal", "LKR", 0)
+        assertTrue(repo.importBackup(ByteArrayInputStream("PK not really a zip".toByteArray())).isFailure)
+        assertTrue(repo.importBackup(ByteArrayInputStream("{}".toByteArray())).isFailure)
+        assertEquals("Personal", repo.profiles.first().single().name)
+    }
+
+    @Test fun firstVersionJsonBackupsStillRestore() = runBlocking {
+        val repo = Repository.get(context)
+        val old = """{"app":"trail","version":1,"profiles":[{"id":3,"name":"Old","homeCurrency":"USD"}],"entries":[],"people":[],"categories":[],"changes":[]}"""
+        assertTrue(repo.importBackup(ByteArrayInputStream(old.toByteArray())).isSuccess)
+        assertEquals("Old", repo.profiles.first().single().name)
+    }
+}

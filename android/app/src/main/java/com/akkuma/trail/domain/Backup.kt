@@ -7,7 +7,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-const val SCHEMA_VERSION = 1
+/** 2 added profile details and photos; version 1 files still restore. */
+const val SCHEMA_VERSION = 2
 
 @Serializable
 data class BackupData(
@@ -18,6 +19,7 @@ data class BackupData(
     val people: List<Person>,
     val categories: List<Category>,
     val changes: List<ChangeLog>,
+    val attachments: List<Attachment> = emptyList(),
 )
 
 private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }

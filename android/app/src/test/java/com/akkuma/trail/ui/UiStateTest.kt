@@ -54,4 +54,16 @@ class UiStateTest {
         assertNull(state.owedCurrency(7, EntryType.LENT))
         assertNull(state.owedCurrency(null, EntryType.GOT_BACK))
     }
+
+    @Test fun personTotalIsOneFigureInTheMainCurrency() {
+        // Ravi: USD 60 outstanding, no downloaded rate, so the last rate used (300) applies.
+        assertEquals(1800000L, state.personTotal(7))
+        assertEquals(true, state.personTotalConverted(7))
+        // With today's rate it follows the rate.
+        assertEquals(1830000L, state.copy(rates = mapOf("USD" to 1.0, "LKR" to 305.0)).personTotal(7))
+        // Nimal: I owe LKR 500, already in the main currency.
+        assertEquals(-50000L, state.personTotal(8))
+        assertEquals(false, state.personTotalConverted(8))
+        assertNull(state.personTotal(99))
+    }
 }

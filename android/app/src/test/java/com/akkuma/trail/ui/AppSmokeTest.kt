@@ -154,12 +154,20 @@ open class AppSmokeTest {
         text("LKR 223,460.00").assertIsDisplayed() // restored with its edited amount of 250
 
         text("People").performClick()
-        text("Owes you USD 60.00").assertIsDisplayed()
+        // One figure per person, in the main currency.
+        rule.onNodeWithText("Owes you LKR", substring = true).assertIsDisplayed()
         text("You owe LKR 15,000.00").assertIsDisplayed()
         shot("08-people")
         text("Ravi").performClick()
         wait("Balance with Ravi")
+        text("Converted to LKR at today's rate").assertIsDisplayed()
         shot("09-person")
+        text("Ask for payment").performClick()
+        wait("Ask Ravi for payment")
+        rule.onNodeWithText("Hi Ravi!", substring = true).assertIsDisplayed()
+        shot("14-request-friendly")
+        back()
+        wait("Balance with Ravi")
         text("Got back").performClick()
         wait("New entry")
         text("USD").assertIsDisplayed() // repayment defaults to the currency Ravi owes in

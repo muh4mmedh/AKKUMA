@@ -80,6 +80,12 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     var note by remember { mutableStateOf(existing?.note.orEmpty()) }
     var dialog by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
+    // Photo changes are kept here and only applied when the entry is saved.
+    val addedPhotos = remember { mutableStateListOf<String>() }
+    val removedPhotos = remember { mutableStateListOf<Long>() }
+    val keptPhotos = state.photosOf(id).filter { it.id !in removedPhotos }
+    val picker = rememberPhotoPicker(vm) { addedPhotos += it }
+    var viewing by remember { mutableStateOf<java.io.File?>(null) }
     var currencyChosen by remember { mutableStateOf(existing != null || prefill.currency != null) }
 
     // A repayment defaults to the currency that is actually owed, so "got back 60" from someone
@@ -191,6 +197,15 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
+            Text("Receipts and photos", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            PhotoStrip(
+                files = keptPhotos.map { vm.images.file(it.file) } + addedPhotos.map { vm.images.file(it) },
+                onOpen = { viewing = it },
+                onRemove = { i ->
+                    if (i < keptPhotos.size) removedPhotos += keptPhotos[i].id else addedPhotos.removeAt(i - keptPhotos.size)
+                },
+                picker = picker,
+            )
             Button(
                 enabled = canSave,
                 onClick = {
@@ -204,7 +219,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                         paidVia = paidVia.trim(), note = note.trim(), deletedAt = existing?.deletedAt,
                         profileId = existing?.profileId ?: state.profile!!.id,
                     )
-                    vm.save(entry, newPerson.takeIf { type.needsPerson }) { nav.back() }
+                    vm.save(entry, newPerson.takeIf { type.needsPerson }, addedPhotos.toList(), removedPhotos.toList()) { nav.back() }
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(if (id == 0L) "Save" else "Save changes", fontWeight = FontWeight.SemiBold) }
@@ -215,6 +230,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     }
 
     val local = Instant.ofEpochMilli(date).atZone(zone)
+    viewing?.let { PhotoViewer(it) { viewing = null } }
     when (dialog) {
         "currency" -> CurrencyDialog(state, {
             currencyChosen = true

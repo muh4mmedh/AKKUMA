@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Invoices and camera shots waiting to be shared or imported. -->
+    <cache-path name="shared" path="shared/" />
+    <!-- Saved photos, so one can be shared from the photo viewer. -->
+    <files-path name="images" path="images/" />
+</paths>

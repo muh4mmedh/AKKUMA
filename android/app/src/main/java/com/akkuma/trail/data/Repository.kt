@@ -2,7 +2,16 @@ package com.akkuma.trail.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.akkuma.trail.domain.Attachment
 import com.akkuma.trail.domain.BackupData
+import com.akkuma.trail.domain.photoChange
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
 import com.akkuma.trail.domain.DEFAULT_CATEGORIES
@@ -24,6 +33,21 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 private const val RATES_URL = "https://open.er-api.com/v6/latest/USD"
+private const val BACKUP_JSON = "trail-backup.json"
+private const val MAX_JSON = 50 * 1024 * 1024
+
+/** Reads at most [limit] bytes; a longer stream is an error rather than a phone running out of memory. */
+private fun InputStream.readLimited(limit: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val n = read(buffer)
+        if (n < 0) break
+        out.write(buffer, 0, n)
+        require(out.size() <= limit) { "This backup is too large to read." }
+    }
+    return out.toByteArray()
+}
 
 class Repository private constructor(context: Context) {
     companion object {
@@ -43,12 +67,20 @@ class Repository private constructor(context: Context) {
     private val db = TrailDb.open(context)
     private val dao = db.dao()
     private val prefs = Prefs(context)
+    val images = Images(context)
 
     val profiles: Flow<List<Profile>> = dao.profiles()
     val entries: Flow<List<Entry>> = dao.entries()
     val people: Flow<List<Person>> = dao.people()
     val categories: Flow<List<Category>> = dao.categories()
+    val attachments: Flow<List<Attachment>> = dao.attachments()
     fun changes(entryId: Long): Flow<List<ChangeLog>> = dao.changes(entryId)
+
+    /** Deletes image files that no entry or profile uses, such as photos from an entry that was never saved. */
+    suspend fun cleanUpImages() {
+        val used = dao.allAttachments().map { it.file } + dao.allProfiles().mapNotNull { it.logo }
+        images.keepOnly(used.toSet())
+    }
 
     private val _active = MutableStateFlow(prefs.activeProfile)
     val activeProfile: StateFlow<Long> = _active
@@ -69,11 +101,21 @@ class Repository private constructor(context: Context) {
         return id
     }
 
-    suspend fun saveProfile(profile: Profile) = dao.updateProfile(profile)
+    /** Saves profile changes; a replaced profile image's old file is removed. */
+    suspend fun saveProfile(profile: Profile) {
+        val old = dao.allProfiles().find { it.id == profile.id }
+        dao.updateProfile(profile)
+        if (old?.logo != null && old.logo != profile.logo) images.delete(old.logo)
+    }
 
     /** Removes a profile and everything in it. There is no undo; callers confirm first. */
-    suspend fun deleteProfile(id: Long) = db.withTransaction {
-        dao.dropChangesOf(id); dao.dropEntriesOf(id); dao.dropPeopleOf(id); dao.dropCategoriesOf(id); dao.dropProfile(id)
+    suspend fun deleteProfile(id: Long) {
+        val files = dao.attachmentsOf(id).map { it.file } + listOfNotNull(dao.allProfiles().find { it.id == id }?.logo)
+        db.withTransaction {
+            dao.dropAttachmentsOf(id)
+            dao.dropChangesOf(id); dao.dropEntriesOf(id); dao.dropPeopleOf(id); dao.dropCategoriesOf(id); dao.dropProfile(id)
+        }
+        files.forEach(images::delete)
     }
 
     private val _theme = MutableStateFlow(prefs.themeMode)
@@ -108,21 +150,41 @@ class Repository private constructor(context: Context) {
         true
     }
 
-    /** Every write to an entry goes through here so it always gets its change-log row. */
-    suspend fun saveEntry(entry: Entry): Long = db.withTransaction {
-        val now = System.currentTimeMillis()
-        if (entry.id == 0L) {
-            val id = dao.insertEntry(entry)
-            dao.insertChange(changeFor("CREATE", null, entry.copy(id = id), now))
-            id
-        } else {
-            val before = dao.entry(entry.id) ?: return@withTransaction entry.id
-            if (before != entry) {
-                dao.updateEntry(entry)
-                dao.insertChange(changeFor("EDIT", before, entry, now))
+    /**
+     * Every write to an entry goes through here so it always gets its change-log rows.
+     * [addPhotos] are image files already copied into the app; [removePhotos] are attachment ids.
+     */
+    suspend fun saveEntry(entry: Entry, addPhotos: List<String> = emptyList(), removePhotos: List<Long> = emptyList()): Long {
+        val removedFiles = mutableListOf<String>()
+        val id = db.withTransaction {
+            val now = System.currentTimeMillis()
+            val id = if (entry.id == 0L) {
+                val id = dao.insertEntry(entry)
+                dao.insertChange(changeFor("CREATE", null, entry.copy(id = id), now))
+                id
+            } else {
+                val before = dao.entry(entry.id) ?: return@withTransaction entry.id
+                if (before != entry) {
+                    dao.updateEntry(entry)
+                    dao.insertChange(changeFor("EDIT", before, entry, now))
+                }
+                entry.id
             }
-            entry.id
+            removePhotos.forEach { photoId ->
+                val a = dao.attachment(photoId) ?: return@forEach
+                if (a.entryId != id) return@forEach
+                dao.deleteAttachment(photoId)
+                dao.insertChange(photoChange(false, id, a.file, now))
+                removedFiles += a.file
+            }
+            addPhotos.forEach { file ->
+                dao.insertAttachment(Attachment(entryId = id, file = file, addedAt = now))
+                dao.insertChange(photoChange(true, id, file, now))
+            }
+            id
         }
+        removedFiles.forEach(images::delete)
+        return id
     }
 
     suspend fun deleteEntry(id: Long) = setDeleted(id, true)
@@ -142,30 +204,77 @@ class Repository private constructor(context: Context) {
     suspend fun addCategory(name: String, profileId: Long): Long = dao.insertCategory(Category(name = name.trim(), profileId = profileId))
     suspend fun saveCategory(category: Category) = dao.updateCategory(category)
 
-    suspend fun exportBackup(): String = db.withTransaction {
-        encodeBackup(
+    /**
+     * Writes a backup: a zip holding every profile's data as JSON plus every photo and
+     * profile image, so a restore on a new phone brings everything back.
+     */
+    suspend fun exportBackup(out: OutputStream) = withContext(Dispatchers.IO) {
+        val data = db.withTransaction {
             BackupData(
                 profiles = dao.allProfiles(),
                 entries = dao.allEntries(),
                 people = dao.allPeople(),
                 categories = dao.allCategories(),
                 changes = dao.allChanges(),
-            ),
-        )
+                attachments = dao.allAttachments(),
+            )
+        }
+        ZipOutputStream(out.buffered()).use { zip ->
+            zip.putNextEntry(ZipEntry(BACKUP_JSON))
+            zip.write(encodeBackup(data).toByteArray())
+            zip.closeEntry()
+            val files = data.attachments.map { it.file } + data.profiles.mapNotNull { it.logo }
+            files.distinct().map(images::file).filter { it.exists() }.forEach { f ->
+                zip.putNextEntry(ZipEntry("images/${f.name}"))
+                f.inputStream().use { it.copyTo(zip) }
+                zip.closeEntry()
+            }
+        }
     }
 
-    /** Replaces everything with the backup. Nothing is touched unless the file decodes cleanly. */
-    suspend fun importBackup(json: String): Result<Unit> = decodeBackup(json).mapCatching { data ->
-        require(data.profiles.isNotEmpty()) { "This backup has no profiles in it." }
-        db.withTransaction {
-            dao.clearEntries(); dao.clearPeople(); dao.clearCategories(); dao.clearChanges(); dao.clearProfiles()
-            dao.putProfiles(data.profiles)
-            dao.putPeople(data.people)
-            dao.putCategories(data.categories)
-            dao.putEntries(data.entries)
-            dao.putChanges(data.changes)
-        }
-        setActiveProfile((data.profiles.firstOrNull { !it.archived } ?: data.profiles.first()).id)
+    /**
+     * Replaces everything with a backup: a zip from [exportBackup], or a plain JSON file from
+     * the first version. Nothing is touched unless the whole file reads cleanly.
+     */
+    suspend fun importBackup(input: InputStream): Result<Unit> = withContext(Dispatchers.IO) {
+        val staging = File(images.dir.parentFile, "images-restore").apply { deleteRecursively(); mkdirs() }
+        runCatching {
+            val stream = BufferedInputStream(input)
+            stream.mark(4)
+            val isZip = stream.read() == 'P'.code && stream.read() == 'K'.code
+            stream.reset()
+            val json = if (isZip) {
+                var json: String? = null
+                ZipInputStream(stream).use { zip ->
+                    generateSequence { zip.nextEntry }.forEach { entry ->
+                        val name = entry.name
+                        when {
+                            name == BACKUP_JSON -> json = zip.readLimited(MAX_JSON).toString(Charsets.UTF_8)
+                            // Only plain file names under images/, so nothing can be written outside the folder.
+                            name.startsWith("images/") && name.removePrefix("images/").matches(Regex("""[\w.-]+""")) ->
+                                File(staging, name.removePrefix("images/")).outputStream().use { zip.copyTo(it) }
+                        }
+                    }
+                }
+                requireNotNull(json) { "This file is not a Trail backup." }
+            } else {
+                stream.readLimited(MAX_JSON).toString(Charsets.UTF_8)
+            }
+            val data = decodeBackup(json).getOrThrow()
+            require(data.profiles.isNotEmpty()) { "This backup has no profiles in it." }
+            db.withTransaction {
+                dao.clearAttachments(); dao.clearEntries(); dao.clearPeople(); dao.clearCategories(); dao.clearChanges(); dao.clearProfiles()
+                dao.putProfiles(data.profiles)
+                dao.putPeople(data.people)
+                dao.putCategories(data.categories)
+                dao.putEntries(data.entries)
+                dao.putChanges(data.changes)
+                dao.putAttachments(data.attachments)
+            }
+            images.dir.listFiles()?.forEach { it.delete() }
+            staging.listFiles()?.forEach { it.renameTo(images.file(it.name)) }
+            setActiveProfile((data.profiles.firstOrNull { !it.archived } ?: data.profiles.first()).id)
+        }.also { staging.deleteRecursively() }
     }
 
     suspend fun exportCsv(profileId: Long): String = toCsv(

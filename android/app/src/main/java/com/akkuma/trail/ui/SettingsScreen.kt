@@ -28,58 +28,31 @@ import kotlinx.coroutines.withContext
 
 private val THEME_NAMES = linkedMapOf("dark" to "Dark", "light" to "Light", "system" to "Follow the phone")
 
-private const val MAX_BACKUP_BYTES = 50 * 1024 * 1024
-
-private suspend fun write(context: Context, uri: Uri, text: String): Boolean = withContext(Dispatchers.IO) {
-    runCatching {
-        context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(text.toByteArray()) }
-    }.isSuccess
-}
-
-private suspend fun read(context: Context, uri: Uri): String? = withContext(Dispatchers.IO) {
-    runCatching {
-        context.contentResolver.openInputStream(uri)!!.use { input ->
-            val bytes = input.readNBytesCompat(MAX_BACKUP_BYTES + 1)
-            require(bytes.size <= MAX_BACKUP_BYTES)
-            bytes.toString(Charsets.UTF_8)
-        }
-    }.getOrNull()
-}
-
-private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
-    val out = java.io.ByteArrayOutputStream()
-    val buffer = ByteArray(64 * 1024)
-    while (out.size() < limit) {
-        val n = read(buffer, 0, minOf(buffer.size, limit - out.size()))
-        if (n < 0) break
-        out.write(buffer, 0, n)
+private suspend fun write(context: Context, uri: Uri, writeTo: suspend (java.io.OutputStream) -> Unit): Boolean =
+    withContext(Dispatchers.IO) {
+        runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { writeTo(it) } }.isSuccess
     }
-    return out.toByteArray()
-}
 
 @Composable
 fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var pendingRestore by remember { mutableStateOf<String?>(null) }
+    var pendingRestore by remember { mutableStateOf<Uri?>(null) }
     var pickingTheme by remember { mutableStateOf(false) }
     val mode by vm.themeMode.collectAsStateWithLifecycle()
 
-    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+    val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) scope.launch {
-            vm.message.value = if (write(context, uri, vm.backupJson())) "Backup saved" else "Could not save the backup"
+            vm.message.value = if (write(context, uri) { vm.backup(it) }) "Backup saved" else "Could not save the backup"
         }
     }
     val saveCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) scope.launch {
-            vm.message.value = if (write(context, uri, vm.csv())) "CSV saved" else "Could not save the CSV"
+            vm.message.value = if (write(context, uri) { it.write(vm.csv().toByteArray()) }) "CSV saved" else "Could not save the CSV"
         }
     }
     val openBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) scope.launch {
-            val text = read(context, uri)
-            if (text == null) vm.message.value = "Could not read that file. Your data was not changed." else pendingRestore = text
-        }
+        if (uri != null) pendingRestore = uri
     }
 
     SubScreen("Settings", nav::back) { padding ->
@@ -107,9 +80,9 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             }
             SectionTitle("Your data")
             Block {
-                SettingLine("Back up to a file", "Saves every profile, including edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.json") }
+                SettingLine("Back up to a file", "Saves every profile with its photos and edit history") { saveBackup.launch("trail-backup-${LocalDate.now()}.zip") }
                 Line()
-                SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/json", "text/*", "application/octet-stream", "*/*")) }
+                SettingLine("Restore from a file", "Replaces everything in the app with a backup") { openBackup.launch(arrayOf("application/zip", "application/json", "application/octet-stream", "*/*")) }
                 Line()
                 SettingLine("Export as CSV", "Entries of ${state.profile?.name.orEmpty()}, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
             }
@@ -118,11 +91,11 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     }
 
     if (pickingTheme) PickerDialog("Theme", THEME_NAMES.keys.toList(), { THEME_NAMES.getValue(it) }, { vm.setThemeMode(it) }, { pickingTheme = false })
-    pendingRestore?.let { text ->
+    pendingRestore?.let { uri ->
         ConfirmDialog(
             "Replace all data?",
             "Every profile currently in the app (${state.allEntries.size} entries in total) will be replaced by the backup. This cannot be undone.",
-            "Replace", { vm.restoreBackup(text) }, { pendingRestore = null },
+            "Replace", { vm.restoreBackup { context.contentResolver.openInputStream(uri) } }, { pendingRestore = null },
         )
     }
 }

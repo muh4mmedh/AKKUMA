@@ -8,6 +8,10 @@ import kotlinx.serialization.json.Json
 
 private val json = Json { ignoreUnknownKeys = true }
 
+/** A photo added to or removed from an entry; [file] is kept so the history says which. */
+fun photoChange(added: Boolean, entryId: Long, file: String, at: Long): ChangeLog =
+    ChangeLog(entryId = entryId, at = at, action = if (added) "ATTACH" else "DETACH", before = if (added) null else file, after = if (added) file else null)
+
 fun changeFor(action: String, before: Entry?, after: Entry?, at: Long): ChangeLog = ChangeLog(
     entryId = (after ?: before)!!.id,
     at = at,

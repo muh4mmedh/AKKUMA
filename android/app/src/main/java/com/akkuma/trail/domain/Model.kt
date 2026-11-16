@@ -54,6 +54,26 @@ data class Profile(
     val homeCurrency: String,
     val color: Int = 0,
     val archived: Boolean = false,
+    /** File name of the profile's image in the app's image folder, shown in the app and on invoices. */
+    val logo: String? = null,
+    /** Address, phone, email: printed under the name on invoices. */
+    val contact: String = "",
+    /** Bank or payment details printed on invoices. */
+    val payment: String = "",
+    /** Closing line of invoices; blank means [DEFAULT_INVOICE_NOTE]. */
+    val invoiceNote: String = "",
+    /** Wording of the friendly reminder; blank means [DEFAULT_FRIENDLY_TEMPLATE]. */
+    val friendlyTemplate: String = "",
+)
+
+/** A photo (receipt, bill, anything) kept with an entry. [file] is a name in the app's image folder. */
+@Serializable
+@Entity(indices = [Index("entryId")])
+data class Attachment(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val entryId: Long,
+    val file: String,
+    val addedAt: Long,
 )
 
 @Serializable

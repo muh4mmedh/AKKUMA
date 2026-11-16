@@ -89,13 +89,13 @@ fun TrailApp(vm: MainViewModel = viewModel()) {
             bars.isAppearanceLightNavigationBars = !dark
         }
     }
-    TrailTheme(state.profile?.color ?: 0, dark) {
+    CompositionLocalProvider(LocalImages provides vm.images) { TrailTheme(state.profile?.color ?: 0, dark) {
         when {
             !state.loaded -> Unit
             state.profile == null -> FirstRunScreen(state, vm)
             else -> TrailMain(state, vm)
         }
-    }
+    } }
 }
 
 @Composable
@@ -157,6 +157,12 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
             composable("trash") { TrashScreen(state, nav) }
             composable("converter") { ConverterScreen(state, vm, nav) }
             composable("profiles") { ProfilesScreen(state, vm, nav) }
+            composable("profile/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                ProfileEditScreen(state, vm, nav, it.arguments!!.getLong("id"))
+            }
+            composable("request/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                RequestScreen(state, vm, nav, it.arguments!!.getLong("id"))
+            }
         }
     }
 
