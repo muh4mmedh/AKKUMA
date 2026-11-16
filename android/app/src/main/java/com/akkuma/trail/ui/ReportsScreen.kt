@@ -14,6 +14,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -37,7 +38,7 @@ fun ReportsScreen(state: UiState, nav: Nav) {
     val biggest = byCategory.firstOrNull()?.second ?: 0L
     val inMonth = state.live.filter { it.date in from..to }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Reports", fontWeight = FontWeight.SemiBold) }, colors = flatBar()) }) { padding ->
+    Scaffold(containerColor = Color.Transparent, topBar = { TopAppBar(title = { Text("Reports", fontWeight = FontWeight.SemiBold) }, colors = flatBar()) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(bottom = 104.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -89,7 +90,7 @@ fun ReportsScreen(state: UiState, nav: Nav) {
                         Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant)) {
                             Box(
                                 Modifier.fillMaxWidth(if (biggest == 0L) 0f else (total.toFloat() / biggest).coerceIn(0.02f, 1f))
-                                    .fillMaxHeight().clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                                    .fillMaxHeight().clip(CircleShape).background(heroBrush()),
                             )
                         }
                     }

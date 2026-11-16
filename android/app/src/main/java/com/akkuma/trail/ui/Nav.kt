@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
+import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.text.font.FontWeight
 import com.akkuma.trail.data.Prefs
 import androidx.compose.material.icons.Icons
@@ -20,6 +24,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -69,9 +74,24 @@ class Nav(private val controller: NavHostController, private val vm: MainViewMod
 @Composable
 fun TrailApp(vm: MainViewModel = viewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
-    TrailTheme(state.profile?.color ?: 0) {
+    val mode by vm.themeMode.collectAsStateWithLifecycle()
+    val dark = when (mode) {
+        "light" -> false
+        "system" -> isSystemInDarkTheme()
+        else -> true
+    }
+    // The app picks its own look, so the status and navigation bar icons have to follow it too.
+    val view = LocalView.current
+    SideEffect {
+        (view.context as? Activity)?.window?.let { window ->
+            val bars = WindowCompat.getInsetsController(window, view)
+            bars.isAppearanceLightStatusBars = !dark
+            bars.isAppearanceLightNavigationBars = !dark
+        }
+    }
+    TrailTheme(state.profile?.color ?: 0, dark) {
         when {
-            !state.loaded -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+            !state.loaded -> Unit
             state.profile == null -> FirstRunScreen(state, vm)
             else -> TrailMain(state, vm)
         }
@@ -95,10 +115,11 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            if (onTab) NavigationBar {
+            if (onTab) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = if (isDark()) 0.72f else 0.8f)) {
                 TABS.forEach { tab ->
                     NavigationBarItem(
                         selected = route == tab.route,
@@ -147,7 +168,7 @@ private fun FirstRunScreen(state: UiState, vm: MainViewModel) {
     var name by remember { mutableStateOf("Personal") }
     var code by remember { mutableStateOf(Prefs.defaultCurrency()) }
     var picking by remember { mutableStateOf(false) }
-    Scaffold { padding ->
+    Scaffold(containerColor = Color.Transparent) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),

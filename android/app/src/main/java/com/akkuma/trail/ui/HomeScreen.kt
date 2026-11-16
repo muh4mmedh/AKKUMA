@@ -1,7 +1,7 @@
 package com.akkuma.trail.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -73,6 +73,7 @@ fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     var switching by remember { mutableStateOf(false) }
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { ProfileSwitch(state) { switching = true } },
@@ -127,7 +128,8 @@ fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
 private fun BalanceHero(state: UiState, balance: Long, moneyIn: Long, moneyOut: Long, onBalance: () -> Unit, onIn: () -> Unit, onOut: () -> Unit) {
     val on = heroOn()
     Column(
-        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(heroBackground()),
+        Modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(heroBrush())
+            .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(28.dp)),
     ) {
         Column(Modifier.fillMaxWidth().clickable(onClick = onBalance).padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp)) {
             Text("Balance", style = MaterialTheme.typography.labelLarge, color = on.copy(alpha = 0.8f))
@@ -141,21 +143,15 @@ private fun BalanceHero(state: UiState, balance: Long, moneyIn: Long, moneyOut: 
     }
 }
 
-// Light mode: the accent itself with white text. Dark mode: the deep accent, which is calmer
-// than a bright block on a black page.
 @Composable
-private fun heroBackground(): Color =
-    if (isSystemInDarkTheme()) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.primary
-
-@Composable
-private fun heroOn(): Color =
-    if (isSystemInDarkTheme()) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onPrimary
+private fun heroOn(): Color = Color.White
 
 @Composable
 private fun HeroStat(label: String, value: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
     val on = heroOn()
     Column(
-        modifier.clip(RoundedCornerShape(18.dp)).background(on.copy(alpha = 0.12f)).clickable(onClick = onClick)
+        modifier.clip(RoundedCornerShape(18.dp)).background(on.copy(alpha = 0.14f))
+            .border(1.dp, on.copy(alpha = 0.16f), RoundedCornerShape(18.dp)).clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -187,8 +183,7 @@ private fun ProfileSwitch(state: UiState, onClick: () -> Unit) {
 @Composable
 fun StatCard(label: String, value: String, color: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(
-        modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainer)
-            .clickable(onClick = onClick).padding(16.dp),
+        modifier.glass(RoundedCornerShape(20.dp)).clickable(onClick = onClick).padding(16.dp),
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(4.dp))

@@ -13,6 +13,11 @@ class Prefs(context: Context) {
         get() = sp.getLong("profile", 0)
         set(value) = sp.edit().putLong("profile", value).apply()
 
+    /** "dark" (the default), "light", or "system". */
+    var themeMode: String
+        get() = sp.getString("theme", "dark") ?: "dark"
+        set(value) = sp.edit().putString("theme", value).apply()
+
     var ratesAt: Long
         get() = sp.getLong("ratesAt", 0)
         private set(value) = sp.edit().putLong("ratesAt", value).apply()

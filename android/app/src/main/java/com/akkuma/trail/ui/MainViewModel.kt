@@ -92,6 +92,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         UiState(true, profiles, active, entries, people, categories, rates, ratesAt)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
 
+    val themeMode: StateFlow<String> = repo.themeMode
+    fun setThemeMode(mode: String) = repo.setThemeMode(mode)
+
     val filter = MutableStateFlow(EntryFilter())
     val message = MutableStateFlow<String?>(null)
     var prefill = Prefill()

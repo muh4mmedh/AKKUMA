@@ -34,7 +34,7 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     var sheet by remember { mutableStateOf(false) }
     val extraFilters = listOfNotNull(filter.personId, filter.categoryId, filter.from, filter.to).size
 
-    Scaffold(topBar = { TopAppBar(title = { Text("History", fontWeight = FontWeight.SemiBold) }, colors = flatBar()) }) { padding ->
+    Scaffold(containerColor = Color.Transparent, topBar = { TopAppBar(title = { Text("History", fontWeight = FontWeight.SemiBold) }, colors = flatBar()) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             OutlinedTextField(
                 filter.query, { vm.filter.value = filter.copy(query = it) },
@@ -48,9 +48,9 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                 singleLine = true,
                 shape = RoundedCornerShape(28.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                    unfocusedBorderColor = Color.Transparent,
+                    unfocusedContainerColor = glassFill(),
+                    focusedContainerColor = glassFill(),
+                    unfocusedBorderColor = glassEdge(),
                 ),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             )

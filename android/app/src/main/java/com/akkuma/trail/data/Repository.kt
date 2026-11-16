@@ -76,6 +76,14 @@ class Repository private constructor(context: Context) {
         dao.dropChangesOf(id); dao.dropEntriesOf(id); dao.dropPeopleOf(id); dao.dropCategoriesOf(id); dao.dropProfile(id)
     }
 
+    private val _theme = MutableStateFlow(prefs.themeMode)
+    val themeMode: StateFlow<String> = _theme
+
+    fun setThemeMode(mode: String) {
+        prefs.themeMode = mode
+        _theme.value = mode
+    }
+
     private val _rates = MutableStateFlow(prefs.rates)
     val rates: StateFlow<Map<String, Double>> = _rates
     private val _ratesAt = MutableStateFlow(prefs.ratesAt)

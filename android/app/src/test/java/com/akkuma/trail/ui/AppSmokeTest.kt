@@ -46,11 +46,12 @@ open class AppSmokeTest {
             val context = ApplicationProvider.getApplicationContext<android.content.Context>()
             Repository.resetForTests()
             context.deleteDatabase("trail.db")
-            context.getSharedPreferences("trail", 0).edit().clear().commit()
+            context.getSharedPreferences("trail", 0).edit().clear().putString("theme", theme).commit()
         }
     }
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
     protected open val prefix = ""
+    protected open val theme = "dark"
 
     private fun shot(name: String) {
         rule.waitForIdle()
@@ -179,8 +180,8 @@ open class AppSmokeTest {
     }
 }
 
-/** The same walk-through in dark mode, for the second set of screenshots. */
-@Config(sdk = [34], qualifiers = "w411dp-h891dp-night-xhdpi")
-class AppSmokeDarkTest : AppSmokeTest() {
-    override val prefix = "dark-"
+/** The same walk-through with the light theme chosen, for the second set of screenshots. */
+class AppSmokeLightTest : AppSmokeTest() {
+    override val prefix = "light-"
+    override val theme = "light"
 }

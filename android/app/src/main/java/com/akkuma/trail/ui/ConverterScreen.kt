@@ -14,6 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import com.akkuma.trail.domain.EntryType
 import com.akkuma.trail.domain.convert
 import com.akkuma.trail.domain.formatAmount
@@ -75,21 +80,19 @@ fun ConverterScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth(),
             )
-            Card(
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(heroBrush())
+                    .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(24.dp)).padding(20.dp),
             ) {
-                Column(Modifier.padding(20.dp)) {
-                    Text(
-                        if (amount != null) "$from ${formatAmount(amount)} is" else "Result",
-                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                    Text(
-                        "$to ${result?.let(::formatAmount) ?: "-"}",
-                        style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                }
+                Text(
+                    if (amount != null) "$from ${formatAmount(amount)} is" else "Result",
+                    style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.8f),
+                )
+                Spacer(Modifier.height(4.dp))
+                MoneyText(
+                    result?.let(::formatAmount) ?: "-", MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
+                    Color.White, currency = to,
+                )
             }
             Text("Save this amount as an entry", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

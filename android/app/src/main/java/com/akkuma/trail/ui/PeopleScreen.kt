@@ -43,6 +43,7 @@ fun PeopleScreen(state: UiState, vm: MainViewModel, nav: Nav) {
         .sortedWith(compareBy({ it.id !in balances }, { it.name.lowercase() }))
 
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text("People", fontWeight = FontWeight.SemiBold) },

@@ -66,6 +66,7 @@ fun SubScreen(
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
+        containerColor = Color.Transparent,
         topBar = {
             TopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -151,7 +152,7 @@ fun GroupItem(index: Int, count: Int, dividerInset: Int = 68, content: @Composab
         topStart = if (index == 0) r else 0.dp, topEnd = if (index == 0) r else 0.dp,
         bottomStart = if (index == count - 1) r else 0.dp, bottomEnd = if (index == count - 1) r else 0.dp,
     )
-    Column(Modifier.padding(horizontal = 16.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)) {
+    Column(Modifier.padding(horizontal = 16.dp).clip(shape).background(glassFill())) {
         content()
         if (index < count - 1) HorizontalDivider(Modifier.padding(start = dividerInset.dp), color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -161,8 +162,7 @@ fun GroupItem(index: Int, count: Int, dividerInset: Int = 68, content: @Composab
 @Composable
 fun Block(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.padding(horizontal = 16.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer),
+        modifier.padding(horizontal = 16.dp).fillMaxWidth().glass(RoundedCornerShape(20.dp)),
         content = content,
     )
 }
@@ -404,10 +404,10 @@ fun TapField(label: String, value: String, modifier: Modifier = Modifier, onClea
     }
 }
 
-/** Top bars sit flat on the page: same colour as the background, scrolled or not. */
+/** Top bars are clear, so the page gradient runs to the top of the screen. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun flatBar() = TopAppBarDefaults.topAppBarColors(
-    containerColor = MaterialTheme.colorScheme.background,
-    scrolledContainerColor = MaterialTheme.colorScheme.background,
+    containerColor = Color.Transparent,
+    scrolledContainerColor = Color.Transparent,
 )

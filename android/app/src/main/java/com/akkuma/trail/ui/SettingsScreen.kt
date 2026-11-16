@@ -19,11 +19,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.akkuma.trail.domain.formatDateTime
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private val THEME_NAMES = linkedMapOf("dark" to "Dark", "light" to "Light", "system" to "Follow the phone")
 
 private const val MAX_BACKUP_BYTES = 50 * 1024 * 1024
 
@@ -59,6 +62,8 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var pendingRestore by remember { mutableStateOf<String?>(null) }
+    var pickingTheme by remember { mutableStateOf(false) }
+    val mode by vm.themeMode.collectAsStateWithLifecycle()
 
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) scope.launch {
@@ -87,6 +92,10 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                 Line()
                 SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }
             }
+            SectionTitle("Appearance")
+            Block {
+                SettingLine("Theme", THEME_NAMES[mode] ?: "Dark") { pickingTheme = true }
+            }
             SectionTitle("Currency")
             Block {
                 SettingLine(
@@ -108,6 +117,7 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
         }
     }
 
+    if (pickingTheme) PickerDialog("Theme", THEME_NAMES.keys.toList(), { THEME_NAMES.getValue(it) }, { vm.setThemeMode(it) }, { pickingTheme = false })
     pendingRestore?.let { text ->
         ConfirmDialog(
             "Replace all data?",
