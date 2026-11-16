@@ -4,11 +4,13 @@
 
 Trail records all your money movement in one ledger and lets you trace every number back to the entries behind it.
 
+- **Profiles:** separate ledgers (Personal, Business, anything else), each with its own entries, people, categories and main currency. Switch from the top of Home; manage them under Settings.
 - **Six kinds of entry:** income, expense, lent, got back, borrowed, paid back.
 - **Any currency:** enter an amount in USD (or anything else) and Trail converts it to your main currency. The rate is fetched when you are online, can be typed by hand, and is saved with the entry so old totals never shift.
 - **People:** one page per person with what they owe you (or you owe them), kept in the currency it was lent in, with part repayments.
 - **Backtracking:** tap any total to see the entries behind it, see your balance after each entry, see the edit history of every entry, and restore deleted entries from Trash.
 - **Reports:** income vs expenses per month and spending by category.
+- **Look:** blue frosted glass, dark by default; Light and Follow-the-phone are in Settings.
 - **Your data stays on the phone:** no account. Back up to a file, restore from it, or export a CSV from Settings.
 
 ### Install

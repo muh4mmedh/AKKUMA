@@ -206,3 +206,17 @@ a profile maintainer", and "the design should be impeccable".
 - Design bar: every screen is reviewed on a running device in light and dark
   before hand-over; spacing, type hierarchy, empty states and touch targets are
   treated as requirements, not polish.
+
+## Addendum (2026-11-16): look
+
+Owner's request: "The green is boring I need blue frosted glass with dark mode".
+
+- The app is dark by default: a deep navy gradient with soft glows in the
+  active profile's accent, and translucent "glass" panes with a light edge.
+- Settings has Theme: Dark (default), Light (the same glass look on a pale blue
+  page), or Follow the phone.
+- Blue is the default profile accent; the others are violet, teal, rose, amber
+  and slate.
+- Builder's call: the glass is translucent panes over a smooth gradient rather
+  than a live blur of what is behind them. It looks the same on every Android
+  version and costs nothing to draw; live blur only exists on Android 12+.
