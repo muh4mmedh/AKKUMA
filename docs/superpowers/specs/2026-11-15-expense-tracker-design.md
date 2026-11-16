@@ -220,3 +220,33 @@ Owner's request: "The green is boring I need blue frosted glass with dark mode".
 - Builder's call: the glass is translucent panes over a smooth gradient rather
   than a live blur of what is behind them. It looks the same on every Android
   version and costs nothing to draw; live blur only exists on Android 12+.
+
+## Addendum (2026-11-16): asking for payment, photos, one total per person
+
+Owner's request: "people by invoice needs 2 templates for each profile 1 is just
+casual asking for the money back one is professional like invoice kinda thing
+with the profile image we set", "default currency converted total only should
+show instead of breaking into 2 part", and "a image upload to save the receipt".
+
+- **One total per person.** A person's balance is one figure in the profile's
+  main currency, with other currencies converted at today's rate (or, offline,
+  the last rate used). The People list, the person's page and the running line
+  under each of their entries all use it. Balances are still kept per currency
+  underneath, so repaying USD 60 still clears a USD 60 loan exactly.
+- **Ask for payment** appears on a person's page when they owe money. It has
+  two styles, both set per profile:
+  - *Friendly message*: plain text from the profile's wording, with {name},
+    {amount}, {since} and {profile} filled in. Editable before sending.
+  - *Invoice*: an A4 PDF with the profile's image, name, contact details,
+    invoice number and date, who it is for, one line per entry since they were
+    last fully settled (each with its main-currency value at today's rate), the
+    balance due, the rates used, how to pay, and a closing note.
+  Both go out through Android's share sheet (WhatsApp, email, anything).
+- **Profile details** (new screen): image, name, main currency, colour,
+  friendly wording, contact details, payment details, closing note.
+- **Photos on entries**: from the camera or the gallery, kept inside the app
+  (upright, at most 1600 px), shown on the entry and openable full screen.
+  Adding or removing one is recorded in the entry's edit history.
+- **Backups** are now a zip with the data and every photo and profile image.
+  Older JSON backups still restore.
+- Database version 2, upgraded in place from version 1 without losing data.

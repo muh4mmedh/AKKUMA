@@ -104,3 +104,27 @@ class StorageTest {
         assertEquals("Old", repo.profiles.first().single().name)
     }
 }
+
+@RunWith(RobolectricTestRunner::class)
+@org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34])
+class ImagesTest {
+    @Test fun aPickedPhotoIsCopiedInShrunkAndReadable() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val big = android.graphics.Bitmap.createBitmap(4000, 3000, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(android.graphics.Color.RED) }
+        val source = java.io.File(context.cacheDir, "picked.jpg")
+        source.outputStream().use { big.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+
+        val images = Images(context)
+        val name = images.importPhoto(android.net.Uri.fromFile(source))!!
+        val saved = android.graphics.BitmapFactory.decodeFile(images.file(name).path)
+        assertEquals(1600, maxOf(saved.width, saved.height))
+        assertEquals(4f / 3f, saved.width.toFloat() / saved.height, 0.01f)
+
+        val logo = images.importLogo(android.net.Uri.fromFile(source))!!
+        assertTrue(logo.endsWith(".png"))
+        assertEquals(512, android.graphics.BitmapFactory.decodeFile(images.file(logo).path).width)
+
+        assertNull(images.importPhoto(android.net.Uri.fromFile(java.io.File(context.cacheDir, "missing.jpg"))))
+    }
+}

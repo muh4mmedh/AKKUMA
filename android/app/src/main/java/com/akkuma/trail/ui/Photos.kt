@@ -51,22 +51,28 @@ private val bitmaps = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
     override fun sizeOf(key: String, value: Bitmap) = value.byteCount
 }
 
+private suspend fun decodeImage(file: File?, key: String?, maxPx: Int): ImageBitmap? {
+    if (file == null || key == null) return null
+    return withContext(Dispatchers.IO) {
+        runCatching {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            var sample = 1
+            while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxPx) sample *= 2
+            BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+                ?.also { bitmaps.put(key, it) }?.asImageBitmap()
+        }.getOrNull()
+    }
+}
+
 /** Decodes [file] at roughly [maxPx] on its long side, off the main thread, remembering recent ones. */
+// The check does not see the assignment below (it does assign `value`).
+@Suppress("ProduceStateDoesNotAssignValue")
 @Composable
 fun rememberImage(file: File?, maxPx: Int): ImageBitmap? {
     val key = file?.let { "${it.path}@$maxPx" }
-    val image by produceState<ImageBitmap?>(key?.let { bitmaps.get(it)?.asImageBitmap() }, key) {
-        if (file == null || key == null || value != null) return@produceState
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeFile(file.path, bounds)
-                var sample = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= maxPx) sample *= 2
-                BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
-                    ?.also { bitmaps.put(key, it) }?.asImageBitmap()
-            }.getOrNull()
-        }
+    val image by produceState(key?.let { bitmaps.get(it)?.asImageBitmap() }, key) {
+        value = value ?: decodeImage(file, key, maxPx)
     }
     return image
 }

@@ -58,6 +58,6 @@ class RequestTest {
         val standard = friendlyMessage(buildInvoice(profile, 7, "Ravi", list, { null }, 0, ZoneOffset.UTC))
         assertEquals(fillTemplate(DEFAULT_FRIENDLY_TEMPLATE, mapOf("name" to "Ravi", "amount" to "LKR 2,500.00", "since" to formatDate(3 * 86_400_000L))), standard)
         val own = profile.copy(friendlyTemplate = "{name}, {profile} needs {amount} back")
-        assertEquals("Ravi, Personal needs LKR 2,500.00 back", friendlyMessage(buildInvoice(own, 7, "Ravi", list, { null }, 0, ZoneOffset.UTC)))
+        assertEquals("Ravi, Personal needs LKR 2,500.00 back", friendlyMessage(buildInvoice(own, 7, "Ravi Perera", list, { null }, 0, ZoneOffset.UTC)))
     }
 }

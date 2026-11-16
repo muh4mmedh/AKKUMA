@@ -251,7 +251,7 @@ class Repository private constructor(context: Context) {
                         when {
                             name == BACKUP_JSON -> json = zip.readLimited(MAX_JSON).toString(Charsets.UTF_8)
                             // Only plain file names under images/, so nothing can be written outside the folder.
-                            name.startsWith("images/") && name.removePrefix("images/").matches(Regex("""[\w.-]+""")) ->
+                            name.startsWith("images/") && name.removePrefix("images/").let { it.matches(Regex("""[\w.-]+""")) && !it.startsWith(".") } ->
                                 File(staging, name.removePrefix("images/")).outputStream().use { zip.copyTo(it) }
                         }
                     }

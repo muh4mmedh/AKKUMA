@@ -104,7 +104,7 @@ fun buildInvoice(
 fun friendlyMessage(invoice: Invoice): String = fillTemplate(
     invoice.profile.friendlyTemplate.ifBlank { DEFAULT_FRIENDLY_TEMPLATE },
     mapOf(
-        "name" to invoice.personName,
+        "name" to invoice.personName.trim().substringBefore(' '),
         "amount" to "${invoice.currency} ${formatAmount(invoice.total)}",
         "since" to (invoice.lines.firstOrNull()?.let { formatDate(it.date) } ?: "before"),
         "profile" to invoice.profile.name,
