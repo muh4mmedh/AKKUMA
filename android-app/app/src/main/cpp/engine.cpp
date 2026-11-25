@@ -170,7 +170,7 @@ Java_com_akkuma_chat_llm_LlamaEngine_nativeLoad(JNIEnv *env, jobject, jstring jp
 
     const std::string path = from_jstring(env, jpath);
     llama_model_params mp = llama_model_default_params();
-    mp.use_mmap = use_mmap;
+    (void) use_mmap;   // default load mode memory-maps the file
     LOGI("loading model %s", path.c_str());
     g_model = llama_model_load_from_file(path.c_str(), mp);
     if (!g_model) return 1;
