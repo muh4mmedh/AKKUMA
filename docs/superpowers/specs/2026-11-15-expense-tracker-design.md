@@ -250,3 +250,25 @@ show instead of breaking into 2 part", and "a image upload to save the receipt".
 - **Backups** are now a zip with the data and every photo and profile image.
   Older JSON backups still restore.
 - Database version 2, upgraded in place from version 1 without losing data.
+
+## Addendum (2026-11-26): collections
+
+Owner's request: "put the money should come like I didn't lend or anything but
+people have to give money ex we are going for a trip I'm pooling in money".
+
+- A **collection** belongs to a profile: a name, an amount each person pays (in
+  the main currency), and its people. Anyone's own amount can differ.
+- A new entry type, **Collected**, records someone paying into a collection. It
+  raises your balance (the money is with you) but is not a loan, so it never
+  shows as owed, and not income, so it stays out of income totals.
+- Expenses can be marked as paid from a collection. They lower your balance but
+  are kept out of your own expense totals and category reports, which say how
+  much was left out.
+- A collection's page shows collected of expected, spent, in hand, and each
+  person: paid, still to pay, or paid extra. From a person: record their
+  payment (pre-filled with what is left), send them a reminder, change their
+  amount, or remove them if they have paid nothing. The whole page can be
+  shared as a group update. Collections can be closed and reopened; one with
+  nothing recorded in it can be deleted.
+- Paying into a collection adds the payer to it if they were not in it.
+- Database version 3, upgraded in place; collections are in backups.
