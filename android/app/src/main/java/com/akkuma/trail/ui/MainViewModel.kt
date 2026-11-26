@@ -5,6 +5,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.akkuma.trail.data.Repository
 import com.akkuma.trail.domain.Attachment
+import com.akkuma.trail.domain.Pool
+import com.akkuma.trail.domain.PoolMember
+import com.akkuma.trail.domain.PoolSummary
+import com.akkuma.trail.domain.poolSummary
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
 import com.akkuma.trail.domain.Entry
@@ -33,6 +37,8 @@ data class UiState(
     val rates: Map<String, Double> = emptyMap(),
     val ratesAt: Long = 0,
     val allAttachments: List<Attachment> = emptyList(),
+    val allPools: List<Pool> = emptyList(),
+    val allPoolMembers: List<PoolMember> = emptyList(),
 ) {
     /** The ledger being shown: the chosen profile, or the first usable one if that is gone. */
     val profile: Profile? = profiles.find { it.id == activeId && !it.archived }
@@ -49,6 +55,11 @@ data class UiState(
     val categoryNames: Map<Long, String> = categories.associate { it.id to it.name }
 
     fun entriesOf(profileId: Long): List<Entry> = allEntries.filter { it.profileId == profileId }
+
+    val pools: List<Pool> = allPools.filter { it.profileId == profile?.id }
+    val poolNames: Map<Long, String> = pools.associate { it.id to it.name }
+    fun poolSummary(pool: Pool): PoolSummary = poolSummary(pool, allPoolMembers, live)
+    fun membersOf(poolId: Long): List<PoolMember> = allPoolMembers.filter { it.poolId == poolId }
 
     private val photosByEntry: Map<Long, List<Attachment>> = allAttachments.groupBy { it.entryId }
     fun photosOf(entryId: Long): List<Attachment> = photosByEntry[entryId].orEmpty()
@@ -96,6 +107,7 @@ data class UiState(
 data class Prefill(
     val type: EntryType = EntryType.EXPENSE,
     val personId: Long? = null,
+    val poolId: Long? = null,
     val amount: Long? = null,
     val currency: String? = null,
     val rate: Double? = null,
@@ -108,9 +120,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         combine(repo.profiles, repo.activeProfile) { p, a -> p to a },
         combine(repo.entries, repo.people, repo.categories) { e, p, c -> Triple(e, p, c) },
         combine(repo.rates, repo.ratesAt) { r, at -> r to at },
-        repo.attachments,
-    ) { (profiles, active), (entries, people, categories), (rates, ratesAt), attachments ->
-        UiState(true, profiles, active, entries, people, categories, rates, ratesAt, attachments)
+        combine(repo.attachments, repo.pools, repo.poolMembers) { a, p, m -> Triple(a, p, m) },
+    ) { (profiles, active), (entries, people, categories), (rates, ratesAt), (attachments, pools, members) ->
+        UiState(true, profiles, active, entries, people, categories, rates, ratesAt, attachments, pools, members)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
 
     val themeMode: StateFlow<String> = repo.themeMode
@@ -170,6 +182,24 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         state.value.profile?.let { added(repo.addCategory(name, it.id)) }
     }
     fun saveCategory(category: Category) = viewModelScope.launch { repo.saveCategory(category) }
+
+    /** New people named here are created first; [done] gets the new collection's id. */
+    fun addPool(name: String, share: Long, people: List<Long>, newPeople: List<String>, done: (Long) -> Unit) = viewModelScope.launch {
+        val profile = state.value.profile ?: return@launch
+        val created = newPeople.map { repo.addPerson(it, profile.id) }
+        done(repo.addPool(profile.id, name, share, people + created))
+    }
+
+    fun savePool(pool: Pool) = viewModelScope.launch { repo.savePool(pool) }
+    fun addPoolMembers(pool: Pool, people: List<Long>, newPeople: List<String>) = viewModelScope.launch {
+        val created = newPeople.map { repo.addPerson(it, pool.profileId) }
+        repo.addPoolMembers(pool, people + created)
+    }
+    fun savePoolMember(member: PoolMember) = viewModelScope.launch { repo.savePoolMember(member) }
+    fun removePoolMember(id: Long) = viewModelScope.launch { repo.removePoolMember(id) }
+    fun deletePool(id: Long, done: () -> Unit) = viewModelScope.launch {
+        if (repo.deletePool(id)) done() else message.value = "This collection has payments in it, so it can be closed but not deleted."
+    }
 
     suspend fun backup(out: java.io.OutputStream) = repo.exportBackup(out)
     suspend fun csv(): String = repo.exportCsv(state.value.profile?.id ?: 0)

@@ -57,9 +57,12 @@ class StorageTest {
         assertNull(profile.logo)
         assertEquals("", profile.contact)
         assertEquals("Salary", repo.entries.first().single().note)
-        // The new photo table works straight away.
+        assertNull(repo.entries.first().single().poolId)
+        // The tables added since work straight away.
         repo.saveEntry(repo.entries.first().single(), addPhotos = listOf("a.jpg"))
         assertEquals(listOf("a.jpg"), repo.attachments.first().map { it.file })
+        repo.addPool(1, "Trip", 100, listOf(1))
+        assertEquals("Trip", repo.pools.first().single().name)
     }
 
     @Test fun photosAreLoggedAndTravelInBackups() = runBlocking {
@@ -74,11 +77,24 @@ class StorageTest {
         )
         assertEquals(listOf("CREATE", "ATTACH").sorted(), repo.changes(id).first().map { it.action }.sorted())
 
+        val ravi = repo.addPerson("Ravi", p)
+        val trip = repo.addPool(p, "Trip", 500000, listOf(ravi))
+        val sam = repo.addPerson("Sam", p)
+        // Paying into a collection adds the payer to it.
+        repo.saveEntry(Entry(type = EntryType.COLLECTED, amount = 500000, currency = "LKR", rate = 1.0, homeAmount = 500000, date = 2, personId = sam, poolId = trip, profileId = p))
+        assertEquals(listOf(ravi, sam), repo.poolMembers.first().map { it.personId })
+        // A collection with payments in it cannot be deleted.
+        assertTrue(!repo.deletePool(trip))
+        // Changing the share moves people still on the old one.
+        repo.savePoolMember(repo.poolMembers.first().first { it.personId == sam }.copy(share = 300000))
+        repo.savePool(repo.pools.first().single().copy(share = 600000))
+        assertEquals(listOf(600000L, 300000L), repo.poolMembers.first().map { it.share })
+
         val zip = ByteArrayOutputStream().also { repo.exportBackup(it) }.toByteArray()
 
         // Wipe the photo and change the data, then restore.
         val photo = repo.attachments.first().single()
-        repo.saveEntry(repo.entries.first().single(), removePhotos = listOf(photo.id))
+        repo.saveEntry(repo.entries.first().single { it.id == id }, removePhotos = listOf(photo.id))
         assertTrue(!repo.images.file("receipt.jpg").exists())
         assertTrue(repo.changes(id).first().any { it.action == "DETACH" })
 
@@ -87,6 +103,8 @@ class StorageTest {
         assertEquals(listOf<Byte>(1, 2, 3), repo.images.file("receipt.jpg").readBytes().toList())
         assertEquals("Bank 123", repo.profiles.first().single().payment)
         assertEquals("logo.png", repo.profiles.first().single().logo)
+        assertEquals("Trip", repo.pools.first().single().name)
+        assertEquals(2, repo.poolMembers.first().size)
     }
 
     @Test fun aBrokenBackupChangesNothing() = runBlocking {

@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material.icons.filled.SouthWest
 import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -53,6 +54,7 @@ fun signed(amount: Long, sign: Int): String = (if (sign > 0) "+" else if (sign <
 
 /** "Food", "Lent · Ravi": what an entry is, in one line. */
 fun UiState.title(e: Entry): String = when {
+    e.type == EntryType.COLLECTED -> "${poolNames[e.poolId] ?: "Collection"} · ${personNames[e.personId] ?: "Unknown"}"
     e.type.needsPerson -> "${e.type.label} · ${personNames[e.personId] ?: "Unknown"}"
     else -> categoryNames[e.categoryId] ?: e.type.label
 }
@@ -112,6 +114,7 @@ fun TypeBadge(type: EntryType, size: Int = 40) {
     ) {
         Icon(
             when {
+                type == EntryType.COLLECTED -> Icons.Filled.Savings
                 type.needsPerson -> Icons.Filled.Handshake
                 type.balanceSign > 0 -> Icons.Filled.SouthWest
                 else -> Icons.Filled.NorthEast

@@ -74,6 +74,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     var date by remember { mutableLongStateOf(existing?.date ?: System.currentTimeMillis()) }
     var categoryId by remember { mutableStateOf(existing?.categoryId) }
     var personId by remember { mutableStateOf(existing?.personId ?: prefill.personId) }
+    var poolId by remember { mutableStateOf(existing?.poolId ?: prefill.poolId) }
     var newPerson by remember { mutableStateOf<String?>(null) }
     var dueDate by remember { mutableStateOf(existing?.dueDate) }
     var paidVia by remember { mutableStateOf(existing?.paidVia.orEmpty()) }
@@ -106,7 +107,10 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
         else -> rate.value?.let { convert(amount, it) }
     }
     val personOk = !type.needsPerson || personId != null || newPerson != null
-    val canSave = amount != null && homeAmount != null && personOk && !saving
+    val poolOk = !type.needsPool || poolId != null
+    val canSave = amount != null && homeAmount != null && personOk && poolOk && !saving
+    // Only collections still open are offered, plus the one this entry is already in.
+    val pools = state.pools.filter { !it.closed || it.id == poolId }
 
     SubScreen(if (id == 0L) "New entry" else "Edit entry", nav::back) { padding ->
         Column(
@@ -126,6 +130,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                     EntryType.GOT_BACK -> "Someone paying back what you lent them."
                     EntryType.BORROWED -> "Money someone gave you, that you will pay back."
                     EntryType.PAID_BACK -> "You paying back what you borrowed."
+                    EntryType.COLLECTED -> "Someone paying their share into a collection, like a trip fund. Nobody owes it back."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -172,8 +177,14 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 }
             }
 
+            if (type.needsPool) {
+                TapField("Collection", state.poolNames[poolId].orEmpty()) { dialog = "pool" }
+            }
             if (type.needsPerson) {
                 TapField("Person", newPerson ?: state.personNames[personId].orEmpty()) { dialog = "person" }
+            }
+            if (type == EntryType.EXPENSE && pools.isNotEmpty()) {
+                TapField("Paid from a collection (optional)", state.poolNames[poolId].orEmpty(), onClear = { poolId = null }) { dialog = "pool" }
             }
             if (type.hasCategory) {
                 TapField("Category", state.categoryNames[categoryId].orEmpty(), onClear = { categoryId = null }) { dialog = "category" }
@@ -216,6 +227,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                         categoryId = categoryId.takeIf { type.hasCategory },
                         personId = personId.takeIf { type.needsPerson },
                         dueDate = dueDate.takeIf { type.hasDueDate },
+                        poolId = poolId.takeIf { type.needsPool || type == EntryType.EXPENSE },
                         paidVia = paidVia.trim(), note = note.trim(), deletedAt = existing?.deletedAt,
                         profileId = existing?.profileId ?: state.profile!!.id,
                     )
@@ -223,7 +235,12 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(if (id == 0L) "Save" else "Save changes", fontWeight = FontWeight.SemiBold) }
-            if (type.needsPerson && !personOk) {
+            if (type.needsPool && !poolOk) {
+                Text(
+                    if (pools.isEmpty()) "Start a collection from Home first, then record payments into it." else "Choose the collection.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (type.needsPerson && !personOk) {
                 Text("Choose who this is with.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -242,6 +259,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
             onPick = { personId = it.id; newPerson = null }, onDismiss = { dialog = "" },
             addLabel = "New person", onAdd = { newPerson = it; personId = null },
         )
+        "pool" -> PickerDialog("Collection", pools, { it.name }, onPick = { poolId = it.id }, onDismiss = { dialog = "" })
         "category" -> PickerDialog(
             "Category", state.categories.filter { !it.archived || it.id == categoryId }, { it.name },
             onPick = { categoryId = it.id }, onDismiss = { dialog = "" },

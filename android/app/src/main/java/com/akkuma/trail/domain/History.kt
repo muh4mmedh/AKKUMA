@@ -32,7 +32,9 @@ fun formatDate(ms: Long, zone: ZoneId = ZoneId.systemDefault()): String =
     DATE.format(Instant.ofEpochMilli(ms).atZone(zone))
 
 /** What an EDIT changed, in the words the screens use. Empty for other actions or unreadable rows. */
-fun fieldChanges(log: ChangeLog, people: Map<Long, String>, categories: Map<Long, String>): List<FieldChange> {
+fun fieldChanges(
+    log: ChangeLog, people: Map<Long, String>, categories: Map<Long, String>, pools: Map<Long, String> = emptyMap(),
+): List<FieldChange> {
     if (log.action != "EDIT") return emptyList()
     val (a, b) = runCatching {
         json.decodeFromString<Entry>(log.before!!) to json.decodeFromString<Entry>(log.after!!)
@@ -47,6 +49,7 @@ fun fieldChanges(log: ChangeLog, people: Map<Long, String>, categories: Map<Long
         "Date" to { formatDateTime(it.date) },
         "Category" to { name(it.categoryId, categories) },
         "Person" to { name(it.personId, people) },
+        "Collection" to { name(it.poolId, pools) },
         "Due date" to { e -> e.dueDate?.let { formatDate(it) } ?: "None" },
         "Paid via" to { text(it.paidVia) },
         "Note" to { text(it.note) },

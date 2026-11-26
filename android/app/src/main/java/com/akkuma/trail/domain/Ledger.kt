@@ -14,12 +14,13 @@ data class MonthTotals(val moneyIn: Long, val moneyOut: Long)
 private fun Entry.inMonth(year: Int, month: Int, zone: ZoneId): Boolean =
     YearMonth.from(Instant.ofEpochMilli(date).atZone(zone)) == YearMonth.of(year, month)
 
-/** Income vs expense only: lending moves money but is neither earned nor spent. */
+/** Income vs expense only: lending and collections move money but are neither earned nor spent. */
 fun monthTotals(entries: List<Entry>, year: Int, month: Int, zone: ZoneId): MonthTotals {
     val inMonth = entries.filter { it.live && it.inMonth(year, month, zone) }
     return MonthTotals(
         moneyIn = inMonth.filter { it.type == EntryType.INCOME }.sumOf { it.homeAmount },
-        moneyOut = inMonth.filter { it.type == EntryType.EXPENSE }.sumOf { it.homeAmount },
+        // Spending from a collection is the group's money, not the owner's own spending.
+        moneyOut = inMonth.filter { it.type == EntryType.EXPENSE && it.poolId == null }.sumOf { it.homeAmount },
     )
 }
 
@@ -28,7 +29,7 @@ fun monthTotals(entries: List<Entry>, year: Int, month: Int, zone: ZoneId): Mont
  * minor units. Kept per currency so repaying USD 100 clears a USD 100 loan at any rate.
  */
 fun personBalances(entries: List<Entry>): Map<Long, Map<String, Long>> =
-    entries.filter { it.live && it.type.needsPerson && it.personId != null }
+    entries.filter { it.live && it.type.isLoan && it.personId != null }
         .groupBy { it.personId!! }
         .mapValues { (_, list) ->
             list.groupBy { it.currency }
@@ -47,7 +48,7 @@ fun runningBalances(entries: List<Entry>): Map<Long, Long> {
 }
 
 fun categoryTotals(entries: List<Entry>, year: Int, month: Int, zone: ZoneId): Map<Long?, Long> =
-    entries.filter { it.live && it.type == EntryType.EXPENSE && it.inMonth(year, month, zone) }
+    entries.filter { it.live && it.type == EntryType.EXPENSE && it.poolId == null && it.inMonth(year, month, zone) }
         .groupBy { it.categoryId }
         .mapValues { (_, list) -> list.sumOf { it.homeAmount } }
 

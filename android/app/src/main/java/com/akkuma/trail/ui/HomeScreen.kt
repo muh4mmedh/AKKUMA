@@ -71,6 +71,7 @@ fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     val late = overdue(state.live, System.currentTimeMillis())
     val recent = EntryFilter().apply(state.live, state.personNames, state.categoryNames).take(8)
     var switching by remember { mutableStateOf(false) }
+    var newPool by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -102,6 +103,7 @@ fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                     OwedRow("I owe", owed.byMeCount, (if (owed.byMeApprox) "≈ " else "") + "${state.home} ${formatAmount(owed.byMe)}", moneyOut()) { nav.tab("people") }
                 }
             }
+            poolsSection(state, vm, nav) { newPool = true }
             if (late.isNotEmpty()) {
                 item { SectionTitle("Overdue") }
                 itemsIndexed(late, key = { _, e -> "late${e.id}" }) { i, e ->
@@ -121,6 +123,7 @@ fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
         }
     }
     if (switching) ProfileSheet(state, vm, nav) { switching = false }
+    if (newPool) NewPoolDialog(state, vm, nav) { newPool = false }
 }
 
 /** The profile's balance on its accent colour, with this month's money in and out underneath. */

@@ -15,10 +15,16 @@ enum class EntryType(val label: String, val balanceSign: Int, val personSign: In
     LENT("Lent", -1, +1),
     GOT_BACK("Got back", +1, -1),
     BORROWED("Borrowed", +1, -1),
-    PAID_BACK("Paid back", -1, +1);
+    PAID_BACK("Paid back", -1, +1),
 
-    val needsPerson: Boolean get() = personSign != 0
-    val hasCategory: Boolean get() = personSign == 0
+    /** Someone paying their share into a collection (a trip fund, a gift). Not a loan: nobody owes it back. */
+    COLLECTED("Collected", +1, 0);
+
+    /** Lent, got back, borrowed, paid back: changes what someone owes. */
+    val isLoan: Boolean get() = personSign != 0
+    val needsPerson: Boolean get() = isLoan || this == COLLECTED
+    val hasCategory: Boolean get() = this == INCOME || this == EXPENSE
+    val needsPool: Boolean get() = this == COLLECTED
     val hasDueDate: Boolean get() = this == LENT || this == BORROWED
 }
 
@@ -43,6 +49,8 @@ data class Entry(
     val note: String = "",
     val deletedAt: Long? = null,
     val profileId: Long = 0,
+    /** The collection this belongs to: a payment into it (COLLECTED), or an expense paid from it. */
+    val poolId: Long? = null,
 )
 
 /** A separate ledger (Personal, Business, ...). Everything else belongs to exactly one profile. */
@@ -64,6 +72,33 @@ data class Profile(
     val invoiceNote: String = "",
     /** Wording of the friendly reminder; blank means [DEFAULT_FRIENDLY_TEMPLATE]. */
     val friendlyTemplate: String = "",
+)
+
+/**
+ * A collection: money gathered from several people for one purpose, such as a trip.
+ * [share] is what each person is asked to pay, in the profile's main currency; a member's
+ * own [PoolMember.share] can differ from it.
+ */
+@Serializable
+@Entity(indices = [Index("profileId")])
+data class Pool(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val profileId: Long,
+    val name: String,
+    val share: Long,
+    val note: String = "",
+    val createdAt: Long = 0,
+    val closed: Boolean = false,
+)
+
+/** A person taking part in a collection, and what they are asked to pay into it. */
+@Serializable
+@Entity(indices = [Index("poolId")])
+data class PoolMember(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val poolId: Long,
+    val personId: Long,
+    val share: Long,
 )
 
 /** A photo (receipt, bill, anything) kept with an entry. [file] is a name in the app's image folder. */

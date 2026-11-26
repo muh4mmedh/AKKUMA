@@ -170,6 +170,7 @@ fun PersonScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
             }
             if (entries.isEmpty()) item { EmptyHint("Nothing recorded with ${person.name} yet.") }
             entryDays(state, entries, trailing = { e ->
+                if (!e.type.isLoan) return@entryDays null
                 val after = running[e.id] ?: 0L
                 when {
                     after > 0 -> "Owes ${formatAmount(after)}"

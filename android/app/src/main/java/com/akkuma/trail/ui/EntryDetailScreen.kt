@@ -77,6 +77,7 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 if (e.type.needsPerson) {
                     DetailLine("Person", state.personNames[e.personId] ?: "Unknown", onClick = e.personId?.let { { nav.go("person/$it") } })
                 }
+                e.poolId?.let { pid -> DetailLine("Collection", state.poolNames[pid] ?: "Removed", onClick = { nav.go("pool/$pid") }) }
                 e.dueDate?.let { DetailLine("Due", formatDate(it)) }
                 if (e.currency != state.home) DetailLine("Rate", "1 ${e.currency} = ${formatRate(e.rate)} ${state.home}")
                 if (e.paidVia.isNotBlank()) DetailLine("Paid via", e.paidVia)
@@ -138,7 +139,7 @@ private fun ChangeRow(log: ChangeLog, state: UiState) {
             } + " · " + formatDateTime(log.at),
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
         )
-        fieldChanges(log, state.personNames, state.categoryNames).forEach {
+        fieldChanges(log, state.personNames, state.categoryNames, state.poolNames).forEach {
             Text(
                 "${it.field}: ${it.old} → ${it.new}",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -1,6 +1,7 @@
 package com.akkuma.trail.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -99,6 +100,12 @@ open class AppSmokeTest {
             lkr(EntryType.EXPENSE, 675000, 1, "Shoes", "Shopping"),
             lkr(EntryType.EXPENSE, 18000, 0, "Lunch", "Food"),
         ).forEach { repo.saveEntry(it) }
+
+        val sam = repo.addPerson("Sam", p)
+        val trip = repo.addPool(p, "Ella trip", 2000000, listOf(ravi, nimal, sam))
+        repo.saveEntry(lkr(EntryType.COLLECTED, 2000000, 1, "Trip share", person = ravi).copy(poolId = trip))
+        repo.saveEntry(lkr(EntryType.COLLECTED, 500000, 0, "First part", person = nimal).copy(poolId = trip))
+        repo.saveEntry(lkr(EntryType.EXPENSE, 800000, 0, "Hotel deposit", "Other").copy(poolId = trip))
     }
 
     @Test fun everyScreenShowsTheRightNumbers() {
@@ -106,7 +113,8 @@ open class AppSmokeTest {
         shot("00-welcome")
         seed()
         // 185,000 + 120,500 - 45,000 - 8,650 - 12,400 - 30,000 - 3,200 + 15,000 - 2,890 + 12,100 - 6,750 - 180
-        wait("LKR 223,530.00")
+        // plus the trip: + 20,000 + 5,000 collected - 8,000 spent from it
+        wait("LKR 240,530.00")
         // Ravi still owes USD 60; its LKR value depends on the rate of the day, so only the "about" mark is checked.
         rule.onNodeWithText("≈ LKR", substring = true).assertIsDisplayed()
         shot("01-home")
@@ -120,11 +128,19 @@ open class AppSmokeTest {
         shot("03-profiles")
         back()
 
+        // The collection: on Home, then its own page.
+        rule.onNodeWithText("Ella trip").performScrollTo().performClick()
+        wait("of 60,000.00 expected")
+        text("15,000.00 to pay").assertIsDisplayed()
+        rule.onAllNodesWithText("Paid").assertCountEquals(2) // the "Paid 1 of 3" figure and Ravi's tick
+        shot("15-collection")
+        back()
+
         text("History").performClick()
-        text("Bal 223,530.00").assertIsDisplayed()
+        text("Bal 240,530.00").assertIsDisplayed()
         shot("04-history")
         rule.onAllNodesWithText("Expense").onFirst().performClick()
-        wait("net LKR -79,070.00")
+        wait("net LKR -87,070.00")
         shot("05-history-filtered")
 
         // Edit an entry (no dialogs involved) and see the change recorded.
@@ -141,9 +157,9 @@ open class AppSmokeTest {
         // Delete it: the balance loses the expense; restore it from Trash: it comes back.
         rule.onNodeWithContentDescription("Delete").performClick()
         text("Delete").performClick()
-        wait("net LKR -78,890.00")
+        wait("net LKR -86,890.00")
         text("Home").performClick()
-        text("LKR 223,710.00").assertIsDisplayed()
+        text("LKR 240,710.00").assertIsDisplayed()
         rule.onNodeWithContentDescription("Settings").performClick()
         shot("11-settings")
         text("Trash").performClick()
@@ -151,7 +167,7 @@ open class AppSmokeTest {
         rule.onNodeWithContentDescription("Restore").performClick()
         wait("Restored from Trash")
         back(); back(); back()
-        text("LKR 223,460.00").assertIsDisplayed() // restored with its edited amount of 250
+        text("LKR 240,460.00").assertIsDisplayed() // restored with its edited amount of 250
 
         text("People").performClick()
         // One figure per person, in the main currency.

@@ -96,8 +96,16 @@ fun ReportsScreen(state: UiState, nav: Nav) {
                     }
                 }
             }
-            item { SectionTitle("Lending") }
-            val lending = listOf(EntryType.LENT, EntryType.GOT_BACK, EntryType.BORROWED, EntryType.PAID_BACK)
+            item { SectionTitle("Lending and collections") }
+            val fromPools = inMonth.filter { it.type == EntryType.EXPENSE && it.poolId != null }.sumOf { it.homeAmount }
+            val lending = listOf(EntryType.LENT, EntryType.GOT_BACK, EntryType.BORROWED, EntryType.PAID_BACK, EntryType.COLLECTED)
+            if (fromPools > 0) item(key = "from-pools") {
+                Text(
+                    "${state.home} ${formatAmount(fromPools)} spent from collections is not counted in Expenses.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 28.dp).padding(bottom = 8.dp),
+                )
+            }
             itemsIndexed(lending, key = { _, it -> it.name }) { i, type ->
                 val total = inMonth.filter { it.type == type }.sumOf { it.homeAmount }
                 GroupItem(i, lending.size, dividerInset = 16) {

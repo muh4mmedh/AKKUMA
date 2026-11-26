@@ -16,6 +16,8 @@ import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
 import com.akkuma.trail.domain.Entry
 import com.akkuma.trail.domain.Person
+import com.akkuma.trail.domain.Pool
+import com.akkuma.trail.domain.PoolMember
 import com.akkuma.trail.domain.Profile
 import kotlinx.coroutines.flow.Flow
 
@@ -72,6 +74,25 @@ interface TrailDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putAttachments(list: List<Attachment>)
     @Query("SELECT * FROM Attachment WHERE entryId IN (SELECT id FROM Entry WHERE profileId = :id)") suspend fun attachmentsOf(id: Long): List<Attachment>
     @Query("DELETE FROM Attachment WHERE entryId IN (SELECT id FROM Entry WHERE profileId = :id)") suspend fun dropAttachmentsOf(id: Long)
+
+    @Query("SELECT * FROM Pool ORDER BY createdAt DESC, id DESC") fun pools(): Flow<List<Pool>>
+    @Query("SELECT * FROM PoolMember ORDER BY id") fun poolMembers(): Flow<List<PoolMember>>
+    @Query("SELECT * FROM Pool") suspend fun allPools(): List<Pool>
+    @Query("SELECT * FROM PoolMember") suspend fun allPoolMembers(): List<PoolMember>
+    @Insert suspend fun insertPool(pool: Pool): Long
+    @Update suspend fun updatePool(pool: Pool)
+    @Query("DELETE FROM Pool WHERE id = :id") suspend fun deletePool(id: Long)
+    @Insert suspend fun insertPoolMember(member: PoolMember): Long
+    @Update suspend fun updatePoolMember(member: PoolMember)
+    @Query("DELETE FROM PoolMember WHERE id = :id") suspend fun deletePoolMember(id: Long)
+    @Query("DELETE FROM PoolMember WHERE poolId = :poolId") suspend fun deleteMembersOf(poolId: Long)
+    @Query("SELECT COUNT(*) FROM Entry WHERE poolId = :poolId") suspend fun entriesInPool(poolId: Long): Int
+    @Query("DELETE FROM Pool") suspend fun clearPools()
+    @Query("DELETE FROM PoolMember") suspend fun clearPoolMembers()
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putPools(list: List<Pool>)
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putPoolMembers(list: List<PoolMember>)
+    @Query("DELETE FROM PoolMember WHERE poolId IN (SELECT id FROM Pool WHERE profileId = :id)") suspend fun dropPoolMembersOf(id: Long)
+    @Query("DELETE FROM Pool WHERE profileId = :id") suspend fun dropPoolsOf(id: Long)
 }
 
 /**
@@ -92,9 +113,26 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+/** Version 3 added collections (pools of money from several people) and an entry's link to one. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `Entry` ADD COLUMN `poolId` INTEGER")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `Pool` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `profileId` INTEGER NOT NULL, " +
+                "`name` TEXT NOT NULL, `share` INTEGER NOT NULL, `note` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, `closed` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_Pool_profileId` ON `Pool` (`profileId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `PoolMember` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `poolId` INTEGER NOT NULL, " +
+                "`personId` INTEGER NOT NULL, `share` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_PoolMember_poolId` ON `PoolMember` (`poolId`)")
+    }
+}
+
 @Database(
-    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class, Attachment::class],
-    version = 2,
+    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class, Attachment::class, Pool::class, PoolMember::class],
+    version = 3,
     exportSchema = false,
 )
 abstract class TrailDb : RoomDatabase() {
@@ -103,7 +141,7 @@ abstract class TrailDb : RoomDatabase() {
     companion object {
         fun open(context: Context): TrailDb =
             Room.databaseBuilder(context.applicationContext, TrailDb::class.java, "trail.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

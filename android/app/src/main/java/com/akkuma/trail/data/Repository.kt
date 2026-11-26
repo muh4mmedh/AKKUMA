@@ -3,6 +3,9 @@ package com.akkuma.trail.data
 import android.content.Context
 import androidx.room.withTransaction
 import com.akkuma.trail.domain.Attachment
+import com.akkuma.trail.domain.EntryType
+import com.akkuma.trail.domain.Pool
+import com.akkuma.trail.domain.PoolMember
 import com.akkuma.trail.domain.BackupData
 import com.akkuma.trail.domain.photoChange
 import java.io.BufferedInputStream
@@ -74,6 +77,45 @@ class Repository private constructor(context: Context) {
     val people: Flow<List<Person>> = dao.people()
     val categories: Flow<List<Category>> = dao.categories()
     val attachments: Flow<List<Attachment>> = dao.attachments()
+    val pools: Flow<List<Pool>> = dao.pools()
+    val poolMembers: Flow<List<PoolMember>> = dao.poolMembers()
+
+    /** A new collection with [people] in it, each asked for the collection's share. */
+    suspend fun addPool(profileId: Long, name: String, share: Long, people: List<Long>): Long = db.withTransaction {
+        val id = dao.insertPool(Pool(profileId = profileId, name = name.trim(), share = share, createdAt = System.currentTimeMillis()))
+        people.distinct().forEach { dao.insertPoolMember(PoolMember(poolId = id, personId = it, share = share)) }
+        id
+    }
+
+    /**
+     * Saves a collection. When its share changes, members who were on the old share move to the
+     * new one; members given their own amount keep it.
+     */
+    suspend fun savePool(pool: Pool) = db.withTransaction {
+        val old = dao.allPools().find { it.id == pool.id } ?: return@withTransaction
+        dao.updatePool(pool)
+        if (old.share != pool.share) {
+            dao.allPoolMembers().filter { it.poolId == pool.id && it.share == old.share }
+                .forEach { dao.updatePoolMember(it.copy(share = pool.share)) }
+        }
+    }
+
+    /** Adds people to a collection at its share; anyone already in it is left as they are. */
+    suspend fun addPoolMembers(pool: Pool, people: List<Long>) = db.withTransaction {
+        val already = dao.allPoolMembers().filter { it.poolId == pool.id }.map { it.personId }.toSet()
+        people.distinct().filter { it !in already }.forEach { dao.insertPoolMember(PoolMember(poolId = pool.id, personId = it, share = pool.share)) }
+    }
+
+    suspend fun savePoolMember(member: PoolMember) = dao.updatePoolMember(member)
+    suspend fun removePoolMember(id: Long) = dao.deletePoolMember(id)
+
+    /** Deletes a collection, only when nothing has been recorded in it. Returns whether it did. */
+    suspend fun deletePool(id: Long): Boolean = db.withTransaction {
+        if (dao.entriesInPool(id) > 0) return@withTransaction false
+        dao.deleteMembersOf(id)
+        dao.deletePool(id)
+        true
+    }
     fun changes(entryId: Long): Flow<List<ChangeLog>> = dao.changes(entryId)
 
     /** Deletes image files that no entry or profile uses, such as photos from an entry that was never saved. */
@@ -113,6 +155,7 @@ class Repository private constructor(context: Context) {
         val files = dao.attachmentsOf(id).map { it.file } + listOfNotNull(dao.allProfiles().find { it.id == id }?.logo)
         db.withTransaction {
             dao.dropAttachmentsOf(id)
+            dao.dropPoolMembersOf(id); dao.dropPoolsOf(id)
             dao.dropChangesOf(id); dao.dropEntriesOf(id); dao.dropPeopleOf(id); dao.dropCategoriesOf(id); dao.dropProfile(id)
         }
         files.forEach(images::delete)
@@ -170,6 +213,14 @@ class Repository private constructor(context: Context) {
                 }
                 entry.id
             }
+            // Paying into a collection makes you one of its members, if you were not already.
+            if (entry.type == EntryType.COLLECTED && entry.poolId != null && entry.personId != null) {
+                val pool = dao.allPools().find { it.id == entry.poolId }
+                val members = dao.allPoolMembers().filter { it.poolId == entry.poolId }
+                if (pool != null && members.none { it.personId == entry.personId }) {
+                    dao.insertPoolMember(PoolMember(poolId = pool.id, personId = entry.personId, share = pool.share))
+                }
+            }
             removePhotos.forEach { photoId ->
                 val a = dao.attachment(photoId) ?: return@forEach
                 if (a.entryId != id) return@forEach
@@ -217,6 +268,8 @@ class Repository private constructor(context: Context) {
                 categories = dao.allCategories(),
                 changes = dao.allChanges(),
                 attachments = dao.allAttachments(),
+                pools = dao.allPools(),
+                poolMembers = dao.allPoolMembers(),
             )
         }
         ZipOutputStream(out.buffered()).use { zip ->
@@ -263,6 +316,7 @@ class Repository private constructor(context: Context) {
             val data = decodeBackup(json).getOrThrow()
             require(data.profiles.isNotEmpty()) { "This backup has no profiles in it." }
             db.withTransaction {
+                dao.clearPoolMembers(); dao.clearPools()
                 dao.clearAttachments(); dao.clearEntries(); dao.clearPeople(); dao.clearCategories(); dao.clearChanges(); dao.clearProfiles()
                 dao.putProfiles(data.profiles)
                 dao.putPeople(data.people)
@@ -270,6 +324,8 @@ class Repository private constructor(context: Context) {
                 dao.putEntries(data.entries)
                 dao.putChanges(data.changes)
                 dao.putAttachments(data.attachments)
+                dao.putPools(data.pools)
+                dao.putPoolMembers(data.poolMembers)
             }
             images.dir.listFiles()?.forEach { it.delete() }
             staging.listFiles()?.forEach { it.renameTo(images.file(it.name)) }
@@ -282,5 +338,6 @@ class Repository private constructor(context: Context) {
         dao.allPeople().associate { it.id to it.name },
         dao.allCategories().associate { it.id to it.name },
         ZoneId.systemDefault(),
+        dao.allPools().associate { it.id to it.name },
     )
 }

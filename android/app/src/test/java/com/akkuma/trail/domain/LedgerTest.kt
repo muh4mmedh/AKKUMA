@@ -24,7 +24,8 @@ class LedgerTest {
         assertEquals(10000L, balance(listOf(e(EntryType.GOT_BACK, person = 1))))
         assertEquals(10000L, balance(listOf(e(EntryType.BORROWED, person = 1))))
         assertEquals(-10000L, balance(listOf(e(EntryType.PAID_BACK, person = 1))))
-        assertEquals(0L, balance(EntryType.entries.map { e(it, person = 1) }))
+        assertEquals(0L, balance(EntryType.entries.filter { it.isLoan || it == EntryType.INCOME || it == EntryType.EXPENSE }.map { e(it, person = 1) }))
+        assertEquals(10000L, balance(listOf(e(EntryType.COLLECTED, person = 1))))
     }
 
     @Test fun balanceUsesHomeAmount() {

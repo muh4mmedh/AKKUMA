@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** 2 added profile details and photos; version 1 files still restore. */
-const val SCHEMA_VERSION = 2
+/** 2 added profile details and photos, 3 added collections; older files still restore. */
+const val SCHEMA_VERSION = 3
 
 @Serializable
 data class BackupData(
@@ -20,6 +20,8 @@ data class BackupData(
     val categories: List<Category>,
     val changes: List<ChangeLog>,
     val attachments: List<Attachment> = emptyList(),
+    val pools: List<Pool> = emptyList(),
+    val poolMembers: List<PoolMember> = emptyList(),
 )
 
 private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -38,9 +40,12 @@ private val CSV_DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
 private fun csvField(s: String): String =
     if (s.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + s.replace("\"", "\"\"") + "\"" else s
 
-fun toCsv(entries: List<Entry>, people: Map<Long, String>, categories: Map<Long, String>, zone: ZoneId): String =
+fun toCsv(
+    entries: List<Entry>, people: Map<Long, String>, categories: Map<Long, String>, zone: ZoneId,
+    pools: Map<Long, String> = emptyMap(),
+): String =
     buildString {
-        appendLine("date,type,amount,currency,rate,home_amount,category,person,paid_via,note")
+        appendLine("date,type,amount,currency,rate,home_amount,category,person,paid_via,note,collection")
         entries.filter { it.deletedAt == null }.sortedWith(compareBy({ it.date }, { it.id })).forEach { e ->
             appendLine(
                 listOf(
@@ -54,6 +59,7 @@ fun toCsv(entries: List<Entry>, people: Map<Long, String>, categories: Map<Long,
                     people[e.personId].orEmpty(),
                     e.paidVia,
                     e.note,
+                    pools[e.poolId].orEmpty(),
                 ).joinToString(",") { csvField(it) },
             )
         }

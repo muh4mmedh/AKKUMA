@@ -22,7 +22,7 @@ fun fillTemplate(template: String, values: Map<String, String>): String =
  * first. Those are what a reminder or invoice is about; anything before was already squared up.
  */
 fun outstandingSince(personEntries: List<Entry>): List<Entry> {
-    val ordered = personEntries.filter { it.deletedAt == null && it.type.needsPerson }.sortedWith(compareBy({ it.date }, { it.id }))
+    val ordered = personEntries.filter { it.deletedAt == null && it.type.isLoan }.sortedWith(compareBy({ it.date }, { it.id }))
     val totals = mutableMapOf<String, Long>()
     var start = 0
     ordered.forEachIndexed { i, e ->

@@ -32,8 +32,8 @@ class BackupTest {
     @Test fun csvHasHeaderAndEscapes() {
         val csv = toCsv(listOf(entry), mapOf(1L to "Ravi"), emptyMap(), ZoneOffset.UTC)
         val lines = csv.trim().lines()
-        assertEquals("date,type,amount,currency,rate,home_amount,category,person,paid_via,note", lines[0])
-        assertEquals("1970-01-01 00:00,LENT,100.00,USD,300.5,30050.00,,Ravi,,\"Lunch, \"\"team\"\"\"", lines[1])
+        assertEquals("date,type,amount,currency,rate,home_amount,category,person,paid_via,note,collection", lines[0])
+        assertEquals("1970-01-01 00:00,LENT,100.00,USD,300.5,30050.00,,Ravi,,\"Lunch, \"\"team\"\"\",", lines[1])
     }
 
     @Test fun csvSkipsDeleted() {
