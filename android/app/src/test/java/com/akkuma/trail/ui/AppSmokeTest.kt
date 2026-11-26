@@ -128,6 +128,14 @@ open class AppSmokeTest {
         shot("03-profiles")
         back()
 
+        // Everyone who owes money, by what for.
+        text("Owed to me").performClick()
+        wait("Total to collect")
+        text("Loans").assertIsDisplayed()
+        text("35,000.00").assertIsDisplayed() // Ella trip section: Nimal 15,000 + Sam 20,000
+        shot("16-money-to-collect")
+        back()
+
         // The collection: on Home, then its own page.
         rule.onNodeWithText("Ella trip").performScrollTo().performClick()
         wait("of 60,000.00 expected")

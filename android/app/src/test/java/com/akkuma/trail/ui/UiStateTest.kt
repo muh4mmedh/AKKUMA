@@ -66,4 +66,28 @@ class UiStateTest {
         assertEquals(false, state.personTotalConverted(8))
         assertNull(state.personTotal(99))
     }
+
+    @Test fun moneyToCollectGroupsLoansAndEachCollection() {
+        val trip = com.akkuma.trail.domain.Pool(id = 5, profileId = 1, name = "Ella trip", share = 20000)
+        val gift = com.akkuma.trail.domain.Pool(id = 6, profileId = 1, name = "Gift", share = 1000, closed = true)
+        val withPools = state.copy(
+            allPools = listOf(trip, gift),
+            allPoolMembers = listOf(
+                com.akkuma.trail.domain.PoolMember(1, 5, personId = 7, share = 20000),
+                com.akkuma.trail.domain.PoolMember(2, 5, personId = 8, share = 20000),
+                com.akkuma.trail.domain.PoolMember(3, 6, personId = 8, share = 1000),
+            ),
+            allEntries = state.allEntries + Entry(id = 20, type = EntryType.COLLECTED, amount = 5000, currency = "LKR", rate = 1.0,
+                homeAmount = 5000, date = 20, personId = 8, poolId = 5, profileId = 1),
+        )
+        val report = withPools.owedReport(now = 0)!!
+        // Loans: only Ravi (Nimal is owed by me, not owing). Closed collections are left out.
+        assertEquals(listOf("Loans", "Ella trip"), report.groups.map { it.title })
+        assertEquals(listOf("Ravi" to 1800000L), report.groups[0].lines.map { it.name to it.amount })
+        assertEquals(listOf("Ravi" to 20000L, "Nimal" to 15000L), report.groups[1].lines.map { it.name to it.amount })
+        assertEquals("Paid 50.00 of 200.00", report.groups[1].lines[1].detail)
+        assertEquals(1835000L, report.total)
+        assertEquals(2, report.people)
+        assertEquals(listOf("1 USD = 300 LKR"), report.rates)
+    }
 }

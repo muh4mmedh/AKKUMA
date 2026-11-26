@@ -12,6 +12,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.Print
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -50,7 +51,10 @@ fun PeopleScreen(state: UiState, vm: MainViewModel, nav: Nav) {
         topBar = {
             TopAppBar(
                 title = { Text("People", fontWeight = FontWeight.SemiBold) },
-                actions = { IconButton(onClick = { adding = true }) { Icon(Icons.Filled.PersonAdd, "Add person") } },
+                actions = {
+                    IconButton(onClick = { nav.go("owed") }) { Icon(Icons.Filled.Print, "Money to collect") }
+                    IconButton(onClick = { adding = true }) { Icon(Icons.Filled.PersonAdd, "Add person") }
+                },
                 colors = flatBar(),
             )
         },

@@ -158,6 +158,7 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
             composable("converter") { ConverterScreen(state, vm, nav) }
             composable("profiles") { ProfilesScreen(state, vm, nav) }
             composable("pools") { PoolsScreen(state, vm, nav) }
+            composable("owed") { OwedScreen(state, vm, nav) }
             composable("pool/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
                 PoolScreen(state, vm, nav, it.arguments!!.getLong("id"))
             }

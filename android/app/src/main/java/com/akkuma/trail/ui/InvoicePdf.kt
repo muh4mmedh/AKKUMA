@@ -192,3 +192,85 @@ fun writeInvoicePdf(invoice: Invoice, logoFile: File?, out: File) {
     doc.close()
     logo?.recycle()
 }
+
+/**
+ * Writes the "money to collect" list as an A4 PDF: the profile's image and name, then one
+ * section per group (loans, each collection) with a line per person and a subtotal, and the
+ * total to collect at the end.
+ */
+fun writeOwedPdf(report: com.akkuma.trail.domain.OwedReport, logoFile: File?, out: File) {
+    val accentColor = accent(report.profile.color).light.toArgb()
+    val logo = loadLogo(logoFile)
+    val doc = PdfDocument()
+    var pageNo = 0
+    lateinit var page: PdfDocument.Page
+    lateinit var c: Canvas
+    var y = 0f
+
+    fun newPage(): Float {
+        pageNo += 1
+        page = doc.startPage(PdfDocument.PageInfo.Builder(W.toInt(), H.toInt(), pageNo).create())
+        c = page.canvas
+        c.drawRect(0f, 0f, W, 8f, Paint().apply { color = accentColor })
+        return M
+    }
+    fun ensure(space: Float) {
+        if (y + space > BOTTOM) {
+            doc.finishPage(page)
+            y = newPage() + 10f
+        }
+    }
+
+    y = newPage() + 6f
+    var textLeft = M
+    if (logo != null) {
+        val r = RectF(M, y, M + 52f, y + 52f)
+        c.save()
+        c.clipPath(Path().apply { addRoundRect(r, 12f, 12f, Path.Direction.CW) })
+        c.drawBitmap(logo, null, r, Paint(Paint.FILTER_BITMAP_FLAG))
+        c.restore()
+        textLeft = M + 66f
+    }
+    c.drawText("Money to collect", textLeft, y + 22f, paint(20f, bold = true))
+    c.drawText("${report.profile.name} · ${formatDate(report.issued)}", textLeft, y + 42f, paint(10f, MUTED))
+    c.drawText("${report.currency} ${formatAmount(report.total)}", W - M, y + 22f, paint(18f, accentColor, true, Paint.Align.RIGHT))
+    c.drawText("from ${report.people} ${if (report.people == 1) "person" else "people"}", W - M, y + 42f, paint(10f, MUTED, align = Paint.Align.RIGHT))
+    y += 80f
+
+    if (report.groups.isEmpty()) {
+        c.drawText("Nobody owes you anything right now.", M, y, paint(12f, MUTED))
+    }
+    val rowText = paint(10.5f)
+    report.groups.forEach { g ->
+        ensure(70f)
+        c.drawText(g.title.uppercase(), M, y, paint(9f, accentColor, bold = true))
+        c.drawText("${report.currency} ${formatAmount(g.total)}", W - M, y, paint(9f, accentColor, true, Paint.Align.RIGHT))
+        y += 8f
+        c.drawLine(M, y, W - M, y, Paint().apply { color = accentColor; strokeWidth = 1.2f })
+        g.lines.forEachIndexed { i, line ->
+            ensure(30f)
+            if (i % 2 == 1) c.drawRect(M, y, W - M, y + 30f, Paint().apply { color = ZEBRA })
+            c.drawText(line.name, M + 10f, y + 19f, paint(11f, bold = true))
+            c.drawText(line.detail, M + 210f, y + 19f, paint(9.5f, MUTED))
+            c.drawText(formatAmount(line.amount), W - M - 10f, y + 19f, paint(11f, bold = true, align = Paint.Align.RIGHT))
+            y += 30f
+        }
+        c.drawLine(M, y, W - M, y, Paint().apply { color = RULE; strokeWidth = 1f })
+        y += 30f
+    }
+    if (report.groups.isNotEmpty()) {
+        ensure(60f)
+        val box = RectF(W - M - 230f, y - 10f, W - M, y + 44f)
+        c.drawRoundRect(box, 10f, 10f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor })
+        c.drawText("TOTAL TO COLLECT", box.left + 16f, box.top + 20f, paint(8.5f, 0xDDFFFFFF.toInt(), bold = true))
+        c.drawText("${report.currency} ${formatAmount(report.total)}", box.left + 16f, box.top + 42f, paint(17f, 0xFFFFFFFF.toInt(), bold = true))
+        y = box.bottom + 18f
+        if (report.rates.isNotEmpty()) {
+            c.drawText("Loans in other currencies converted at today's rates: ${report.rates.joinToString(", ")}", W - M, y, paint(8.5f, MUTED, align = Paint.Align.RIGHT))
+        }
+    }
+    doc.finishPage(page)
+    out.outputStream().use { doc.writeTo(it) }
+    doc.close()
+    logo?.recycle()
+}

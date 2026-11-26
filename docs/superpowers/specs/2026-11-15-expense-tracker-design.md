@@ -272,3 +272,17 @@ people have to give money ex we are going for a trip I'm pooling in money".
   nothing recorded in it can be deleted.
 - Paying into a collection adds the payer to it if they were not in it.
 - Database version 3, upgraded in place; collections are in backups.
+
+## Addendum (2026-11-26): money to collect
+
+Owner's request: "print all the people have to give me based on category".
+Builder's reading: grouped by what the money is for. Loans form one group, and
+each open collection is its own group. Per-person categories (Family, Clients)
+were not added.
+
+- Screen "Money to collect", opened from Home's "Owed to me" or the print icon
+  on People: the total, then each group with a subtotal and one line per person
+  (loans: their converted total and since when; collections: what is left of
+  their share and what they have paid). Biggest amounts first.
+- Print opens Android's print screen (which can also save as PDF); share sends
+  the same A4 PDF, with the profile's image and name at the top.

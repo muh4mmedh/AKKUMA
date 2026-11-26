@@ -98,7 +98,7 @@ fun HomeScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             item {
                 Spacer(Modifier.height(12.dp))
                 Block {
-                    OwedRow("Owed to me", owed.toMeCount, (if (owed.toMeApprox) "≈ " else "") + "${state.home} ${formatAmount(owed.toMe)}", moneyIn()) { nav.tab("people") }
+                    OwedRow("Owed to me", owed.toMeCount, (if (owed.toMeApprox) "≈ " else "") + "${state.home} ${formatAmount(owed.toMe)}", moneyIn()) { nav.go("owed") }
                     HorizontalDivider(Modifier.padding(start = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     OwedRow("I owe", owed.byMeCount, (if (owed.byMeApprox) "≈ " else "") + "${state.home} ${formatAmount(owed.byMe)}", moneyOut()) { nav.tab("people") }
                 }
