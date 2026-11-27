@@ -439,7 +439,18 @@ impl eframe::App for WordApp {
                 .desired_rows(1)
                 .desired_width(4.0)
                 .lock_focus(true);
-            let r = ui.put(rect, te).accessible_name("Document text");
+            // The field is only a keyboard receiver: hide its own cursor and selection, so the
+            // only caret on screen is the document's.
+            let r = ui
+                .scope(|ui| {
+                    let v = ui.visuals_mut();
+                    v.text_cursor.stroke = Stroke::NONE;
+                    v.selection.bg_fill = Color32::TRANSPARENT;
+                    v.selection.stroke = Stroke::NONE;
+                    ui.put(rect, te)
+                })
+                .inner
+                .accessible_name("Document text");
             if self.focus_keyboard {
                 r.request_focus();
                 self.focus_keyboard = false;
