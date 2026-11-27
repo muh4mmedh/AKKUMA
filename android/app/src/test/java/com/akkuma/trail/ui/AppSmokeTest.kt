@@ -101,6 +101,13 @@ open class AppSmokeTest {
             lkr(EntryType.EXPENSE, 18000, 0, "Lunch", "Food"),
         ).forEach { repo.saveEntry(it) }
 
+        // Two accounts, starting from nothing so the balances above stay as they are.
+        val cash = repo.addAccount(com.akkuma.trail.domain.Account(profileId = p, name = "Cash in hand", kind = com.akkuma.trail.domain.AccountKind.CASH))
+        val boc = repo.addAccount(com.akkuma.trail.domain.Account(profileId = p, name = "BOC savings", kind = com.akkuma.trail.domain.AccountKind.BANK))
+        repo.saveEntry(lkr(EntryType.INCOME, 5000000, 1, "Bonus", "Salary").copy(accountId = boc))
+        repo.saveEntry(lkr(EntryType.TRANSFER, 1000000, 1, "ATM").copy(accountId = boc, toAccountId = cash))
+        repo.saveEntry(lkr(EntryType.EXPENSE, 250000, 0, "Dinner", "Food").copy(accountId = cash))
+
         val sam = repo.addPerson("Sam", p)
         val trip = repo.addPool(p, "Ella trip", 2000000, listOf(ravi, nimal, sam))
         repo.saveEntry(lkr(EntryType.COLLECTED, 2000000, 1, "Trip share", person = ravi).copy(poolId = trip))
@@ -113,8 +120,12 @@ open class AppSmokeTest {
         shot("00-welcome")
         seed()
         // 185,000 + 120,500 - 45,000 - 8,650 - 12,400 - 30,000 - 3,200 + 15,000 - 2,890 + 12,100 - 6,750 - 180
-        // plus the trip: + 20,000 + 5,000 collected - 8,000 spent from it
-        wait("LKR 240,530.00")
+        // plus the trip: + 20,000 + 5,000 collected - 8,000 spent from it; + 50,000 bonus - 2,500 dinner
+        wait("LKR 288,030.00")
+        // Accounts: BOC 50,000 - 10,000 to cash; cash 10,000 - 2,500.
+        rule.onNodeWithText("BOC savings").performScrollTo().assertIsDisplayed()
+        text("40,000.00").assertIsDisplayed()
+        text("7,500.00").assertIsDisplayed()
         // Ravi still owes USD 60; its LKR value depends on the rate of the day, so only the "about" mark is checked.
         rule.onNodeWithText("≈ LKR", substring = true).assertIsDisplayed()
         shot("01-home")
@@ -154,10 +165,10 @@ open class AppSmokeTest {
         back()
 
         text("History").performClick()
-        text("Bal 240,530.00").assertIsDisplayed()
+        text("Bal 288,030.00").assertIsDisplayed()
         shot("04-history")
         rule.onAllNodesWithText("Expense").onFirst().performClick()
-        wait("net LKR -87,070.00")
+        wait("net LKR -89,570.00")
         shot("05-history-filtered")
 
         // Edit an entry (no dialogs involved) and see the change recorded.
@@ -174,9 +185,9 @@ open class AppSmokeTest {
         // Delete it: the balance loses the expense; restore it from Trash: it comes back.
         rule.onNodeWithContentDescription("Delete").performClick()
         text("Delete").performClick()
-        wait("net LKR -86,890.00")
+        wait("net LKR -89,390.00")
         text("Home").performClick()
-        text("LKR 240,710.00").assertIsDisplayed()
+        text("LKR 288,210.00").assertIsDisplayed()
         rule.onNodeWithContentDescription("Settings").performClick()
         shot("11-settings")
         text("Trash").performClick()
@@ -184,7 +195,7 @@ open class AppSmokeTest {
         rule.onNodeWithContentDescription("Restore").performClick()
         wait("Restored from Trash")
         back(); back(); back()
-        text("LKR 240,460.00").assertIsDisplayed() // restored with its edited amount of 250
+        text("LKR 287,960.00").assertIsDisplayed() // restored with its edited amount of 250
 
         text("People").performClick()
         // One figure per person, in the main currency.

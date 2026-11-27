@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** 2 added profile details and photos, 3 collections, 4 how they are split; older files still restore. */
-const val SCHEMA_VERSION = 4
+/** 2 added profile details and photos, 3 collections, 4 how they are split, 5 accounts; older files still restore. */
+const val SCHEMA_VERSION = 5
 
 @Serializable
 data class BackupData(
@@ -22,6 +22,7 @@ data class BackupData(
     val attachments: List<Attachment> = emptyList(),
     val pools: List<Pool> = emptyList(),
     val poolMembers: List<PoolMember> = emptyList(),
+    val accounts: List<Account> = emptyList(),
 )
 
 private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -43,9 +44,10 @@ private fun csvField(s: String): String =
 fun toCsv(
     entries: List<Entry>, people: Map<Long, String>, categories: Map<Long, String>, zone: ZoneId,
     pools: Map<Long, String> = emptyMap(),
+    accounts: Map<Long, String> = emptyMap(),
 ): String =
     buildString {
-        appendLine("date,type,amount,currency,rate,home_amount,category,person,paid_via,note,collection")
+        appendLine("date,type,amount,currency,rate,home_amount,category,person,paid_via,note,collection,account,to_account")
         entries.filter { it.deletedAt == null }.sortedWith(compareBy({ it.date }, { it.id })).forEach { e ->
             appendLine(
                 listOf(
@@ -60,6 +62,8 @@ fun toCsv(
                     e.paidVia,
                     e.note,
                     pools[e.poolId].orEmpty(),
+                    accounts[e.accountId].orEmpty(),
+                    accounts[e.toAccountId].orEmpty(),
                 ).joinToString(",") { csvField(it) },
             )
         }

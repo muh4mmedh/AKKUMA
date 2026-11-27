@@ -63,6 +63,10 @@ class StorageTest {
         assertEquals(listOf("a.jpg"), repo.attachments.first().map { it.file })
         repo.addPool(1, "Trip", 100, listOf(1))
         assertEquals("Trip", repo.pools.first().single().name)
+        assertEquals("EQUAL", repo.pools.first().single().split)
+        repo.addAccount(com.akkuma.trail.domain.Account(profileId = 1, name = "Cash", opening = 5000))
+        assertEquals(5000L, repo.accounts.first().single().opening)
+        assertNull(repo.entries.first().single().accountId)
     }
 
     @Test fun photosAreLoggedAndTravelInBackups() = runBlocking {
@@ -90,6 +94,12 @@ class StorageTest {
         repo.savePool(repo.pools.first().single().copy(share = 600000))
         assertEquals(listOf(600000L, 300000L), repo.poolMembers.first().map { it.share })
 
+        val cash = repo.addAccount(com.akkuma.trail.domain.Account(profileId = p, name = "Cash", opening = 100))
+        assertTrue(repo.deleteAccount(cash)) // nothing in it yet, so it can go
+        val bank = repo.addAccount(com.akkuma.trail.domain.Account(profileId = p, name = "Bank", opening = 900))
+        repo.saveEntry(Entry(type = EntryType.EXPENSE, amount = 5, currency = "LKR", rate = 1.0, homeAmount = 5, date = 3, accountId = bank, profileId = p))
+        assertTrue(!repo.deleteAccount(bank))
+
         val zip = ByteArrayOutputStream().also { repo.exportBackup(it) }.toByteArray()
 
         // Wipe the photo and change the data, then restore.
@@ -105,6 +115,7 @@ class StorageTest {
         assertEquals("logo.png", repo.profiles.first().single().logo)
         assertEquals("Trip", repo.pools.first().single().name)
         assertEquals(2, repo.poolMembers.first().size)
+        assertEquals(listOf("Bank"), repo.accounts.first().map { it.name })
     }
 
     @Test fun aBrokenBackupChangesNothing() = runBlocking {

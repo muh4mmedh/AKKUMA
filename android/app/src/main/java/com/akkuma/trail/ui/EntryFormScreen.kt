@@ -75,6 +75,9 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     var categoryId by remember { mutableStateOf(existing?.categoryId) }
     var personId by remember { mutableStateOf(existing?.personId ?: prefill.personId) }
     var poolId by remember { mutableStateOf(existing?.poolId ?: prefill.poolId) }
+    var accountId by remember { mutableStateOf(existing?.accountId ?: prefill.accountId ?: state.lastAccount) }
+    var toAccountId by remember { mutableStateOf(existing?.toAccountId) }
+    val openAccounts = state.accounts.filter { !it.archived || it.id == accountId || it.id == toAccountId }
     var newPerson by remember { mutableStateOf<String?>(null) }
     var dueDate by remember { mutableStateOf(existing?.dueDate) }
     var paidVia by remember { mutableStateOf(existing?.paidVia.orEmpty()) }
@@ -108,7 +111,8 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
     }
     val personOk = !type.needsPerson || personId != null || newPerson != null
     val poolOk = !type.needsPool || poolId != null
-    val canSave = amount != null && homeAmount != null && personOk && poolOk && !saving
+    val transferOk = !type.isTransfer || (accountId != null && toAccountId != null && accountId != toAccountId)
+    val canSave = amount != null && homeAmount != null && personOk && poolOk && transferOk && !saving
     // Only collections still open are offered, plus the one this entry is already in.
     val pools = state.pools.filter { !it.closed || it.id == poolId }
 
@@ -132,6 +136,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                     EntryType.PAID_BACK -> "You paying back what you borrowed."
                     EntryType.COLLECTED -> "Someone paying their share into a collection, like a trip fund. Nobody owes it back."
                     EntryType.REFUNDED -> "Money you gave back to someone out of a collection, like their part of what was left over."
+                    EntryType.TRANSFER -> "Moving your own money between accounts, like taking cash out of the bank. Your total stays the same."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -178,6 +183,18 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 }
             }
 
+            if (type.isTransfer) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TapField("From", state.accountNames[accountId].orEmpty(), Modifier.weight(1f)) { dialog = "account" }
+                    TapField("To", state.accountNames[toAccountId].orEmpty(), Modifier.weight(1f)) { dialog = "toAccount" }
+                }
+            } else {
+                TapField(
+                    if (type.balanceSign > 0) "Into account" else "From account",
+                    state.accountNames[accountId] ?: if (state.accounts.isEmpty()) "" else "No account",
+                    onClear = if (accountId != null) ({ accountId = null }) else null,
+                ) { dialog = "account" }
+            }
             if (type.needsPool) {
                 TapField("Collection", state.poolNames[poolId].orEmpty()) { dialog = "pool" }
             }
@@ -200,7 +217,8 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
             if (type.hasDueDate) {
                 TapField("Due date (optional)", dueDate?.let { formatDate(it) }.orEmpty(), onClear = { dueDate = null }) { dialog = "due" }
             }
-            OutlinedTextField(
+            // Accounts replace the old free-text "Paid via"; it stays for entries that already have one.
+            if (state.accounts.isEmpty() || paidVia.isNotBlank()) OutlinedTextField(
                 paidVia, { paidVia = it.take(30) }, label = { Text("Paid via (optional)") },
                 placeholder = { Text("Cash, bank, card") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
@@ -229,6 +247,8 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                         personId = personId.takeIf { type.needsPerson },
                         dueDate = dueDate.takeIf { type.hasDueDate },
                         poolId = poolId.takeIf { type.needsPool || type == EntryType.EXPENSE },
+                        accountId = accountId,
+                        toAccountId = toAccountId.takeIf { type.isTransfer },
                         paidVia = paidVia.trim(), note = note.trim(), deletedAt = existing?.deletedAt,
                         profileId = existing?.profileId ?: state.profile!!.id,
                     )
@@ -236,7 +256,13 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 },
                 modifier = Modifier.fillMaxWidth().height(52.dp),
             ) { Text(if (id == 0L) "Save" else "Save changes", fontWeight = FontWeight.SemiBold) }
-            if (type.needsPool && !poolOk) {
+            if (type.isTransfer && !transferOk) {
+                Text(
+                    if (state.accounts.size < 2) "Add at least two accounts (Settings › Accounts) to move money between them."
+                    else "Choose two different accounts.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (type.needsPool && !poolOk) {
                 Text(
                     if (pools.isEmpty()) "Start a collection from Home first, then record payments into it." else "Choose the collection.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -259,6 +285,16 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
             "Person", state.people.filter { !it.archived || it.id == personId }, { it.name },
             onPick = { personId = it.id; newPerson = null }, onDismiss = { dialog = "" },
             addLabel = "New person", onAdd = { newPerson = it; personId = null },
+        )
+        "account", "toAccount" -> PickerDialog(
+            if (dialog == "account" && type.isTransfer) "From account" else if (dialog == "toAccount") "To account" else "Account",
+            openAccounts.filter { !it.archived }, { it.name },
+            onPick = { if (dialog == "toAccount") toAccountId = it.id else accountId = it.id }, onDismiss = { dialog = "" },
+            addLabel = "New account",
+            onAdd = { name ->
+                val which = dialog
+                vm.addAccount(name, com.akkuma.trail.domain.guessKind(name), 0) { if (which == "toAccount") toAccountId = it else accountId = it }
+            },
         )
         "pool" -> PickerDialog("Collection", pools, { it.name }, onPick = { poolId = it.id }, onDismiss = { dialog = "" })
         "category" -> PickerDialog(

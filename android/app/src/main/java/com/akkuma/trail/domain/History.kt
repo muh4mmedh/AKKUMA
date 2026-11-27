@@ -34,6 +34,7 @@ fun formatDate(ms: Long, zone: ZoneId = ZoneId.systemDefault()): String =
 /** What an EDIT changed, in the words the screens use. Empty for other actions or unreadable rows. */
 fun fieldChanges(
     log: ChangeLog, people: Map<Long, String>, categories: Map<Long, String>, pools: Map<Long, String> = emptyMap(),
+    accounts: Map<Long, String> = emptyMap(),
 ): List<FieldChange> {
     if (log.action != "EDIT") return emptyList()
     val (a, b) = runCatching {
@@ -50,6 +51,8 @@ fun fieldChanges(
         "Category" to { name(it.categoryId, categories) },
         "Person" to { name(it.personId, people) },
         "Collection" to { name(it.poolId, pools) },
+        "Account" to { name(it.accountId, accounts) },
+        "To account" to { name(it.toAccountId, accounts) },
         "Due date" to { e -> e.dueDate?.let { formatDate(it) } ?: "None" },
         "Paid via" to { text(it.paidVia) },
         "Note" to { text(it.note) },

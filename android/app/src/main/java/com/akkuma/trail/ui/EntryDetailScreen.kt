@@ -77,6 +77,12 @@ fun EntryDetailScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                 if (e.type.needsPerson) {
                     DetailLine("Person", state.personNames[e.personId] ?: "Unknown", onClick = e.personId?.let { { nav.go("person/$it") } })
                 }
+                if (e.type.isTransfer) {
+                    DetailLine("From", state.accountNames[e.accountId] ?: "?", onClick = e.accountId?.let { { nav.go("account/$it") } })
+                    DetailLine("To", state.accountNames[e.toAccountId] ?: "?", onClick = e.toAccountId?.let { { nav.go("account/$it") } })
+                } else if (e.accountId != null) {
+                    DetailLine("Account", state.accountNames[e.accountId] ?: "Removed", onClick = { nav.go("account/${e.accountId}") })
+                }
                 e.poolId?.let { pid -> DetailLine("Collection", state.poolNames[pid] ?: "Removed", onClick = { nav.go("pool/$pid") }) }
                 e.dueDate?.let { DetailLine("Due", formatDate(it)) }
                 if (e.currency != state.home) DetailLine("Rate", "1 ${e.currency} = ${formatRate(e.rate)} ${state.home}")
@@ -139,7 +145,7 @@ private fun ChangeRow(log: ChangeLog, state: UiState) {
             } + " · " + formatDateTime(log.at),
             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium,
         )
-        fieldChanges(log, state.personNames, state.categoryNames, state.poolNames).forEach {
+        fieldChanges(log, state.personNames, state.categoryNames, state.poolNames, state.accountNames).forEach {
             Text(
                 "${it.field}: ${it.old} → ${it.new}",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,

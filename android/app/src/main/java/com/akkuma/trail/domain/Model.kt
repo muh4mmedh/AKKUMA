@@ -21,12 +21,16 @@ enum class EntryType(val label: String, val balanceSign: Int, val personSign: In
     COLLECTED("Collected", +1, 0),
 
     /** Money handed back to someone out of a collection, such as their part of what was left over. */
-    REFUNDED("Refunded", -1, 0);
+    REFUNDED("Refunded", -1, 0),
+
+    /** Moving money between two of your own accounts (bank to cash, say). Your total does not change. */
+    TRANSFER("Transfer", 0, 0);
 
     /** Lent, got back, borrowed, paid back: changes what someone owes. */
     val isLoan: Boolean get() = personSign != 0
     val needsPerson: Boolean get() = isLoan || needsPool
     val hasCategory: Boolean get() = this == INCOME || this == EXPENSE
+    val isTransfer: Boolean get() = this == TRANSFER
     val needsPool: Boolean get() = this == COLLECTED || this == REFUNDED
     val hasDueDate: Boolean get() = this == LENT || this == BORROWED
 }
@@ -54,6 +58,10 @@ data class Entry(
     val profileId: Long = 0,
     /** The collection this belongs to: a payment into it (COLLECTED), or an expense paid from it. */
     val poolId: Long? = null,
+    /** The account the money went into or came out of; for a transfer, the account it left. */
+    val accountId: Long? = null,
+    /** For a transfer only: the account the money went to. */
+    val toAccountId: Long? = null,
 )
 
 /** A separate ledger (Personal, Business, ...). Everything else belongs to exactly one profile. */
@@ -106,6 +114,24 @@ data class PoolMember(
     val poolId: Long,
     val personId: Long,
     val share: Long,
+)
+
+/** Where money is kept: cash in hand, a bank account, a card. */
+enum class AccountKind(val label: String) { CASH("Cash"), BANK("Bank"), CARD("Card"), OTHER("Other") }
+
+/**
+ * One place money is kept, in the profile's main currency. [opening] is what was in it before
+ * its first entry here; its balance is that plus everything recorded against it.
+ */
+@Serializable
+@Entity(indices = [Index("profileId")])
+data class Account(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val profileId: Long,
+    val name: String,
+    val kind: AccountKind = AccountKind.OTHER,
+    val opening: Long = 0,
+    val archived: Boolean = false,
 )
 
 /** A photo (receipt, bill, anything) kept with an entry. [file] is a name in the app's image folder. */

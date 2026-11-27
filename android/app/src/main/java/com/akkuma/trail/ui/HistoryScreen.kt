@@ -30,7 +30,7 @@ fun HistoryScreen(state: UiState, vm: MainViewModel, nav: Nav) {
     val filter by vm.filter.collectAsStateWithLifecycle()
     val shown = filter.apply(state.live, state.personNames, state.categoryNames)
     // A running balance only means something when every entry is in the list.
-    val running = if (filter.isEmpty) runningBalances(state.live) else emptyMap()
+    val running = if (filter.isEmpty) runningBalances(state.live, start = state.accounts.sumOf { it.opening }) else emptyMap()
     var sheet by remember { mutableStateOf(false) }
     val extraFilters = listOfNotNull(filter.personId, filter.categoryId, filter.from, filter.to).size
 

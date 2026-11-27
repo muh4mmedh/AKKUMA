@@ -39,8 +39,8 @@ fun personBalances(entries: List<Entry>): Map<Long, Map<String, Long>> =
         .filterValues { it.isNotEmpty() }
 
 /** entryId -> my balance right after that entry, walking entries oldest first. */
-fun runningBalances(entries: List<Entry>): Map<Long, Long> {
-    var total = 0L
+fun runningBalances(entries: List<Entry>, start: Long = 0): Map<Long, Long> {
+    var total = start
     return entries.filter { it.live }.sortedWith(compareBy({ it.date }, { it.id })).associate {
         total += it.homeAmount * it.type.balanceSign
         it.id to total
@@ -60,6 +60,8 @@ data class EntryFilter(
     val from: Long? = null,
     val to: Long? = null,
     val currency: String? = null,
+    /** Entries in or out of this account, including transfers either way. */
+    val accountId: Long? = null,
 ) {
     val isEmpty: Boolean get() = this == EntryFilter()
 
@@ -74,6 +76,7 @@ data class EntryFilter(
                 (from == null || e.date >= from) &&
                 (to == null || e.date <= to) &&
                 (currency == null || e.currency == currency) &&
+                (accountId == null || e.accountId == accountId || e.toAccountId == accountId) &&
                 (q.isEmpty() || listOfNotNull(e.note, e.paidVia, people[e.personId], categories[e.categoryId])
                     .any { it.lowercase().contains(q) })
         }.sortedWith(compareByDescending<Entry> { it.date }.thenByDescending { it.id })

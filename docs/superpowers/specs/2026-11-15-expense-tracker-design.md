@@ -310,3 +310,26 @@ balance, fair split options, all that as well".
 - "Mark the event as over and close it" closes the collection. Anyone who still
   has to pay their part then appears under Money to collect as a settle-up.
 - Database version 4 (stores the split choice), upgraded in place.
+
+## Addendum (2026-11-27): accounts
+
+Owner's request: "separate the accounts as well like I have 2 bank account and
+cash in hand". This replaces the v1 non-goal "multiple accounts/wallets and
+transfers".
+
+- An **account** (cash, bank, card, other) belongs to a profile and is kept in
+  its main currency. It is added with what is in it now (its starting amount);
+  its balance is that plus everything recorded against it. Editing the balance
+  later corrects the starting amount without adding an entry.
+- Every entry can say which account the money went into or came out of; a new
+  entry starts on the account used most recently. The old free-text "Paid via"
+  is hidden once accounts exist (kept on entries that have it).
+- **Transfer**: a new entry type moving money from one account to another (an
+  ATM withdrawal). It changes no total and is not income or expense.
+- Home shows each account's balance in a row of tiles, plus "No account" for
+  older entries; the Accounts screen can move all of those into one account at
+  once (each move is in that entry's history). An account's page shows every
+  entry in or out with the balance after each, and a Transfer button.
+- Home's Balance is now everything you have: every account's starting amount
+  plus all entries.
+- Database version 5, upgraded in place; accounts are in backups and CSV.

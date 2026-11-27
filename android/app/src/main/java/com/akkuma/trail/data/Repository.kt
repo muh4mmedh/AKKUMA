@@ -2,6 +2,7 @@ package com.akkuma.trail.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.akkuma.trail.domain.Account
 import com.akkuma.trail.domain.Attachment
 import com.akkuma.trail.domain.EntryType
 import com.akkuma.trail.domain.Pool
@@ -77,6 +78,18 @@ class Repository private constructor(context: Context) {
     val people: Flow<List<Person>> = dao.people()
     val categories: Flow<List<Category>> = dao.categories()
     val attachments: Flow<List<Attachment>> = dao.attachments()
+    val accounts: Flow<List<Account>> = dao.accounts()
+
+    suspend fun addAccount(a: Account): Long = dao.insertAccount(a)
+    suspend fun saveAccount(a: Account) = dao.updateAccount(a)
+
+    /** Deletes an account, only when nothing has been recorded in it. Returns whether it did. */
+    suspend fun deleteAccount(id: Long): Boolean = db.withTransaction {
+        if (dao.entriesInAccount(id) > 0) return@withTransaction false
+        dao.deleteAccount(id)
+        true
+    }
+
     val pools: Flow<List<Pool>> = dao.pools()
     val poolMembers: Flow<List<PoolMember>> = dao.poolMembers()
 
@@ -155,7 +168,7 @@ class Repository private constructor(context: Context) {
         val files = dao.attachmentsOf(id).map { it.file } + listOfNotNull(dao.allProfiles().find { it.id == id }?.logo)
         db.withTransaction {
             dao.dropAttachmentsOf(id)
-            dao.dropPoolMembersOf(id); dao.dropPoolsOf(id)
+            dao.dropPoolMembersOf(id); dao.dropPoolsOf(id); dao.dropAccountsOf(id)
             dao.dropChangesOf(id); dao.dropEntriesOf(id); dao.dropPeopleOf(id); dao.dropCategoriesOf(id); dao.dropProfile(id)
         }
         files.forEach(images::delete)
@@ -270,6 +283,7 @@ class Repository private constructor(context: Context) {
                 attachments = dao.allAttachments(),
                 pools = dao.allPools(),
                 poolMembers = dao.allPoolMembers(),
+                accounts = dao.allAccounts(),
             )
         }
         ZipOutputStream(out.buffered()).use { zip ->
@@ -316,7 +330,7 @@ class Repository private constructor(context: Context) {
             val data = decodeBackup(json).getOrThrow()
             require(data.profiles.isNotEmpty()) { "This backup has no profiles in it." }
             db.withTransaction {
-                dao.clearPoolMembers(); dao.clearPools()
+                dao.clearPoolMembers(); dao.clearPools(); dao.clearAccounts()
                 dao.clearAttachments(); dao.clearEntries(); dao.clearPeople(); dao.clearCategories(); dao.clearChanges(); dao.clearProfiles()
                 dao.putProfiles(data.profiles)
                 dao.putPeople(data.people)
@@ -326,6 +340,7 @@ class Repository private constructor(context: Context) {
                 dao.putAttachments(data.attachments)
                 dao.putPools(data.pools)
                 dao.putPoolMembers(data.poolMembers)
+                dao.putAccounts(data.accounts)
             }
             images.dir.listFiles()?.forEach { it.delete() }
             staging.listFiles()?.forEach { it.renameTo(images.file(it.name)) }
@@ -339,5 +354,6 @@ class Repository private constructor(context: Context) {
         dao.allCategories().associate { it.id to it.name },
         ZoneId.systemDefault(),
         dao.allPools().associate { it.id to it.name },
+        dao.allAccounts().associate { it.id to it.name },
     )
 }

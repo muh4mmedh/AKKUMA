@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.NorthEast
 import androidx.compose.material.icons.filled.SouthWest
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Savings
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -54,6 +55,7 @@ fun signed(amount: Long, sign: Int): String = (if (sign > 0) "+" else if (sign <
 
 /** "Food", "Lent · Ravi": what an entry is, in one line. */
 fun UiState.title(e: Entry): String = when {
+    e.type.isTransfer -> "${accountNames[e.accountId] ?: "?"} → ${accountNames[e.toAccountId] ?: "?"}"
     e.type.needsPool -> "${poolNames[e.poolId] ?: "Collection"} · ${personNames[e.personId] ?: "Unknown"}"
     e.type.needsPerson -> "${e.type.label} · ${personNames[e.personId] ?: "Unknown"}"
     else -> categoryNames[e.categoryId] ?: e.type.label
@@ -114,6 +116,7 @@ fun TypeBadge(type: EntryType, size: Int = 40) {
     ) {
         Icon(
             when {
+                type.isTransfer -> Icons.Filled.SwapHoriz
                 type.needsPool -> Icons.Filled.Savings
                 type.needsPerson -> Icons.Filled.Handshake
                 type.balanceSign > 0 -> Icons.Filled.SouthWest

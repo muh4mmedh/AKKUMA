@@ -4,7 +4,13 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.akkuma.trail.data.Repository
+import com.akkuma.trail.domain.Account
+import com.akkuma.trail.domain.AccountKind
 import com.akkuma.trail.domain.Attachment
+import com.akkuma.trail.domain.accountBalances
+import com.akkuma.trail.domain.balance
+import com.akkuma.trail.domain.openingFor
+import com.akkuma.trail.domain.unassignedBalance
 import com.akkuma.trail.domain.Pool
 import com.akkuma.trail.domain.PoolMember
 import com.akkuma.trail.domain.PoolSummary
@@ -39,6 +45,7 @@ data class UiState(
     val allAttachments: List<Attachment> = emptyList(),
     val allPools: List<Pool> = emptyList(),
     val allPoolMembers: List<PoolMember> = emptyList(),
+    val allAccounts: List<Account> = emptyList(),
 ) {
     /** The ledger being shown: the chosen profile, or the first usable one if that is gone. */
     val profile: Profile? = profiles.find { it.id == activeId && !it.archived }
@@ -55,6 +62,18 @@ data class UiState(
     val categoryNames: Map<Long, String> = categories.associate { it.id to it.name }
 
     fun entriesOf(profileId: Long): List<Entry> = allEntries.filter { it.profileId == profileId }
+
+    val accounts: List<Account> = allAccounts.filter { it.profileId == profile?.id }
+    val accountNames: Map<Long, String> = accounts.associate { it.id to it.name }
+    val accountBalances: Map<Long, Long> = accountBalances(accounts, live)
+    /** Money recorded before accounts were set up, or without one. */
+    val unassigned: Long = unassignedBalance(live)
+    /** Everything you have: every account's starting amount plus every entry. */
+    val total: Long = accounts.sumOf { it.opening } + balance(live)
+
+    /** The account a new entry starts on: the one used most recently, else the first. */
+    val lastAccount: Long? = live.filter { it.accountId != null && accounts.any { a -> a.id == it.accountId && !a.archived } }
+        .maxWithOrNull(compareBy({ it.date }, { it.id }))?.accountId ?: accounts.firstOrNull { !it.archived }?.id
 
     val pools: List<Pool> = allPools.filter { it.profileId == profile?.id }
     val poolNames: Map<Long, String> = pools.associate { it.id to it.name }
@@ -108,6 +127,7 @@ data class Prefill(
     val type: EntryType = EntryType.EXPENSE,
     val personId: Long? = null,
     val poolId: Long? = null,
+    val accountId: Long? = null,
     val amount: Long? = null,
     val currency: String? = null,
     val rate: Double? = null,
@@ -120,9 +140,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         combine(repo.profiles, repo.activeProfile) { p, a -> p to a },
         combine(repo.entries, repo.people, repo.categories) { e, p, c -> Triple(e, p, c) },
         combine(repo.rates, repo.ratesAt) { r, at -> r to at },
-        combine(repo.attachments, repo.pools, repo.poolMembers) { a, p, m -> Triple(a, p, m) },
-    ) { (profiles, active), (entries, people, categories), (rates, ratesAt), (attachments, pools, members) ->
-        UiState(true, profiles, active, entries, people, categories, rates, ratesAt, attachments, pools, members)
+        combine(repo.attachments, repo.pools, repo.poolMembers, repo.accounts) { a, p, m, acc -> listOf(a, p, m, acc) },
+    ) { (profiles, active), (entries, people, categories), (rates, ratesAt), extra ->
+        @Suppress("UNCHECKED_CAST")
+        UiState(
+            true, profiles, active, entries, people, categories, rates, ratesAt,
+            extra[0] as List<Attachment>, extra[1] as List<Pool>, extra[2] as List<PoolMember>, extra[3] as List<Account>,
+        )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, UiState())
 
     val themeMode: StateFlow<String> = repo.themeMode
@@ -190,6 +214,29 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         done(repo.addPool(profile.id, name, share, people + created))
     }
 
+    /** A new account holding [now] at the moment it is added. [done] gets its id. */
+    fun addAccount(name: String, kind: AccountKind, now: Long, done: (Long) -> Unit = {}) = viewModelScope.launch {
+        val profile = state.value.profile ?: return@launch
+        done(repo.addAccount(Account(profileId = profile.id, name = name.trim(), kind = kind, opening = now)))
+    }
+
+    /** Saves an account; [now], if given, sets its balance today by adjusting its starting amount. */
+    fun saveAccount(a: Account, now: Long? = null) = viewModelScope.launch {
+        val opening = if (now == null) a.opening else openingFor(a, state.value.live, now)
+        repo.saveAccount(a.copy(opening = opening))
+    }
+
+    /** Puts every entry that has no account into [accountId]; each move is in that entry's history. */
+    fun moveUnassigned(accountId: Long) = viewModelScope.launch {
+        val moving = state.value.live.filter { it.accountId == null && !it.type.isTransfer }
+        moving.forEach { repo.saveEntry(it.copy(accountId = accountId)) }
+        message.value = "Moved ${moving.size} ${if (moving.size == 1) "entry" else "entries"}"
+    }
+
+    fun deleteAccount(id: Long, done: () -> Unit) = viewModelScope.launch {
+        if (repo.deleteAccount(id)) done() else message.value = "This account has entries, so it can be archived but not deleted."
+    }
+
     fun savePool(pool: Pool) = viewModelScope.launch { repo.savePool(pool) }
     fun addPoolMembers(pool: Pool, people: List<Long>, newPeople: List<String>) = viewModelScope.launch {
         val created = newPeople.map { repo.addPerson(it, pool.profileId) }
@@ -204,6 +251,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 Entry(
                     type = EntryType.REFUNDED, amount = line.net, currency = state.value.home, rate = 1.0, homeAmount = line.net,
                     date = now, personId = line.personId, poolId = pool.id, note = "Settle-up", profileId = pool.profileId,
+                    accountId = state.value.lastAccount,
                 ),
             )
         }

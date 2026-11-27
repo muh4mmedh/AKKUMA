@@ -61,6 +61,8 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
             Block {
                 SettingLine("Profiles", "${state.profile?.name.orEmpty()} is open · ${state.profiles.count { !it.archived }} in total") { nav.go("profiles") }
                 Line()
+                SettingLine("Accounts", if (state.accounts.isEmpty()) "Cash, banks, cards" else "${state.accounts.count { !it.archived }} in ${state.profile?.name.orEmpty()}") { nav.go("accounts") }
+                Line()
                 SettingLine("Categories", "${state.categories.count { !it.archived }} in ${state.profile?.name.orEmpty()}") { nav.go("categories") }
                 Line()
                 SettingLine("Trash", if (state.trash.isEmpty()) "Empty" else "${state.trash.size} deleted ${if (state.trash.size == 1) "entry" else "entries"}") { nav.go("trash") }

@@ -11,6 +11,7 @@ import androidx.room.RoomDatabase
 import androidx.room.Update
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.akkuma.trail.domain.Account
 import com.akkuma.trail.domain.Attachment
 import com.akkuma.trail.domain.Category
 import com.akkuma.trail.domain.ChangeLog
@@ -93,6 +94,16 @@ interface TrailDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putPoolMembers(list: List<PoolMember>)
     @Query("DELETE FROM PoolMember WHERE poolId IN (SELECT id FROM Pool WHERE profileId = :id)") suspend fun dropPoolMembersOf(id: Long)
     @Query("DELETE FROM Pool WHERE profileId = :id") suspend fun dropPoolsOf(id: Long)
+
+    @Query("SELECT * FROM Account ORDER BY id") fun accounts(): Flow<List<Account>>
+    @Query("SELECT * FROM Account") suspend fun allAccounts(): List<Account>
+    @Insert suspend fun insertAccount(a: Account): Long
+    @Update suspend fun updateAccount(a: Account)
+    @Query("DELETE FROM Account WHERE id = :id") suspend fun deleteAccount(id: Long)
+    @Query("SELECT COUNT(*) FROM Entry WHERE accountId = :id OR toAccountId = :id") suspend fun entriesInAccount(id: Long): Int
+    @Query("DELETE FROM Account") suspend fun clearAccounts()
+    @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun putAccounts(list: List<Account>)
+    @Query("DELETE FROM Account WHERE profileId = :id") suspend fun dropAccountsOf(id: Long)
 }
 
 /**
@@ -138,9 +149,22 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
     }
 }
 
+/** Version 5 added accounts (cash, banks, cards) and an entry's account(s). */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `Entry` ADD COLUMN `accountId` INTEGER")
+        db.execSQL("ALTER TABLE `Entry` ADD COLUMN `toAccountId` INTEGER")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `Account` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `profileId` INTEGER NOT NULL, " +
+                "`name` TEXT NOT NULL, `kind` TEXT NOT NULL, `opening` INTEGER NOT NULL, `archived` INTEGER NOT NULL)",
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_Account_profileId` ON `Account` (`profileId`)")
+    }
+}
+
 @Database(
-    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class, Attachment::class, Pool::class, PoolMember::class],
-    version = 4,
+    entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class, Attachment::class, Pool::class, PoolMember::class, Account::class],
+    version = 5,
     exportSchema = false,
 )
 abstract class TrailDb : RoomDatabase() {
@@ -149,7 +173,7 @@ abstract class TrailDb : RoomDatabase() {
     companion object {
         fun open(context: Context): TrailDb =
             Room.databaseBuilder(context.applicationContext, TrailDb::class.java, "trail.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
     }
 }

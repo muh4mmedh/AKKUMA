@@ -6,6 +6,7 @@ Trail records all your money movement in one ledger and lets you trace every num
 
 - **Profiles:** separate ledgers (Personal, Business, anything else), each with its own entries, people, categories and main currency. Switch from the top of Home; manage them under Settings.
 - **Ask for payment:** from a person who owes you, send a friendly message or a PDF invoice with your profile image, contact and payment details. The wording and details are set per profile.
+- **Accounts:** cash in hand, each bank account, cards: see what is in each, record which one every entry used, and transfer between them.
 - **Collections:** pool money from a group (a trip, a gift): set each person's share, record who has paid, send reminders and share a group update. When the event is over, settle it: a printable summary with a fair split (equal or by share, with or without you) showing who gets money back and who still pays.
 - **Money to collect:** one list of everyone who has to give you money, grouped into loans and each collection, ready to print or share as a PDF.
 - **Receipts:** attach photos to any entry, from the camera or gallery.
