@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build a signed debug APK for one of the mobile apps.
-#   mobile/scripts/build-apk.sh gridcraft     # or: wordcraft
+#   mobile/scripts/build-apk.sh arksheets     # or: arkword
 # Needs: Android SDK (build-tools 35, platform 35), NDK 27, cargo-ndk, Rust android targets.
 # ABIS defaults to "arm64-v8a x86_64" (real phones + emulators).
 set -euo pipefail
-APP="${1:?usage: build-apk.sh gridcraft|wordcraft}"
+APP="${1:?usage: build-apk.sh arksheets|arkword}"
 HERE="$(cd "$(dirname "$0")/.." && pwd)"
 CRATE="$HERE/$APP-android"
 [ -d "$CRATE" ] || { echo "no such app: $APP" >&2; exit 1; }
@@ -30,6 +30,6 @@ KS="${KEYSTORE:-$HERE/debug.keystore}"
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass android -keypass android \
   -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
-  --out "$OUT/$APP-mobile.apk" "$WORK/aligned.apk"
-"$BT/apksigner" verify "$OUT/$APP-mobile.apk"
-ls -lh "$OUT/$APP-mobile.apk"
+  --out "$OUT/$APP.apk" "$WORK/aligned.apk"
+"$BT/apksigner" verify "$OUT/$APP.apk"
+ls -lh "$OUT/$APP.apk"
