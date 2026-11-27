@@ -14,8 +14,9 @@ android {
         applicationId = "com.akkuma.trail"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        // versionCode must go up with every release so phones accept the update.
+        versionCode = 20001
+        versionName = "2.0.1"
     }
 
     // One fixed key, committed on purpose: every build installs over the previous
@@ -40,7 +41,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     testOptions {
         unitTests {
             isIncludeAndroidResources = true

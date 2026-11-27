@@ -189,6 +189,7 @@ open class AppSmokeTest {
         text("Home").performClick()
         text("LKR 288,210.00").assertIsDisplayed()
         rule.onNodeWithContentDescription("Settings").performClick()
+        rule.onNodeWithText("Trail 2.0.1").performScrollTo().assertIsDisplayed()
         shot("11-settings")
         text("Trash").performClick()
         rule.onNodeWithText("Lunch", substring = true).performClick()

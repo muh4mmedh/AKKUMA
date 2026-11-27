@@ -88,6 +88,12 @@ fun SettingsScreen(state: UiState, vm: MainViewModel, nav: Nav) {
                 Line()
                 SettingLine("Export as CSV", "Entries of ${state.profile?.name.orEmpty()}, for spreadsheets") { saveCsv.launch("trail-entries-${LocalDate.now()}.csv") }
             }
+            Text(
+                "Trail ${com.akkuma.trail.BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            )
             Spacer(Modifier.height(24.dp))
         }
     }

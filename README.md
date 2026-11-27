@@ -18,6 +18,10 @@ Trail records all your money movement in one ledger and lets you trace every num
 - **Look:** blue frosted glass, dark by default; Light and Follow-the-phone are in Settings.
 - **Your data stays on the phone:** no account. Back up everything (photos included) to a zip file, restore from it, or export a CSV from Settings.
 
+### Version
+
+Current version: **2.0.1** (shown at the bottom of Settings).
+
 ### Install
 
 1. Open the latest run of **Build Trail APK** under the repository's Actions tab and download the `trail-apk` artifact.
