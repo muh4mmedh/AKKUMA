@@ -159,6 +159,9 @@ private fun TrailMain(state: UiState, vm: MainViewModel) {
             composable("profiles") { ProfilesScreen(state, vm, nav) }
             composable("pools") { PoolsScreen(state, vm, nav) }
             composable("owed") { OwedScreen(state, vm, nav) }
+            composable("settle/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
+                SettleScreen(state, vm, nav, it.arguments!!.getLong("id"))
+            }
             composable("pool/{id}", listOf(navArgument("id") { type = NavType.LongType })) {
                 PoolScreen(state, vm, nav, it.arguments!!.getLong("id"))
             }

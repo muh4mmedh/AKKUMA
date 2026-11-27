@@ -286,3 +286,27 @@ were not added.
   their share and what they have paid). Biggest amounts first.
 - Print opens Android's print screen (which can also save as PDF); share sends
   the same A4 PDF, with the profile's image and name at the top.
+
+## Addendum (2026-11-27): finishing an event
+
+Owner's request: "Once the event is marked as over should print out a summary,
+balance, fair split options, all that as well".
+
+- A collection's page has "Event over? Finish and settle", opening a settle
+  screen: left over (or short by), collected, spent, and how many people.
+- Split options: **Split equally**, or **By each share** (in proportion to what
+  each was asked to pay), and **Count me in the split** for when the organiser
+  went too. Each person gets a fair part of what was spent; put in less fair
+  part is what they get back or still pay. Amounts are split to the cent and
+  always add up. The choice is saved with the collection.
+- Without the organiser counted, the results add up to what is left over.
+  With the organiser counted, what the organiser paid beyond the collection
+  is their contribution and the results add up to zero.
+- "Record refunds" adds a **Refunded** entry per person getting money back
+  (lowers your balance, not an expense). The screen warns when refunds exceed
+  what is left because someone has not paid their part yet.
+- The summary can be printed, saved or shared as an A4 PDF (totals, how it was
+  split, each person, every expense) or sent as a message.
+- "Mark the event as over and close it" closes the collection. Anyone who still
+  has to pay their part then appears under Money to collect as a settle-up.
+- Database version 4 (stores the split choice), upgraded in place.

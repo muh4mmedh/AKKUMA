@@ -98,7 +98,7 @@ fun ReportsScreen(state: UiState, nav: Nav) {
             }
             item { SectionTitle("Lending and collections") }
             val fromPools = inMonth.filter { it.type == EntryType.EXPENSE && it.poolId != null }.sumOf { it.homeAmount }
-            val lending = listOf(EntryType.LENT, EntryType.GOT_BACK, EntryType.BORROWED, EntryType.PAID_BACK, EntryType.COLLECTED)
+            val lending = listOf(EntryType.LENT, EntryType.GOT_BACK, EntryType.BORROWED, EntryType.PAID_BACK, EntryType.COLLECTED, EntryType.REFUNDED)
             if (fromPools > 0) item(key = "from-pools") {
                 Text(
                     "${state.home} ${formatAmount(fromPools)} spent from collections is not counted in Expenses.",

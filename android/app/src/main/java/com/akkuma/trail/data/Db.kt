@@ -130,9 +130,17 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
     }
 }
 
+/** Version 4 remembers how a collection's costs are split when it is settled. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `Pool` ADD COLUMN `split` TEXT NOT NULL DEFAULT 'EQUAL'")
+        db.execSQL("ALTER TABLE `Pool` ADD COLUMN `includeMe` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
 @Database(
     entities = [Profile::class, Entry::class, Person::class, Category::class, ChangeLog::class, Attachment::class, Pool::class, PoolMember::class],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class TrailDb : RoomDatabase() {
@@ -141,7 +149,7 @@ abstract class TrailDb : RoomDatabase() {
     companion object {
         fun open(context: Context): TrailDb =
             Room.databaseBuilder(context.applicationContext, TrailDb::class.java, "trail.db")
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
     }
 }

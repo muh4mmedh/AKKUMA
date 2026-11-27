@@ -7,8 +7,8 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-/** 2 added profile details and photos, 3 added collections; older files still restore. */
-const val SCHEMA_VERSION = 3
+/** 2 added profile details and photos, 3 collections, 4 how they are split; older files still restore. */
+const val SCHEMA_VERSION = 4
 
 @Serializable
 data class BackupData(

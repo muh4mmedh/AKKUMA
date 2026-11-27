@@ -47,6 +47,14 @@ fun owedReport(
 
     val groups = mutableListOf<OwedGroup>()
     if (loans.isNotEmpty()) groups += OwedGroup("Loans", loans)
+    // A finished collection: who still has to pay their part of what was spent.
+    pools.filter { it.pool.closed }.forEach { s ->
+        val plan = settle(s, SplitMode.of(s.pool.split), s.pool.includeMe)
+        val owing = plan.toPay.map { l ->
+            OwedLine(l.personId!!, people[l.personId] ?: "Unknown", "Settle-up: fair part ${formatAmount(l.fair)}, paid ${formatAmount(l.paid)}", -l.net)
+        }.sortedByDescending { it.amount }
+        if (owing.isNotEmpty()) groups += OwedGroup("${s.pool.name} (settle-up)", owing)
+    }
     pools.filter { !it.pool.closed }.forEach { s ->
         val waiting = s.waiting.filter { it.left > 0 }.map { m ->
             OwedLine(m.personId, people[m.personId] ?: "Unknown", "Paid ${formatAmount(m.paid)} of ${formatAmount(m.share)}", m.left)

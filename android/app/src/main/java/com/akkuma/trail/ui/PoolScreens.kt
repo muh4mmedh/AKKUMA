@@ -256,9 +256,7 @@ fun PoolScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
             DropdownMenu(menu, { menu = false }) {
                 DropdownMenuItem({ Text("Edit name and share") }, { menu = false; editing = true })
                 DropdownMenuItem({ Text("Add people") }, { menu = false; adding = true })
-                DropdownMenuItem({ Text(if (pool.closed) "Reopen" else "Close collection") }, {
-                    menu = false; vm.savePool(pool.copy(closed = !pool.closed))
-                })
+                if (pool.closed) DropdownMenuItem({ Text("Reopen") }, { menu = false; vm.savePool(pool.copy(closed = false)) })
                 if (entries.isEmpty()) DropdownMenuItem({ Text("Delete", color = MaterialTheme.colorScheme.error) }, { menu = false; confirmDelete = true })
             }
         },
@@ -277,6 +275,27 @@ fun PoolScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                         onClick = { nav.newEntry(Prefill(type = EntryType.EXPENSE, poolId = id)) },
                         modifier = Modifier.weight(1f).height(48.dp),
                     ) { Text("Spend from it") }
+                }
+            }
+            item {
+                Block(Modifier.padding(bottom = 4.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth().clickable { nav.go("settle/$id") }.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                if (pool.closed) "Settlement" else "Event over? Finish and settle",
+                                style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium,
+                            )
+                            Text(
+                                if (pool.closed) "Summary, fair split and who gets money back"
+                                else "See the summary, split the costs fairly and close it",
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
             item { SectionTitle("People") }

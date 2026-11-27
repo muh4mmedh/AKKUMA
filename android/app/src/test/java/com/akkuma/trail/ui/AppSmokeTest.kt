@@ -142,6 +142,15 @@ open class AppSmokeTest {
         text("15,000.00 to pay").assertIsDisplayed()
         rule.onAllNodesWithText("Paid").assertCountEquals(2) // the "Paid 1 of 3" figure and Ravi's tick
         shot("15-collection")
+        // Settling: spent 8,000 split equally between 3 (2,666.67, 2,666.67, 2,666.66).
+        rule.onNodeWithText("Event over? Finish and settle").performClick()
+        wait("How to split what was spent")
+        text("Gets back 17,333.33").assertIsDisplayed()
+        text("Gets back 2,333.33").assertIsDisplayed()
+        rule.onNodeWithText("Pays 2,666.66").performScrollTo().assertIsDisplayed()
+        shot("17-settle")
+        back()
+        wait("of 60,000.00 expected")
         back()
 
         text("History").performClick()

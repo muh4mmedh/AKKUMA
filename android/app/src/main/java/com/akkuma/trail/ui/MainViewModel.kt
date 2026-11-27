@@ -195,6 +195,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val created = newPeople.map { repo.addPerson(it, pool.profileId) }
         repo.addPoolMembers(pool, people + created)
     }
+    /** Records the refunds of a settlement, one "Refunded" entry per person getting money back. */
+    fun recordRefunds(plan: com.akkuma.trail.domain.SettlementPlan) = viewModelScope.launch {
+        val pool = plan.summary.pool
+        val now = System.currentTimeMillis()
+        plan.refunds.forEach { line ->
+            repo.saveEntry(
+                Entry(
+                    type = EntryType.REFUNDED, amount = line.net, currency = state.value.home, rate = 1.0, homeAmount = line.net,
+                    date = now, personId = line.personId, poolId = pool.id, note = "Settle-up", profileId = pool.profileId,
+                ),
+            )
+        }
+        message.value = "Refunds recorded"
+    }
+
     fun savePoolMember(member: PoolMember) = viewModelScope.launch { repo.savePoolMember(member) }
     fun removePoolMember(id: Long) = viewModelScope.launch { repo.removePoolMember(id) }
     fun deletePool(id: Long, done: () -> Unit) = viewModelScope.launch {

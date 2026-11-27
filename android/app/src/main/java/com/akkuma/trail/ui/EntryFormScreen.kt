@@ -131,6 +131,7 @@ fun EntryFormScreen(state: UiState, vm: MainViewModel, nav: Nav, id: Long) {
                     EntryType.BORROWED -> "Money someone gave you, that you will pay back."
                     EntryType.PAID_BACK -> "You paying back what you borrowed."
                     EntryType.COLLECTED -> "Someone paying their share into a collection, like a trip fund. Nobody owes it back."
+                    EntryType.REFUNDED -> "Money you gave back to someone out of a collection, like their part of what was left over."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

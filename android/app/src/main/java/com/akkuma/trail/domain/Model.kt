@@ -18,13 +18,16 @@ enum class EntryType(val label: String, val balanceSign: Int, val personSign: In
     PAID_BACK("Paid back", -1, +1),
 
     /** Someone paying their share into a collection (a trip fund, a gift). Not a loan: nobody owes it back. */
-    COLLECTED("Collected", +1, 0);
+    COLLECTED("Collected", +1, 0),
+
+    /** Money handed back to someone out of a collection, such as their part of what was left over. */
+    REFUNDED("Refunded", -1, 0);
 
     /** Lent, got back, borrowed, paid back: changes what someone owes. */
     val isLoan: Boolean get() = personSign != 0
-    val needsPerson: Boolean get() = isLoan || this == COLLECTED
+    val needsPerson: Boolean get() = isLoan || needsPool
     val hasCategory: Boolean get() = this == INCOME || this == EXPENSE
-    val needsPool: Boolean get() = this == COLLECTED
+    val needsPool: Boolean get() = this == COLLECTED || this == REFUNDED
     val hasDueDate: Boolean get() = this == LENT || this == BORROWED
 }
 
@@ -89,6 +92,10 @@ data class Pool(
     val note: String = "",
     val createdAt: Long = 0,
     val closed: Boolean = false,
+    /** How the costs are shared when it is settled: "EQUAL" or "BY_SHARE" (see [SplitMode]). */
+    val split: String = "EQUAL",
+    /** Whether the organiser is one of the people the costs are shared between. */
+    val includeMe: Boolean = false,
 )
 
 /** A person taking part in a collection, and what they are asked to pay into it. */

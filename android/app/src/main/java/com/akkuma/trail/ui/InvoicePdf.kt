@@ -274,3 +274,125 @@ fun writeOwedPdf(report: com.akkuma.trail.domain.OwedReport, logoFile: File?, ou
     doc.close()
     logo?.recycle()
 }
+
+/**
+ * Writes a finished collection's summary as an A4 PDF: what was collected and spent, how the
+ * costs were split, each person's fair part and whether they get money back or still pay,
+ * and every expense paid from it.
+ */
+fun writeSettlementPdf(
+    plan: com.akkuma.trail.domain.SettlementPlan,
+    profile: com.akkuma.trail.domain.Profile,
+    names: Map<Long, String>,
+    spending: List<Pair<com.akkuma.trail.domain.Entry, String>>,
+    logoFile: File?,
+    out: File,
+) {
+    val accentColor = accent(profile.color).light.toArgb()
+    val cur = profile.homeCurrency
+    val logo = loadLogo(logoFile)
+    val doc = PdfDocument()
+    var pageNo = 0
+    lateinit var page: PdfDocument.Page
+    lateinit var c: Canvas
+    var y = 0f
+    fun newPage(): Float {
+        pageNo += 1
+        page = doc.startPage(PdfDocument.PageInfo.Builder(W.toInt(), H.toInt(), pageNo).create())
+        c = page.canvas
+        c.drawRect(0f, 0f, W, 8f, Paint().apply { color = accentColor })
+        return M
+    }
+    fun ensure(space: Float) {
+        if (y + space > BOTTOM) { doc.finishPage(page); y = newPage() + 10f }
+    }
+    fun heading(text: String) {
+        ensure(60f)
+        c.drawText(text.uppercase(), M, y, paint(9f, accentColor, bold = true))
+        y += 8f
+        c.drawLine(M, y, W - M, y, Paint().apply { color = accentColor; strokeWidth = 1.2f })
+    }
+
+    y = newPage() + 6f
+    var left = M
+    if (logo != null) {
+        val r = RectF(M, y, M + 52f, y + 52f)
+        c.save(); c.clipPath(Path().apply { addRoundRect(r, 12f, 12f, Path.Direction.CW) })
+        c.drawBitmap(logo, null, r, Paint(Paint.FILTER_BITMAP_FLAG)); c.restore()
+        left = M + 66f
+    }
+    c.drawText(plan.summary.pool.name, left, y + 22f, paint(20f, bold = true))
+    c.drawText("Final summary · ${profile.name} · ${formatDate(System.currentTimeMillis())}", left, y + 42f, paint(10f, MUTED))
+    y += 76f
+
+    // Three figures across the page.
+    val figures = listOf(
+        "COLLECTED" to formatAmount(plan.collected),
+        "SPENT" to formatAmount(plan.spent),
+        (if (plan.leftover >= 0) "LEFT OVER" else "SHORT BY") to formatAmount(abs(plan.leftover)),
+    )
+    val boxW = (W - 2 * M - 20f) / 3
+    figures.forEachIndexed { i, (label, value) ->
+        val x = M + i * (boxW + 10f)
+        val r = RectF(x, y, x + boxW, y + 54f)
+        c.drawRoundRect(r, 10f, 10f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (i == 2) accentColor else ZEBRA })
+        c.drawText(label, r.left + 14f, r.top + 20f, paint(8.5f, if (i == 2) 0xDDFFFFFF.toInt() else MUTED, bold = true))
+        c.drawText("$cur $value", r.left + 14f, r.top + 41f, paint(13.5f, if (i == 2) 0xFFFFFFFF.toInt() else INK, bold = true))
+    }
+    y += 84f
+
+    heading("How it was split")
+    y += 20f
+    val who = plan.lines.size
+    val how = plan.mode.explain + " Shared between $who ${if (who == 1) "person" else "people"}" +
+        (if (plan.includeMe) ", including the organiser." else ", not counting the organiser.")
+    wrap(how, paint(10f), W - 2 * M).forEach { c.drawText(it, M, y, paint(10f)); y += 14f }
+    y += 18f
+
+    heading("Each person")
+    y += 4f
+    val hp = paint(8.5f, MUTED, bold = true)
+    val cPaid = W - M - 230f; val cFair = W - M - 130f; val cRes = W - M - 10f
+    c.drawText("NAME", M + 10f, y + 16f, hp)
+    c.drawText("PUT IN", cPaid, y + 16f, paint(8.5f, MUTED, true, Paint.Align.RIGHT))
+    c.drawText("FAIR PART", cFair, y + 16f, paint(8.5f, MUTED, true, Paint.Align.RIGHT))
+    c.drawText("RESULT", cRes, y + 16f, paint(8.5f, MUTED, true, Paint.Align.RIGHT))
+    y += 24f
+    plan.lines.forEachIndexed { i, l ->
+        ensure(28f)
+        if (i % 2 == 0) c.drawRect(M, y, W - M, y + 28f, Paint().apply { color = ZEBRA })
+        val name = if (l.personId == null) "You (organiser)" else names[l.personId] ?: "Unknown"
+        c.drawText(name, M + 10f, y + 18f, paint(10.5f, bold = true))
+        c.drawText(formatAmount(l.paid), cPaid, y + 18f, paint(10f, align = Paint.Align.RIGHT))
+        c.drawText(formatAmount(l.fair), cFair, y + 18f, paint(10f, align = Paint.Align.RIGHT))
+        val (text, color) = when {
+            l.personId == null -> "—" to MUTED
+            l.net > 0 -> "Gets back ${formatAmount(l.net)}" to 0xFF0F7A4D.toInt()
+            l.net < 0 -> "Pays ${formatAmount(-l.net)}" to 0xFFB3352B.toInt()
+            else -> "Square" to MUTED
+        }
+        c.drawText(text, cRes, y + 18f, paint(10f, color, bold = true, align = Paint.Align.RIGHT))
+        y += 28f
+    }
+    y += 26f
+
+    if (spending.isNotEmpty()) {
+        heading("What was spent")
+        y += 6f
+        spending.forEachIndexed { i, (e, label) ->
+            ensure(24f)
+            if (i % 2 == 1) c.drawRect(M, y, W - M, y + 24f, Paint().apply { color = ZEBRA })
+            c.drawText(formatDate(e.date), M + 10f, y + 16f, paint(9.5f, MUTED))
+            c.drawText(label, M + 100f, y + 16f, paint(10f))
+            c.drawText(formatAmount(e.homeAmount), W - M - 10f, y + 16f, paint(10f, bold = true, align = Paint.Align.RIGHT))
+            y += 24f
+        }
+        c.drawLine(M, y, W - M, y, Paint().apply { color = RULE; strokeWidth = 1f })
+        y += 18f
+        c.drawText("Total spent  $cur ${formatAmount(plan.spent)}", W - M - 10f, y, paint(10.5f, bold = true, align = Paint.Align.RIGHT))
+    }
+    doc.finishPage(page)
+    out.outputStream().use { doc.writeTo(it) }
+    doc.close()
+    logo?.recycle()
+}
