@@ -7,4 +7,5 @@ laid out like the form the guest filled in, with chosen options highlighted.
 - Data comes from the trip form site's database through `https://travelfin-srilanka-trip.netlify.app/api/responses`.
 - Sign in with the `ADMIN_PASSWORD` environment variable set on the **travelfin-srilanka-trip** Netlify project.
   To change the password, edit that variable in Netlify and redeploy the form site.
+- Filter by form (Sri Lanka or Outbound) and by status. Each response shows which form it came from.
 - Status (new, contacted, quoted, booked, closed) is saved back to the database.

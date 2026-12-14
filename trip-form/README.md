@@ -1,4 +1,16 @@
-# Sri Lanka Trip Questionnaire · Travel Fin Global
+# Trip Questionnaires · Travel Fin Global
+
+The home page asks guests to choose one of two questionnaires:
+
+| Form | Key | Sections | Link straight to it |
+| --- | --- | --- | --- |
+| Visiting Sri Lanka (inbound tours) | `srilanka` | 10 | https://travelfin-srilanka-trip.netlify.app/?form=srilanka |
+| Travelling abroad (outbound tours) | `outbound` | 9 | https://travelfin-srilanka-trip.netlify.app/?form=outbound |
+
+Both forms live in `src.html` (`SL_SECTIONS` and `OB_SECTIONS`, configured in `FORMS`). Each saves its own draft
+on the guest's device, and every response is stored with its form key in the `form` column.
+Payment terms are required only on the Sri Lanka form; both forms require the name, an email or phone, and accepting the booking terms.
+
 
 A branded, multi-step version of the *Sri Lanka Trip Planning Questionnaire*, with all 10 sections
 from the original Word file. The landscape behind the form (sky, Sigiriya rock, a stupa and palms)
