@@ -1,0 +1,809 @@
+<title>Travel Fin Global · Trip Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Layout: a living Sri Lankan landscape (sky, Sigiriya rock, stupa, palms) that changes with each section, under one frosted card. */
+:root{
+  --navy:#16326A; --navy-2:#0E2250; --teal:#1FA08E; --teal-soft:#D8F3EE;
+  --ink:#0F1B33; --muted:#56657F; --line:#D6DEEA; --field:#F6F8FC;
+  --card:rgba(255,255,255,.88); --white:#fff; --danger:#C2412D;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono:"DM Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:#0E2250;color:var(--ink);font:16px/1.55 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* ---------- scene ---------- */
+.scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.sky{position:absolute;inset:0;transition:opacity 1.4s ease}
+.sky.b{opacity:0}
+.stars{position:absolute;inset:0 0 40% 0;opacity:0;transition:opacity 1.6s ease;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 9%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 44% 26%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 61% 12%,#fff 50%,transparent 51%),radial-gradient(2px 2px at 77% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 40%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 35% 44%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 69% 38%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 93% 46%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 52% 4%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 20% 58%,#fff 50%,transparent 51%)}
+.sun{position:absolute;left:72%;width:min(30vw,260px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);transition:top 1.6s cubic-bezier(.6,0,.2,1),background 1.4s ease,box-shadow 1.4s ease,left 1.6s cubic-bezier(.6,0,.2,1)}
+.cloud{position:absolute;height:60px;border-radius:60px;background:#fff;filter:blur(18px);transition:opacity 1.4s ease;animation:drift 70s linear infinite}
+.cloud.c1{top:14%;left:-30%;width:420px}
+.cloud.c2{top:30%;left:-40%;width:300px;animation-duration:95s;animation-delay:-40s}
+.cloud.c3{top:8%;left:-20%;width:240px;animation-duration:120s;animation-delay:-80s}
+@keyframes drift{to{transform:translateX(170vw)}}
+.land{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(46vh,420px)}
+.land path,.land g{transition:fill 1.4s ease,color 1.4s ease}
+.haze{position:absolute;inset:auto 0 0 0;height:30vh;background:linear-gradient(to top,rgba(14,34,80,.35),transparent)}
+
+/* ---------- shell ---------- */
+.wrap{position:relative;z-index:1;max-width:820px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{background:#fff;border-radius:22px;padding:12px 22px;box-shadow:0 10px 30px rgba(14,34,80,.18);display:flex;align-items:center}
+.brand img{height:46px;width:auto;display:block}
+.tag{font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(14,34,80,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+
+.card{background:var(--card);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(255,255,255,.7);border-radius:30px;box-shadow:0 30px 80px -20px rgba(14,34,80,.45);overflow:hidden}
+.card-in{padding:clamp(22px,4.5vw,44px)}
+
+/* flight progress */
+.flight{padding:18px clamp(22px,4.5vw,44px) 0;display:flex;align-items:center;gap:12px;font:500 11px/1 var(--f-mono);letter-spacing:.12em;color:var(--muted)}
+.track{position:relative;flex:1;height:24px}
+.track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:2px dashed #C3CEDF}
+.track .fill{position:absolute;left:0;top:50%;height:2px;margin-top:-1px;background:linear-gradient(90deg,var(--teal),var(--navy));width:0;transition:width .8s cubic-bezier(.6,0,.2,1);border-radius:2px}
+.track .plane{position:absolute;top:50%;left:0;width:24px;height:24px;margin:-12px 0 0 -12px;color:var(--navy);transition:left .8s cubic-bezier(.6,0,.2,1)}
+.flight b{color:var(--navy);font-weight:500}
+
+/* section pills */
+.nav{display:flex;gap:6px;overflow-x:auto;padding:16px clamp(22px,4.5vw,44px) 2px;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 13px/1 var(--f-body);color:var(--muted);cursor:pointer;display:flex;gap:7px;align-items:center;transition:all .2s}
+.nav button i{font:500 10px/1 var(--f-mono);font-style:normal;opacity:.7}
+.nav button.done{color:var(--teal);border-color:#A9E2D8;background:var(--teal-soft)}
+.nav button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.nav button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+
+/* step heading */
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--teal);display:flex;gap:10px;align-items:center}
+.eyebrow::after{content:"";height:2px;width:36px;background:var(--teal);border-radius:2px}
+h1,h2{font-family:var(--f-display);color:var(--navy);text-wrap:balance;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(34px,6.4vw,58px);line-height:1;font-weight:800}
+h2{font-size:clamp(28px,4.6vw,40px);line-height:1.05;font-weight:800}
+.lede{color:var(--muted);max-width:60ch;margin:0}
+.head{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+
+/* fields */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px 20px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field.full{grid-column:1/-1}
+.field>label,.field>.lbl{font-weight:600;font-size:15px;color:var(--ink)}
+.field .req{color:var(--teal)}
+.hint{font-size:13px;color:var(--muted);margin-top:-4px}
+.in{width:100%;border:1.5px solid var(--line);background:var(--field);border-radius:14px;padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;min-height:50px}
+.in:hover{border-color:#B8C6DB}
+.in:focus{border-color:var(--teal);background:#fff;box-shadow:0 0 0 4px rgba(31,160,142,.16)}
+textarea.in{min-height:104px;resize:vertical}
+select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 22px,calc(100% - 15px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:38px}
+.field.bad .in{border-color:var(--danger);box-shadow:0 0 0 4px rgba(194,65,45,.12)}
+.err{color:var(--danger);font-size:13px;font-weight:600}
+.avail{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:2px;font:500 10px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#8A5A00;background:#FFF3D6;border:1px solid #F3D9A0;border-radius:999px;padding:4px 8px;white-space:nowrap}
+.fnote{font-size:13px;color:#7A4B00;background:#FFF6E5;border-radius:10px;padding:8px 12px}
+.secnote{display:flex;flex-direction:column;gap:6px;padding:14px 18px;border-radius:16px;background:#FFF6E5;border:1px solid #F3D9A0;color:#5E3B00;font-size:14px;max-width:62ch}
+.secnote strong{font-family:var(--f-display);font-size:15px;color:#7A4B00}
+.terms{margin-top:22px;border:1.5px solid var(--navy);border-radius:20px;background:#fff;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.terms h3{margin:0;font:800 18px/1.2 var(--f-display);color:var(--navy)}
+.terms ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink)}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--teal-soft);cursor:pointer;font-weight:600;color:var(--navy)}
+.agree input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--navy);cursor:pointer}
+.terms.bad{border-color:var(--danger);box-shadow:0 0 0 4px rgba(194,65,45,.12)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 15px;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:transform .15s,background .2s,border-color .2s,color .2s}
+.chip:hover{border-color:var(--navy);transform:translateY(-1px)}
+.chip:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.chip svg{width:0;height:14px;transition:width .2s}
+.chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip[aria-pressed="true"] svg{width:14px}
+.chips.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:0;border:1.5px solid var(--line);border-radius:16px;padding:4px;background:var(--field)}
+.chips.seg .chip{border:0;border-radius:12px;justify-content:center;background:transparent;padding:11px 10px}
+.chips.seg .chip[aria-pressed="true"]{background:var(--navy);color:#fff;box-shadow:0 6px 16px -6px rgba(22,50,106,.6)}
+.chips.seg .chip:hover{transform:none}
+.other{margin-top:8px}
+
+.stepper{display:flex;align-items:center;gap:0;border:1.5px solid var(--line);border-radius:14px;background:var(--field);width:max-content;overflow:hidden}
+.stepper button{width:50px;height:50px;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--navy)}
+.stepper button:hover{background:#E9EEF6}
+.stepper button:focus-visible{outline:3px solid var(--teal);outline-offset:-3px}
+.stepper output{min-width:46px;text-align:center;font:800 22px/1 var(--f-display);color:var(--navy);font-variant-numeric:tabular-nums}
+.ages{display:flex;flex-wrap:wrap;gap:10px}
+.ages label{display:flex;flex-direction:column;gap:4px;font:500 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.ages select{width:104px}
+.money{display:grid;grid-template-columns:1fr 120px;gap:10px}
+.calc{display:flex;align-items:baseline;gap:10px;padding:13px 16px;border-radius:14px;background:var(--teal-soft);color:var(--navy);min-height:50px}
+.calc strong{font:800 22px/1 var(--f-display)}
+.calc span{color:var(--muted);font-size:14px}
+
+/* footer actions */
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:34px;padding-top:22px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:15px 26px;font:700 16px/1 var(--f-body);cursor:pointer;display:inline-flex;align-items:center;gap:10px;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn.primary{background:linear-gradient(120deg,var(--navy),#23519B);color:#fff;box-shadow:0 12px 26px -10px rgba(22,50,106,.8)}
+.btn.primary:hover{transform:translateY(-2px);background:linear-gradient(120deg,#1A3C7D,var(--teal))}
+.btn.ghost{background:transparent;color:var(--navy);padding-inline:6px}
+.btn.ghost:hover{color:var(--teal)}
+.btn svg{width:18px;height:18px}
+.saved{font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+
+/* intro */
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:34px;align-items:end}
+.intro p{margin:0}
+.facts{display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px}
+.facts div:last-child{border-bottom:0}
+.facts dt{color:var(--muted);margin:0}.facts dd{margin:0;font-weight:700;color:var(--navy);text-align:right}
+
+/* form chooser */
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.pick{display:flex;flex-direction:column;gap:14px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:22px;padding:22px;cursor:pointer;font:inherit;color:inherit;transition:border-color .2s,transform .2s,box-shadow .2s}
+.pick:hover,.pick:focus-visible{border-color:var(--teal);transform:translateY(-2px);box-shadow:0 14px 30px -18px rgba(15,40,80,.45);outline:none}
+.pick .eyebrow{margin:0}
+.pick h2{margin:0;font:800 clamp(22px,2.6vw,28px)/1.1 var(--f-display);color:var(--navy);letter-spacing:-.02em}
+.pick p{margin:0;color:var(--muted);font-size:15px;line-height:1.5}
+.pick ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pick li{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--navy);background:#EEF4F8;border-radius:999px;padding:7px 10px}
+.pick .go{margin-top:auto;display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--teal)}
+.pick .go svg{width:18px;height:18px}
+.pick .draft{font-size:13px;color:#7A4B00;background:#FFF6E5;border-radius:10px;padding:6px 10px;align-self:flex-start}
+
+/* review */
+.rev{display:flex;flex-direction:column;gap:14px}
+.rev section{border:1px solid var(--line);background:#fff;border-radius:20px;padding:18px 20px}
+.rev header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.rev h3{margin:0;font:800 18px/1.2 var(--f-display);color:var(--navy)}
+.rev h3 i{font:500 11px/1 var(--f-mono);font-style:normal;color:var(--teal);margin-right:8px;letter-spacing:.1em}
+.rev dl{margin:0;display:grid;grid-template-columns:minmax(140px,38%) 1fr;gap:6px 16px;font-size:14px}
+.rev dt{color:var(--muted)}.rev dd{margin:0;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.rev .none{color:var(--muted);font-size:14px;font-style:italic;margin:0}
+.link{background:none;border:0;color:var(--teal);font-weight:700;cursor:pointer;padding:4px}
+.note{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:#FFF6E5;color:#7A4B00;font-size:14px;margin-bottom:18px}
+
+/* done */
+.done-box{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.stamp{font:500 12px/1 var(--f-mono);letter-spacing:.16em;color:var(--navy);border:2px dashed var(--teal);border-radius:14px;padding:12px 16px;text-transform:uppercase;transform:rotate(-2deg)}
+.stamp b{color:var(--teal);font-weight:500}
+
+.pane{animation:rise .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:.0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.foot{color:rgba(255,255,255,.85);font-size:13px;text-align:center;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+
+@media (max-width:640px){
+  .grid,.intro,.choose{grid-template-columns:1fr}
+  .brand img{height:36px}
+  .brand{padding:10px 16px;border-radius:18px}
+  .rev dl{grid-template-columns:1fr;gap:2px}
+  .rev dd{margin-bottom:8px}
+  .btn{padding:14px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+<!--BODY-->
+<div class="scene" aria-hidden="true">
+  <div class="sky a" id="skyA"></div>
+  <div class="sky b" id="skyB"></div>
+  <div class="stars" id="stars"></div>
+  <div class="sun" id="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <svg class="land" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <symbol id="palm" viewBox="0 0 120 220">
+        <path d="M60 220 C 57 160, 68 100, 62 60" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+        <g fill="currentColor">
+          <path d="M62 60 C 40 40, 15 45, 0 64 C 20 52, 40 54, 62 60Z"/>
+          <path d="M62 60 C 85 38, 108 42, 120 62 C 100 52, 82 54, 62 60Z"/>
+          <path d="M62 60 C 50 30, 30 15, 10 18 C 30 26, 46 40, 62 60Z"/>
+          <path d="M62 60 C 72 28, 92 12, 114 16 C 94 24, 78 40, 62 60Z"/>
+          <path d="M62 60 C 58 32, 64 12, 72 0 C 70 20, 66 40, 62 60Z"/>
+          <path d="M62 60 C 45 62, 28 80, 20 104 C 34 86, 48 72, 62 60Z"/>
+          <path d="M62 60 C 80 64, 96 82, 102 104 C 88 86, 76 72, 62 60Z"/>
+        </g>
+      </symbol>
+    </defs>
+    <path id="far" d="M0 300 C 120 270 220 250 340 262 C 460 274 560 236 680 240 C 800 244 880 266 960 262 L 990 250 C 995 205 1000 178 1012 170 L 1098 168 C 1110 174 1118 205 1124 250 L 1150 262 C 1250 250 1340 240 1440 252 L1440 400 L0 400Z"/>
+    <g id="mid">
+      <path d="M0 330 C 100 300 200 296 280 302 L 300 302 C 302 262 328 238 360 238 C 392 238 418 262 420 302 L 440 302 C 560 312 680 286 800 290 C 920 294 1040 318 1160 306 C 1280 294 1360 290 1440 296 L1440 400 L0 400Z"/>
+      <path d="M350 240 h20 v-8 h-20z M355 232 L355 214 L360 192 L365 214 L365 232Z"/>
+    </g>
+    <g id="near">
+      <path d="M0 372 C 200 352 420 358 640 368 C 860 378 1100 354 1440 360 L1440 400 L0 400Z" fill="currentColor"/>
+      <use href="#palm" x="20" y="150" width="120" height="225"/>
+      <use href="#palm" x="120" y="210" width="90" height="165"/>
+      <use href="#palm" x="1240" y="130" width="130" height="240"/>
+      <use href="#palm" x="1350" y="196" width="95" height="170"/>
+    </g>
+  </svg>
+  <div class="haze"></div>
+</div>
+
+<main class="wrap">
+  <div class="top">
+    <div class="brand"><img src="__LOGO__" alt="Travel Fin Global" width="597" height="153"></div>
+    <span class="tag" id="tag">Travel Fin Global · Trip questionnaires</span>
+  </div>
+  <div class="card">
+    <div class="flight" id="flight" hidden>
+      <b>YOU</b>
+      <div class="track"><div class="fill" id="fill"></div>
+        <svg class="plane" id="plane" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg>
+      </div>
+      <b id="dest">CMB</b>
+    </div>
+    <nav class="nav" id="nav" aria-label="Sections" hidden></nav>
+    <form class="card-in" id="form" novalidate></form>
+  </div>
+  <p class="foot" id="foot">Travel Fin Global · Your answers help us design the right trip for you.</p>
+</main>
+
+<script>
+/* Responses are emailed via Web3Forms (key from web3forms.com; it is public by design).
+   Optional: also paste a Google Apps Script web-app URL to log responses in a Google Sheet. */
+const WEB3FORMS_KEY = "65c623bb-e325-4616-aaac-9e7229a64440";
+const SUBMIT_URL = "";
+/* Saves every response to the site's database (Netlify function). Leave empty to turn off. */
+const DB_URL = "/api/submit";
+
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const BACK  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+
+const AVAIL = '<span class="avail">Subject to availability</span>';
+const TERMS_SL = [
+  "Hotels, rooms, guides, vehicles and activities are subject to availability. If a first choice is unavailable, we'll offer the closest alternative.",
+  "Payment terms: 100% upfront, or 50% upfront and the remaining 50% on arrival, as selected in Budget and payment.",
+  "We accept bank transfer or cash only. No other payment methods are accepted.",
+];
+const LANGS = ["English","Chinese","Hindi","Russian","Arabic","French","German","Other"];
+
+/* Each section: sky gradient, sun colour + height, land colours (far, mid, near), stars, clouds */
+const SCENES = {
+  intro:  {sky:["#FFC9A3","#FFE7C7 45%","#9FD3F0"], sun:"#FFF1C9", sunY:44, far:"#7FA8C9", mid:"#3F7A8C", near:"#123A4A", stars:0, clouds:.55},
+  contact:{sky:["#8FD3FF","#D9F2FF 70%"], sun:"#FFF6D8", sunY:22, far:"#9CC8D9", mid:"#4FA38E", near:"#16594B", stars:0, clouds:.8},
+  dates:  {sky:["#FF9F7A","#FFD39A 55%","#FFE9C2"], sun:"#FFF0B5", sunY:52, far:"#D28A84", mid:"#8E4F6B", near:"#3B2140", stars:0, clouds:.45},
+  people: {sky:["#5FD3C8","#B7F0E6 65%"], sun:"#FFFBE0", sunY:18, far:"#8CC9C0", mid:"#2E9C83", near:"#0F5245", stars:0, clouds:.7},
+  visa:   {sky:["#3F7EE0","#8EC2FF 60%","#D6EBFF"], sun:"#FFFFFF", sunY:16, far:"#8DB1DE", mid:"#3D6CB0", near:"#15305F", stars:0, clouds:.9},
+  stay:   {sky:["#FDB7A0","#F7D6C9 40%","#6FA9D6"], sun:"#FFE5C7", sunY:58, far:"#7D9CC4", mid:"#3B6E9E", near:"#173A5C", stars:0, clouds:.4},
+  tour:   {sky:["#A6EBC0","#E3FADF 65%"], sun:"#FFF7C2", sunY:24, far:"#86C59D", mid:"#2E8A5A", near:"#0D4A30", stars:0, clouds:.6},
+  guide:  {sky:["#FFC86B","#FFE6A8 55%","#FFF3D6"], sun:"#FFFFFF", sunY:30, far:"#D6A55E", mid:"#B0672F", near:"#5A2A12", stars:0, clouds:.35},
+  food:   {sky:["#FF7E5F","#FEB47B 60%"], sun:"#FFE3A3", sunY:46, far:"#D1745A", mid:"#9C3B3B", near:"#4A1522", stars:0, clouds:.3},
+  budget: {sky:["#3BB7B0","#9BE7E0 65%"], sun:"#F5FFFC", sunY:20, far:"#6FB7B4", mid:"#1F7A7E", near:"#0B3D47", stars:0, clouds:.6},
+  other:  {sky:["#2B2770","#6A4FA3 55%","#F2A07B"], sun:"#FFD9A8", sunY:66, far:"#5E4E8F", mid:"#352A63", near:"#161233", stars:.6, clouds:.2},
+  review: {sky:["#0B1A40","#1E3A78 70%","#3A5BA0"], sun:"#F4F1FF", sunY:20, far:"#2E4B85", mid:"#1A2F5E", near:"#0A1530", stars:1, clouds:.1},
+};
+
+const SL_SECTIONS = [
+ {id:"contact", title:"Contact information", blurb:"Who we should talk to while we plan.", fields:[
+  {id:"name", label:"Lead traveller's full name", hint:"As shown on the passport", type:"text", req:true, auto:"name", ph:"e.g. Amelia Fernando"},
+  {id:"email", label:"Email address", type:"email", auto:"email", ph:"you@example.com"},
+  {id:"phone", label:"Phone / WhatsApp number", hint:"Include the country code", type:"tel", auto:"tel", ph:"+44 7700 900123"},
+  {id:"app", label:"Best app to reach you", type:"chips", opts:["WhatsApp","Viber","Telegram","WeChat","Phone call","Email"]},
+  {id:"residence", label:"Country and city of residence", type:"text", ph:"e.g. London, United Kingdom"},
+  {id:"leadPassport", label:"Which country's passport do you hold?", hint:"The lead traveller's passport", type:"text", ph:"e.g. United Kingdom"},
+  {id:"commLang", label:"Preferred language for communication", type:"chips", opts:LANGS, other:true, full:true, avail:true},
+ ]},
+ {id:"dates", title:"Travel dates", blurb:"Rough dates are fine. We can adjust once you see the plan.", fields:[
+  {id:"arrival", label:"Arrival date in Sri Lanka", type:"date"},
+  {id:"departure", label:"Departure date from Sri Lanka", type:"date"},
+  {id:"length", label:"Total days / nights", type:"calc", from:"arrival", to:"departure", full:true},
+  {id:"flexible", label:"Are the dates flexible?", type:"seg", opts:["Fixed","Flexible"]},
+  {id:"flexDays", label:"Flexible by how many days?", type:"stepper", min:1, max:30, def:3, when:s=>s.flexible==="Flexible"},
+  {id:"reason", label:"Reason for the trip", type:"chips", multi:true, opts:["Holiday","Honeymoon","Birthday","Anniversary","Family trip","Friends trip","Business + leisure","Other"], other:true, full:true},
+ ]},
+ {id:"people", title:"Travellers", blurb:"Tell us who's coming so we get vehicles and rooms right.", fields:[
+  {id:"adults", label:"Number of adults", type:"stepper", min:1, max:40, def:2},
+  {id:"children", label:"Number of children", type:"stepper", min:0, max:20, def:0},
+  {id:"ages", label:"Age of each child", type:"ages", of:"children", noun:"Child", choices:["Under 1",...Array.from({length:17}, (_, k) => String(k + 1))], full:true, when:s=>(s.children||0)>0},
+  {id:"mobility", label:"Any seniors (65+) or guests with limited mobility?", type:"chips", multi:true, opts:["Seniors 65+","Limited mobility","No"], full:true},
+  {id:"kit", label:"Do you need child seats, extra beds or baby cots?", type:"chips", multi:true, opts:["Child seats","Extra beds","Baby cots","None needed"], full:true, avail:true},
+ ]},
+ {id:"visa", title:"Visa & flights", blurb:"So we can line up airport transfers with your flights.", fields:[
+  {id:"nationality", label:"Passport nationality of all travellers", type:"text", ph:"e.g. British ×2, Indian ×1", full:true},
+  {id:"passport", label:"Passport validity", hint:"Sri Lanka requires 6+ months from arrival", type:"seg", opts:["6+ months","Less than 6","Not sure"], full:true},
+  {id:"eta", label:"Do you have a Sri Lanka visa / ETA already?", type:"seg", opts:["Yes","No","Need help"]},
+  {id:"booked", label:"Are flight tickets already booked?", type:"seg", opts:["Yes","No"]},
+  {id:"flights", label:"Flight numbers, arrival and departure times", type:"textarea", full:true, ph:"e.g. UL 504 arrives CMB 14 Feb, 06:40 · UL 503 departs 28 Feb, 21:25", when:s=>s.booked==="Yes"},
+  {id:"quoteFlights", label:"Should we arrange or quote flights for you?", type:"seg", opts:["Yes, please","No, thanks"], full:true, when:s=>s.booked!=="Yes"},
+ ]},
+ {id:"stay", title:"Accommodation", avail:true, blurb:"Pick everything that appeals. Mixing styles across the trip is common.",
+  note:"We'll do our best to book the hotels and rooms you prefer, but nothing is guaranteed until it's confirmed. If a first choice is unavailable, we'll offer you the closest alternative.", fields:[
+  {id:"hotel", label:"Hotel category", type:"chips", multi:true, opts:["5-star","4-star","3-star","Boutique","Villa","Budget"], full:true, avail:true},
+  {id:"areas", label:"Preferred locations", type:"chips", multi:true, opts:["Beach","Hill country","Cities","Wildlife","Cultural triangle"], full:true, avail:true},
+  {id:"rooms", label:"Room type and number of rooms", type:"text", ph:"e.g. 2 double rooms + 1 twin", full:true, avail:true},
+  {id:"requests", label:"Special requests", type:"chips", multi:true, opts:["Sea view","Pool","Connecting rooms","Ground floor","Honeymoon set-up","Other"], other:true, full:true, avail:true},
+ ]},
+ {id:"tour", title:"Tour & activities", blurb:"The fun part. Choose as many as you like.", fields:[
+  {id:"places", label:"Places you want to visit", type:"chips", multi:true, opts:["Sigiriya","Dambulla","Kandy","Nuwara Eliya","Ella","Yala","Udawalawe","Galle","Mirissa","Bentota","Trincomalee","Arugam Bay","Anuradhapura","Polonnaruwa","Colombo","Jaffna","Suggest a route for me"], full:true},
+  {id:"interests", label:"Interests", type:"chips", multi:true, opts:["Culture","Nature","Safari","Beaches","Shopping","Adventure","Wellness & Ayurveda","Food"], full:true},
+  {id:"pace", label:"Preferred pace", type:"seg", opts:["Relaxed","Moderate","Busy"], full:true},
+  {id:"activities", label:"Activities you want", type:"chips", multi:true, opts:["Whale watching","Kandy–Ella train ride","Hot air balloon","Cooking class","Tea factory visit","Surfing","Snorkelling","White-water rafting","Other"], other:true, full:true, avail:true},
+  {id:"transfer", label:"Airport pick-up and drop-off?", type:"chips", opts:["Both","Pick-up only","Drop-off only","Not needed"]},
+  {id:"transport", label:"Preferred transport", type:"chips", opts:["Private car","Van","Minibus","Not sure"], avail:true},
+ ]},
+ {id:"guide", title:"Guide & language", blurb:"Sri Lanka's licensed guides speak many languages.", fields:[
+  {id:"needGuide", label:"Do you need a guide for the full tour?", type:"seg", opts:["Full tour","Selected days","No guide"], full:true},
+  {id:"guideLang", label:"Preferred guide language", type:"chips", opts:LANGS, other:true, full:true, when:s=>s.needGuide!=="No guide", avail:true},
+  {id:"setup", label:"Driver-guide, or a separate guide and driver?", hint:"A driver-guide is one person who drives and guides", type:"seg", opts:["Driver-guide","Separate guide + driver","Not sure"], full:true, avail:true},
+ ]},
+ {id:"food", title:"Food & health", blurb:"Helps us brief hotels and restaurants before you arrive.", fields:[
+  {id:"cuisine", label:"Food preferences", type:"chips", multi:true, opts:["Local Sri Lankan","Western","Asian","Halal","Kosher","Vegetarian","Vegan"], full:true},
+  {id:"spice", label:"Spice tolerance", type:"seg", opts:["Mild","Medium","Hot"], full:true},
+  {id:"allergies", label:"Food allergies", type:"text", ph:"e.g. peanuts, shellfish (leave blank if none)", full:true},
+  {id:"medical", label:"Medical conditions or medication we should know about", type:"textarea", full:true},
+  {id:"kidsDiet", label:"Special dietary needs for children", type:"text", full:true, when:s=>(s.children||0)>0},
+ ]},
+ {id:"budget", title:"Budget and payment", blurb:"An honest range lets us suggest the right hotels from the start.", fields:[
+  {id:"amount", label:"Total trip budget, excluding flights", type:"money"},
+  {id:"basis", label:"Is that per person or for the whole group?", type:"seg", opts:["Per person","Whole group"]},
+  {id:"included", label:"What should be included?", type:"chips", multi:true, opts:["Hotels","Meals","Transport","Guide","Entry fees","Activities"], full:true},
+  {id:"payTerms", label:"Payment terms", type:"seg", req:true, opts:["100% upfront","50% upfront, 50% on arrival"], full:true},
+  {id:"payment", label:"Payment method", type:"seg", opts:["Bank transfer","Cash"], full:true, note:"We accept bank transfer or cash only. No other payment methods are accepted."},
+ ]},
+ {id:"other", title:"Anything else", blurb:"Last one. Then you can check everything before sending.", fields:[
+  {id:"occasion", label:"Special occasions during the trip", type:"text", ph:"e.g. Our 10th anniversary on 20 Feb", full:true},
+  {id:"heard", label:"How did you hear about us?", type:"chips", opts:["Google","Instagram","Facebook","TikTok","Friend or family","Travel agent","Returning guest","Other"], other:true, full:true},
+  {id:"notes", label:"Anything else you would like us to know?", type:"textarea", full:true},
+ ]},
+];
+
+/* ---------- outbound tours form ---------- */
+const OB_TERMS = [
+  "Flights, hotels, rooms, tours and transfers are subject to availability. Prices are confirmed only once booked. If a first choice is unavailable, we'll offer the closest alternative.",
+  "Visa decisions are made by the embassy or immigration authority. We can help with the application, but we can't guarantee approval.",
+  "Passports must be valid for at least 6 months after the return date.",
+];
+const OB_SECTIONS = [
+ {id:"contact", scene:"contact", title:"Traveller details", blurb:"Who's travelling, and how we can reach you.", fields:[
+  {id:"name", label:"Full name", hint:"As shown on the passport", type:"text", req:true, auto:"name", ph:"e.g. Amelia Fernando"},
+  {id:"phone", label:"Phone / WhatsApp number", hint:"Include the country code", type:"tel", auto:"tel", ph:"+94 77 123 4567"},
+  {id:"email", label:"Email address", type:"email", auto:"email", ph:"you@example.com"},
+  {id:"group", label:"Who is travelling together?", type:"chips", opts:["Family","Friends","Couple","Corporate","Solo","Other"], other:true, full:true},
+  {id:"adults", label:"Number of adults", type:"stepper", min:1, max:40, def:2},
+  {id:"children", label:"Children (2 to 11 years)", type:"stepper", min:0, max:20, def:0},
+  {id:"childAges", label:"Age of each child", type:"ages", of:"children", noun:"Child", choices:["2","3","4","5","6","7","8","9","10","11"], full:true, when:s=>(s.children||0)>0},
+  {id:"infants", label:"Infants (under 2 years)", type:"stepper", min:0, max:10, def:0},
+  {id:"infantAges", label:"Age of each infant", type:"ages", of:"infants", noun:"Infant", choices:["Under 6 months","6 to 11 months","1 year"], full:true, when:s=>(s.infants||0)>0},
+ ]},
+ {id:"visa", scene:"visa", title:"Passport & visa", blurb:"So we know early whether a visa needs to be arranged.", fields:[
+  {id:"nationality", label:"Nationality", hint:"Of every traveller, if different", type:"text", ph:"e.g. Sri Lankan ×3, British ×1", full:true},
+  {id:"passportExpiry", label:"Passport expiry date", hint:"Must be valid for 6+ months after you return", type:"date"},
+  {id:"hasVisa", label:"Do you hold a valid visa for the destination?", type:"seg", opts:["Yes","No","Not required","Not sure"]},
+  {id:"visaHistory", label:"Previous visa refusals, or past travel to this country", type:"textarea", ph:"e.g. Visited Dubai in 2023. No refusals.", full:true},
+  {id:"visaHelp", label:"Do you need visa assistance from us?", type:"seg", opts:["Yes, please","No, thanks"], full:true},
+ ]},
+ {id:"dates", scene:"dates", title:"Trip basics", blurb:"Rough plans are fine. We can adjust once you see the options.", fields:[
+  {id:"destinations", label:"Destination(s) you want to visit", type:"text", ph:"e.g. Dubai and Abu Dhabi", full:true},
+  {id:"startDate", label:"Preferred departure date", type:"date"},
+  {id:"endDate", label:"Preferred return date", type:"date"},
+  {id:"length", label:"Trip length", type:"calc", from:"startDate", to:"endDate", full:true},
+  {id:"flexible", label:"Are the dates exact or flexible?", type:"seg", opts:["Exact","Flexible"]},
+  {id:"flexDays", label:"Flexible by how many days?", type:"stepper", min:1, max:30, def:3, when:s=>s.flexible==="Flexible"},
+  {id:"fromCity", label:"Departure city / airport", type:"text", ph:"e.g. Colombo (CMB)"},
+  {id:"purpose", label:"Purpose of the trip", type:"chips", multi:true, opts:["Holiday","Honeymoon","Family","Business","Religious","Medical","Other"], other:true, full:true},
+ ]},
+ {id:"budget", scene:"budget", title:"Budget", blurb:"An honest range lets us suggest the right options from the start.", fields:[
+  {id:"amount", label:"Budget", type:"money", cur:"LKR"},
+  {id:"basis", label:"Is that per person or for the whole group?", type:"seg", opts:["Per person","Whole group"]},
+  {id:"inclFlights", label:"Does this budget include flights?", type:"seg", opts:["Yes","No"]},
+  {id:"payment", label:"Preferred payment method", type:"seg", opts:["Bank transfer","Cash","Card","Other"], other:true, full:true},
+ ]},
+ {id:"flights", scene:"stay", title:"Flights", avail:true, blurb:"We can book flights, or plan around ones you already have.", fields:[
+  {id:"needFlights", label:"Do you need flights booked by us?", type:"seg", opts:["Yes, please","No, thanks"], full:true},
+  {id:"cabin", label:"Class", type:"seg", opts:["Economy","Premium economy","Business","First"], full:true, when:s=>s.needFlights!=="No, thanks"},
+  {id:"airline", label:"Preferred airline or baggage needs", type:"textarea", ph:"e.g. Emirates or SriLankan. 2 × 30 kg checked bags each.", full:true, when:s=>s.needFlights!=="No, thanks"},
+ ]},
+ {id:"stay", scene:"people", title:"Accommodation", avail:true, blurb:"Pick everything that appeals.",
+  note:"We'll do our best to book the hotels and rooms you prefer, but nothing is guaranteed until it's confirmed. If a first choice is unavailable, we'll offer you the closest alternative.", fields:[
+  {id:"hotel", label:"Hotel star rating", type:"chips", multi:true, opts:["5-star","4-star","3-star","Apartment","Budget"], full:true, avail:true},
+  {id:"rooms", label:"Room type and number of rooms", type:"text", ph:"e.g. 2 double rooms + 1 twin", full:true, avail:true},
+  {id:"meals", label:"Meal plan", type:"chips", opts:["Room only","Breakfast only","Half board","Full board","All inclusive"], full:true},
+  {id:"location", label:"Preferred location", type:"chips", multi:true, opts:["City centre","Near attractions","Beachfront","Other"], other:true, full:true, avail:true},
+ ]},
+ {id:"tour", scene:"tour", title:"Activities & preferences", blurb:"The fun part. Choose as many as you like.", fields:[
+  {id:"interests", label:"Interests", type:"chips", multi:true, opts:["Sightseeing","Shopping","Adventure","Nature","Theme parks","Other"], other:true, full:true},
+  {id:"tourType", label:"Private tour or group tour?", type:"seg", opts:["Private","Group","Not sure"], full:true},
+  {id:"transport", label:"Transport needs", type:"chips", multi:true, opts:["Airport transfers","Private car","Local tours","None needed"], full:true, avail:true},
+ ]},
+ {id:"special", scene:"food", title:"Special requirements", blurb:"Helps us brief hotels, airlines and guides before you go.", fields:[
+  {id:"medical", label:"Medical conditions or mobility concerns", type:"textarea", full:true},
+  {id:"diet", label:"Dietary needs", type:"text", ph:"e.g. Halal, vegetarian, nut allergy (leave blank if none)", full:true},
+  {id:"occasion", label:"Special occasions during the trip", type:"chips", multi:true, opts:["Honeymoon","Birthday","Anniversary","None","Other"], other:true, full:true},
+ ]},
+ {id:"extras", scene:"other", title:"Extras", blurb:"Last one. Then you can check everything before sending.", fields:[
+  {id:"forex", label:"Would you like help with forex or a SIM card / eSIM?", type:"chips", multi:true, opts:["Forex","SIM card / eSIM","Neither"], full:true},
+  {id:"heard", label:"How did you hear about us?", type:"chips", opts:["Google","Instagram","Facebook","TikTok","Friend or family","Travel agent","Returning guest","Other"], other:true, full:true},
+  {id:"contactWay", label:"Best way to contact you", type:"chips", opts:["WhatsApp","Phone call","Email","Viber"]},
+  {id:"contactTime", label:"Best time to contact you", type:"chips", opts:["Morning","Afternoon","Evening","Any time"]},
+  {id:"notes", label:"Anything else you would like us to know?", type:"textarea", full:true},
+ ]},
+];
+
+const FORMS = {
+  srilanka: {key:"srilanka", sections:SL_SECTIONS, terms:TERMS_SL, draft:"tfg-srilanka-draft", payTerms:true, dateKey:"arrival",
+    name:"Sri Lanka Trip Questionnaire", tag:"Sri Lanka · Trip questionnaire", dest:"CMB", eyebrow:"Ayubowan",
+    title:"Visiting Sri Lanka", blurb:"For guests coming to Sri Lanka. Tell us your dates, travellers and interests, and we'll design your island tour.",
+    chips:["10 sections","About 6 minutes"],
+    foot:"Travel Fin Global · Your answers help us design the right Sri Lanka itinerary.",
+    reviewNote:"Tap Edit on any section to change it. Blank answers are fine, except payment terms.",
+    subject:"New Sri Lanka trip questionnaire",
+    thanks:"We look forward to welcoming you to Sri Lanka. Our team will review your answers and come back with a first itinerary idea."},
+  outbound: {key:"outbound", sections:OB_SECTIONS, terms:OB_TERMS, draft:"tfg-outbound-draft", payTerms:false, dateKey:"startDate",
+    name:"Outbound Tour Questionnaire", tag:"Outbound tours · Trip questionnaire", dest:"ABROAD", eyebrow:"Outbound tours",
+    title:"Travelling abroad", blurb:"Planning a trip overseas? Tell us where you want to go, and we'll handle the flights, hotels, visas and tours.",
+    chips:["9 sections","About 5 minutes"],
+    foot:"Travel Fin Global · Your answers help us plan the right trip abroad for you.",
+    reviewNote:"Tap Edit on any section to change it. Blank answers are fine.",
+    subject:"New outbound tour questionnaire",
+    thanks:"Thank you for planning your trip with us. Our team will review your answers and come back with options and a quote."},
+};
+
+/* ---------- state ---------- */
+let FORM = null, SECTIONS = [], TERMS = [], LAST = 0, KEY = "";
+let S = {};
+function loadDraft(key) {
+  try { return JSON.parse(localStorage.getItem(FORMS[key].draft) || "{}") || {}; } catch (e) { return {}; }
+}
+function stepperDefaults() {
+  SECTIONS.forEach(sec => sec.fields.forEach(f => { if (f.type === "stepper" && S[f.id] == null && f.id !== "flexDays") S[f.id] = f.def; }));
+}
+function setForm(key) {
+  FORM = FORMS[key]; SECTIONS = FORM.sections; TERMS = FORM.terms; LAST = SECTIONS.length + 1; KEY = FORM.draft;
+  S = loadDraft(key);
+  stepperDefaults();
+  if (key === "srilanka" && S.payment && !["Bank transfer","Cash"].includes(S.payment)) delete S.payment;
+  try { localStorage.setItem("tfg-form", key); } catch (e) {}
+}
+function hasDraft(key) {
+  const d = loadDraft(key);
+  return !!(d.name || d.email || d.phone);
+}
+let step = 0; // 0 choose a form, 1..n sections, n+1 review, n+2 done
+let savedTimer;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  const el = document.getElementById("saved");
+  if (el) { el.textContent = "Draft saved"; clearTimeout(savedTimer); savedTimer = setTimeout(() => el.textContent = "", 1600); }
+}
+
+/* ---------- scene ---------- */
+let skyFront = "A";
+function setScene(name) {
+  const s = SCENES[name]; if (!s) return;
+  const grad = `linear-gradient(180deg, ${s.sky.join(", ")})`;
+  const a = document.getElementById("skyA"), b = document.getElementById("skyB");
+  const next = skyFront === "A" ? b : a, cur = skyFront === "A" ? a : b;
+  next.style.background = grad; next.style.opacity = 1; cur.style.opacity = 0;
+  skyFront = skyFront === "A" ? "B" : "A";
+  const sun = document.getElementById("sun");
+  sun.style.top = s.sunY + "%";
+  sun.style.background = `radial-gradient(circle, ${s.sun} 0 38%, transparent 70%)`;
+  sun.style.boxShadow = `0 0 120px 40px ${s.sun}55`;
+  document.getElementById("far").style.fill = s.far;
+  document.getElementById("mid").style.fill = s.mid;
+  document.getElementById("near").style.color = s.near;
+  document.getElementById("near").style.fill = s.near;
+  document.getElementById("stars").style.opacity = s.stars;
+  document.querySelectorAll(".cloud").forEach(c => c.style.opacity = s.clouds);
+  document.body.style.background = s.near;
+}
+
+/* ---------- helpers ---------- */
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const visible = f => !f.when || f.when(S);
+function nightsText(f) {
+  const a = S[f.from], b = S[f.to];
+  if (!a || !b) return null;
+  const n = Math.round((new Date(b) - new Date(a)) / 864e5);
+  if (!(n > 0)) return null;
+  return `${n + 1} days / ${n} nights`;
+}
+function fmt(f) {
+  const v = S[f.id];
+  if (f.type === "calc") return nightsText(f) || "";
+  if (f.type === "ages") {
+    const n = S[f.of] || 0, a = S[f.id] || [];
+    return Array.from({length:n}, (_, i) => `${f.noun} ${i+1}: ${a[i] != null && a[i] !== "" ? a[i] : "?"}`).join(", ");
+  }
+  if (f.type === "money") return v ? `${v} ${S[f.id + "_cur"] || f.cur || "USD"}` : "";
+  if (f.type === "stepper") return String(v == null ? f.def : v);
+  let out = Array.isArray(v) ? v.slice() : (v ? [v] : []);
+  if (f.other && S[f.id + "_other"]) out = out.map(x => x === "Other" ? `Other: ${S[f.id + "_other"]}` : x);
+  return out.join(", ");
+}
+
+/* ---------- render a field ---------- */
+function renderField(f) {
+  const id = "f-" + f.id;
+  const tail = `${f.req ? ' <span class="req">*</span>' : ""}${f.avail ? AVAIL : ""}`;
+  const lab = `<label for="${id}">${esc(f.label)}${tail}</label>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}`;
+  const grpLab = `<span class="lbl" id="${id}-l">${esc(f.label)}${tail}</span>${f.hint ? `<span class="hint">${esc(f.hint)}</span>` : ""}`;
+  const v = S[f.id];
+  let ctl = "";
+  switch (f.type) {
+    case "text": case "email": case "tel": case "date":
+      ctl = lab + `<input class="in" id="${id}" data-k="${f.id}" type="${f.type}" ${f.auto ? `autocomplete="${f.auto}"` : ""} placeholder="${esc(f.ph || "")}" value="${esc(v || "")}">`; break;
+    case "textarea":
+      ctl = lab + `<textarea class="in" id="${id}" data-k="${f.id}" placeholder="${esc(f.ph || "")}">${esc(v || "")}</textarea>`; break;
+    case "chips": case "seg": {
+      const sel = Array.isArray(v) ? v : (v ? [v] : []);
+      ctl = grpLab + `<div class="chips ${f.type === "seg" ? "seg" : ""}" role="group" aria-labelledby="${id}-l">` +
+        f.opts.map(o => `<button type="button" class="chip" data-k="${f.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}">${CHECK}${esc(o)}</button>`).join("") + `</div>`;
+      if (f.other) ctl += `<input class="in other" id="${id}-other" data-k="${f.id}_other" placeholder="Please specify" value="${esc(S[f.id + "_other"] || "")}" ${sel.includes("Other") ? "" : "hidden"}>`;
+      break;
+    }
+    case "stepper": {
+      const val = v == null ? f.def : v;
+      ctl = grpLab + `<div class="stepper" role="group" aria-labelledby="${id}-l"><button type="button" data-step="-1" data-k="${f.id}" aria-label="Decrease">−</button><output id="${id}" aria-live="polite">${val}</output><button type="button" data-step="1" data-k="${f.id}" aria-label="Increase">+</button></div>`;
+      break;
+    }
+    case "ages": {
+      const n = S[f.of] || 0, a = S[f.id] || [];
+      const opts = i => `<option value="">Age</option>` + f.choices.map(c => `<option${String(a[i])===c?" selected":""}>${esc(c)}</option>`).join("");
+      ctl = grpLab + `<div class="ages">` + Array.from({length:n}, (_, i) => `<label>${esc(f.noun)} ${i+1}<select class="in" id="${id}-${i}" data-age="${i}" data-list="${f.id}">${opts(i)}</select></label>`).join("") + `</div>`;
+      break;
+    }
+    case "calc": {
+      const t = nightsText(f);
+      ctl = grpLab + `<div class="calc" id="${id}" aria-live="polite">${t ? `<strong>${t.split(" / ")[0]}</strong><span>${t.split(" / ")[1]} · worked out from your dates</span>` : `<span>Pick both dates and we'll count the days and nights.</span>`}</div>`;
+      break;
+    }
+    case "money": {
+      const curs = ["USD","EUR","GBP","AUD","CAD","INR","CNY","RUB","AED","LKR"];
+      const cur = S[f.id + "_cur"] || f.cur || "USD";
+      ctl = lab + `<div class="money"><input class="in" id="${id}" data-k="${f.id}" type="text" inputmode="decimal" placeholder="e.g. 4,500" value="${esc(v || "")}"><select class="in" id="${id}-cur" data-k="${f.id}_cur" aria-label="Currency">${curs.map(c => `<option${c===cur?" selected":""}>${c}</option>`).join("")}</select></div>`;
+      break;
+    }
+  }
+  if (f.note) ctl += `<span class="fnote">${esc(f.note)}</span>`;
+  return `<div class="field ${f.full ? "full" : ""}" data-f="${f.id}" ${visible(f) ? "" : "hidden"}>${ctl}</div>`;
+}
+
+/* ---------- render a step ---------- */
+const form = document.getElementById("form");
+function render(focus) {
+  const nav = document.getElementById("nav"), flight = document.getElementById("flight");
+  if (!FORM) step = 0;
+  nav.hidden = flight.hidden = step === 0 || step === LAST + 1;
+  document.getElementById("tag").textContent = step === 0 || !FORM ? "Travel Fin Global · Trip questionnaires" : FORM.tag;
+  document.getElementById("foot").textContent = step === 0 || !FORM ? "Travel Fin Global · Your answers help us design the right trip for you." : FORM.foot;
+  if (FORM) document.getElementById("dest").textContent = FORM.dest;
+  const sceneName = step === 0 ? "intro" : step <= SECTIONS.length ? (SECTIONS[step-1].scene || SECTIONS[step-1].id) : "review";
+  setScene(step === LAST + 1 ? "review" : sceneName);
+
+  const pct = Math.min(100, Math.max(0, (step - 1) / SECTIONS.length * 100));
+  document.getElementById("fill").style.width = pct + "%";
+  document.getElementById("plane").style.left = pct + "%";
+
+  nav.innerHTML = SECTIONS.map((s, i) => `<button type="button" data-go="${i+1}" class="${step === i+1 ? "on" : step > i+1 ? "done" : ""}" ${step === i+1 ? 'aria-current="step"' : ""}><i>${String(i+1).padStart(2,"0")}</i>${esc(s.title.split(" & ")[0])}</button>`).join("");
+  const onBtn = nav.querySelector(".on"); if (onBtn) onBtn.scrollIntoView({block:"nearest", inline:"center"});
+
+  let html = "";
+  if (step === 0) {
+    const card = f => `<button type="button" class="pick" data-form="${f.key}">
+        <span class="eyebrow">${esc(f.eyebrow)}</span><h2>${esc(f.title)}</h2><p>${esc(f.blurb)}</p>
+        <ul>${f.chips.map(c => `<li>${esc(c)}</li>`).join("")}<li>Saved as you type</li></ul>
+        ${hasDraft(f.key) ? `<span class="draft">You have answers saved on this device. Pick up where you left off.</span>` : ""}
+        <span class="go">Start this form ${ARROW}</span></button>`;
+    html = `<div class="pane"><div class="head" style="margin:0">
+        <span class="eyebrow">Welcome</span>
+        <h1>Your next trip starts here.</h1>
+        <p class="lede">Thank you for your inquiry! Choose the questionnaire that fits your trip. Answer what you can and skip the rest. We'll use it to design the right trip for you and everyone travelling with you.</p>
+      </div>
+      <div class="choose">${card(FORMS.srilanka)}${card(FORMS.outbound)}</div></div>`;
+  } else if (step <= SECTIONS.length) {
+    const sec = SECTIONS[step-1];
+    html = `<div class="pane"><div class="head"><span class="eyebrow">Section ${String(step).padStart(2,"0")} of ${SECTIONS.length}</span><h2>${esc(sec.title)}${sec.avail ? AVAIL : ""}</h2><p class="lede">${esc(sec.blurb)}</p>${sec.note ? `<div class="secnote"><strong>Please note</strong>${esc(sec.note)}</div>` : ""}</div>
+      <div class="grid">${sec.fields.map(renderField).join("")}</div>
+      <div class="actions"><button type="button" class="btn ghost" data-prev>${BACK} Back</button><span class="saved" id="saved" aria-live="polite"></span>
+      <button type="button" class="btn primary" data-next>${step === SECTIONS.length ? "Review answers" : "Next"} ${ARROW}</button></div></div>`;
+  } else if (step === LAST) {
+    html = `<div class="pane"><div class="head"><span class="eyebrow">Final check</span><h2>Everything look right?</h2><p class="lede">${esc(FORM.reviewNote)}</p></div>
+      ${(WEB3FORMS_KEY || SUBMIT_URL) ? "" : `<div class="note">This copy of the form isn't connected to a response sheet yet, so answers stay on this device. You can still copy them at the end.</div>`}
+      <div class="rev">${SECTIONS.map((sec, i) => {
+        const rows = sec.fields.filter(visible).map(f => [f.label, fmt(f)]).filter(r => r[1]);
+        return `<section><header><h3><i>${String(i+1).padStart(2,"0")}</i>${esc(sec.title)}</h3><button type="button" class="link" data-go="${i+1}">Edit</button></header>${rows.length ? `<dl>${rows.map(r => `<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>` : `<p class="none">Nothing filled in yet</p>`}</section>`;
+      }).join("")}</div>
+      <div class="terms" id="terms"><h3>Booking terms</h3><ul>${TERMS.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+        <label class="agree" for="f-agree"><input type="checkbox" id="f-agree" ${S.agree ? "checked" : ""}> I have read and accept these booking terms.</label></div>
+      <div class="actions"><button type="button" class="btn ghost" data-prev>${BACK} Back</button><button type="submit" class="btn primary" id="send">Send to Travel Fin ${ARROW}</button></div></div>`;
+  } else {
+    html = `<div class="pane done-box"><span class="eyebrow">Received</span><h1>Thank you, ${esc((S.name || "traveller").split(" ")[0])}!</h1>
+      <p class="lede">${esc(FORM.thanks)}</p>
+      <div class="stamp">Ref <b>${esc(S._ref || "")}</b> · ${new Date().toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn primary" id="copy">Copy my answers</button><button type="button" class="btn ghost" id="restart">Back to the start</button></div>
+      <textarea class="in" id="copybox" readonly hidden style="width:100%;min-height:180px"></textarea></div>`;
+  }
+  form.innerHTML = html;
+  if (focus) { const h = form.querySelector("h1,h2"); if (h) { h.setAttribute("tabindex","-1"); h.focus({preventScroll:true}); } window.scrollTo({top:0, behavior:"smooth"}); }
+}
+
+function refreshConditional() {
+  if (step < 1 || step > SECTIONS.length) return;
+  SECTIONS[step-1].fields.forEach(f => {
+    const el = form.querySelector(`[data-f="${f.id}"]`); if (!el) return;
+    const show = visible(f);
+    if (show && el.hidden) { el.outerHTML = renderField(f); }
+    else el.hidden = !show;
+  });
+}
+function rerenderField(id) {
+  const sec = SECTIONS[step-1]; const f = sec && sec.fields.find(x => x.id === id);
+  const el = form.querySelector(`[data-f="${id}"]`);
+  if (f && el) el.outerHTML = renderField(f);
+}
+
+/* ---------- events ---------- */
+form.addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.age != null) { const k = t.dataset.list; S[k] = S[k] || []; S[k][+t.dataset.age] = t.value; save(); return; }
+  if (!t.dataset.k) return;
+  S[t.dataset.k] = t.value;
+  const fld = t.closest(".field"); if (fld && fld.classList.contains("bad")) { fld.classList.remove("bad"); const er = fld.querySelector(".err"); if (er) er.remove(); }
+  const calc = SECTIONS[step-1] && SECTIONS[step-1].fields.find(f => f.type === "calc" && (f.from === t.dataset.k || f.to === t.dataset.k));
+  if (calc) {
+    if (t.dataset.k === calc.from) { const d = form.querySelector("#f-" + calc.to); if (d) d.min = t.value; }
+    rerenderField(calc.id);
+  }
+  save();
+});
+document.addEventListener("click", e => {
+  const pick = e.target.closest("[data-form]");
+  if (pick) { setForm(pick.dataset.form); step = 1; render(true); return; }
+  const chip = e.target.closest(".chip");
+  if (chip && form.contains(chip)) {
+    const k = chip.dataset.k, val = chip.dataset.v;
+    const f = SECTIONS[step-1].fields.find(x => x.id === k);
+    if (f.multi) {
+      let arr = Array.isArray(S[k]) ? S[k] : [];
+      const exclusive = ["No","None needed","None","Neither","Suggest a route for me"];
+      if (arr.includes(val)) arr = arr.filter(x => x !== val);
+      else arr = exclusive.includes(val) ? [val] : arr.filter(x => !exclusive.includes(x)).concat(val);
+      S[k] = arr;
+      chip.parentElement.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", arr.includes(c.dataset.v)));
+    } else {
+      S[k] = S[k] === val ? "" : val;
+      chip.parentElement.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.v === S[k]));
+    }
+    const other = form.querySelector(`#f-${k}-other`);
+    if (other) { const on = f.multi ? S[k].includes("Other") : S[k] === "Other"; other.hidden = !on; if (on) other.focus(); }
+    const fld = chip.closest(".field"); if (fld) { fld.classList.remove("bad"); const er = fld.querySelector(".err"); if (er) er.remove(); }
+    refreshConditional(); save(); return;
+  }
+  const st = e.target.closest("[data-step]");
+  if (st) {
+    const k = st.dataset.k, f = SECTIONS[step-1].fields.find(x => x.id === k);
+    const cur = S[k] == null ? f.def : S[k];
+    S[k] = Math.max(f.min, Math.min(f.max, cur + +st.dataset.step));
+    form.querySelector("#f-" + k).textContent = S[k];
+    SECTIONS[step-1].fields.filter(x => x.type === "ages" && x.of === k).forEach(x => rerenderField(x.id));
+    refreshConditional();
+    save(); return;
+  }
+  const go = e.target.closest("[data-go]");
+  if (go) { step = +go.dataset.go; render(true); return; }
+  if (e.target.closest("[data-next]")) { if (validate()) { step = Math.min(LAST, step + 1); render(true); } return; }
+  if (e.target.closest("[data-prev]")) { step = Math.max(0, step - 1); render(true); return; }
+  if (e.target.closest("#copy")) { copyAnswers(); return; }
+  if (e.target.closest("#restart")) { S = {}; stepperDefaults(); save(); step = 0; render(true); return; }
+});
+form.addEventListener("change", e => {
+  const t = e.target;
+  if (t.id === "f-agree") { S.agree = t.checked; const b = document.getElementById("terms"); b.classList.remove("bad"); const er = form.querySelector(".terms-err"); if (er) er.remove(); save(); return; }
+  if (t.dataset.age != null) { const k = t.dataset.list; S[k] = S[k] || []; S[k][+t.dataset.age] = t.value; save(); }
+  else if (t.tagName === "SELECT" && t.dataset.k) { S[t.dataset.k] = t.value; save(); }
+});
+
+function flag(id, msg) {
+  const el = form.querySelector(`[data-f="${id}"]`); if (!el) return;
+  el.classList.add("bad");
+  if (!el.querySelector(".err")) el.insertAdjacentHTML("beforeend", `<span class="err">${esc(msg)}</span>`);
+}
+function validate() {
+  if (step < 1 || step > SECTIONS.length) return true;
+  let ok = true;
+  SECTIONS[step-1].fields.filter(f => f.req && visible(f) && (f.type === "seg" || f.type === "chips")).forEach(f => {
+    const v = S[f.id]; if (!(Array.isArray(v) ? v.length : v)) { flag(f.id, f.id === "payTerms" ? "Choose how you'd like to pay: 100% upfront, or 50% upfront and 50% on arrival." : "Please choose an option."); ok = false; }
+  });
+  if (!ok) { const b = form.querySelector(".bad"); if (b) b.scrollIntoView({block:"center", behavior:"smooth"}); }
+  if (step !== 1) return ok;
+  if (!(S.name || "").trim()) { flag("name", "Add the lead traveller's name so we know who to address."); ok = false; }
+  const em = (S.email || "").trim(), ph = (S.phone || "").trim();
+  if (!em && !ph) { flag("email", "Add an email or a phone number so we can reach you."); ok = false; }
+  else if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { flag("email", "That email looks incomplete. Check for a missing @ or domain."); ok = false; }
+  if (!ok) { const b = form.querySelector(".bad .in"); if (b) b.focus(); }
+  return ok;
+}
+
+function answerPairs() {
+  const out = [];
+  SECTIONS.forEach(sec => sec.fields.filter(visible).forEach(f => out.push([`${sec.title} · ${f.label}`, fmt(f)])));
+  out.push(["Booking terms accepted", S.agree ? `Yes, ${S.agreedAt || new Date().toISOString()}` : "No"]);
+  out.push(["Booking terms shown", TERMS.join(" | ")]);
+  return out;
+}
+function dbFields() {
+  const out = [];
+  SECTIONS.forEach((sec, i) => sec.fields.filter(visible).forEach(f => {
+    const v = S[f.id];
+    out.push({section: sec.title, sectionNo: i + 1, sectionAvail: !!sec.avail, id: f.id, label: f.label, type: f.type,
+      opts: f.opts || null, multi: !!f.multi, avail: !!f.avail, required: !!f.req,
+      selected: f.opts ? (Array.isArray(v) ? v : (v ? [v] : [])) : null,
+      other: f.other ? (S[f.id + "_other"] || "") : "", value: fmt(f)});
+  }));
+  out.push({section: "Booking terms", sectionNo: SECTIONS.length + 1, id: "terms", label: "Booking terms", type: "terms",
+    opts: TERMS, value: S.agree ? `Accepted ${S.agreedAt}` : "Not accepted", selected: S.agree ? TERMS : []});
+  return out;
+}
+function summaryText() {
+  let t = `${FORM.name} · Ref ${S._ref || ""}\n`;
+  SECTIONS.forEach((sec, i) => {
+    const rows = sec.fields.filter(visible).map(f => [f.label, fmt(f)]).filter(r => r[1]);
+    if (!rows.length) return;
+    t += `\n${i+1}. ${sec.title}\n` + rows.map(r => `- ${r[0]}: ${r[1]}`).join("\n") + "\n";
+  });
+  if (S.agree) t += `\nBooking terms accepted: Yes, ${S.agreedAt || ""}\n`;
+  return t;
+}
+function copyAnswers() {
+  const txt = summaryText(), box = document.getElementById("copybox"), btn = document.getElementById("copy");
+  const fallback = () => { box.hidden = false; box.value = txt; box.focus(); box.select(); btn.textContent = "Selected. Press Ctrl/⌘ + C"; };
+  try { navigator.clipboard.writeText(txt).then(() => { btn.textContent = "Copied"; }, fallback); } catch (e) { fallback(); }
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (step !== LAST) return;
+  const btn = document.getElementById("send");
+  const prevErr = form.querySelector(".terms-err"); if (prevErr) prevErr.remove();
+  const block = msg => { const n = document.createElement("p"); n.className = "err terms-err"; n.textContent = msg; btn.parentElement.before(n); };
+  if (FORM.payTerms && !S.payTerms) { block("Choose your payment terms in Budget and payment before sending."); return; }
+  if (!S.agree) { document.getElementById("terms").classList.add("bad"); document.getElementById("f-agree").focus(); block("Tick the box to accept the booking terms before sending."); return; }
+  S.agreedAt = new Date().toISOString();
+  S._ref = "TFG-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+  if (WEB3FORMS_KEY || SUBMIT_URL || DB_URL) {
+    btn.disabled = true; btn.textContent = "Sending…";
+    const pairs = answerPairs();
+    const jobs = [];
+    if (DB_URL) jobs.push(fetch(DB_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({
+      form:FORM.key, ref:S._ref, name:S.name, email:S.email, phone:S.phone, arrival:S[FORM.dateKey], paymentTerms:S.payTerms,
+      termsAcceptedAt:S.agreedAt, fields:dbFields()})}).then(r => { if (!r.ok) throw new Error("db " + r.status); }));
+    if (WEB3FORMS_KEY) {
+      const body = {
+        access_key: WEB3FORMS_KEY,
+        subject: `${FORM.subject} · ${S.name || "Guest"} · ${S._ref}`,
+        from_name: "Travel Fin Global trip form",
+        Reference: S._ref,
+        Form: FORM.name,
+      };
+      if (S.email) { body.email = S.email; body.replyto = S.email; }
+      pairs.forEach(([q, v]) => { if (v) body[q] = v; });
+      jobs.push(fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"}, body:JSON.stringify(body)})
+        .then(async res => { const j = await res.json().catch(() => ({})); if (!res.ok || j.success === false) throw new Error(j.message || "email failed"); }));
+    }
+    if (SUBMIT_URL) jobs.push(fetch(SUBMIT_URL, {method:"POST", mode:"no-cors", body:new URLSearchParams({payload: JSON.stringify({ref:S._ref, answers:pairs})})}));
+    const results = await Promise.allSettled(jobs);
+    if (!results.some(r => r.status === "fulfilled")) {
+      btn.disabled = false; btn.innerHTML = `Try sending again ${ARROW}`;
+      const old = form.querySelector(".send-err"); if (old) old.remove();
+      const n = document.createElement("p"); n.className = "err send-err"; n.textContent = "We couldn't send your answers. Check your connection and try again; everything you typed is still here.";
+      btn.parentElement.after(n); return;
+    }
+  }
+  save(); step = LAST + 1; render(true);
+});
+
+const linked = new URLSearchParams(location.search).get("form");
+if (FORMS[linked]) { setForm(linked); step = 1; }
+render(false);
+</script>
