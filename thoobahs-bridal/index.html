@@ -165,6 +165,17 @@ body.open #menu span:last-child{transform:translateY(-3px) rotate(-45deg)}
 .tile.gone{display:none}
 @media(hover:none){.tile .cap{opacity:1;transform:none;font-size:18px}}
 
+.home{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:22px;align-items:center;margin:0 0 40px;padding:26px 28px;border:1px solid var(--line);border-radius:16px;background:rgba(200,164,106,.08)}
+.home>svg{width:44px;height:44px;color:var(--gdl)}
+.home h3{margin:0;font:italic 400 30px var(--serif);color:var(--gdl)}
+.home p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+@media(max-width:760px){.home{grid-template-columns:minmax(0,1fr)}}
+.homeline{display:flex;gap:12px;align-items:flex-start;margin:18px 0 0;padding:14px 18px;border-left:2px solid var(--gd);background:rgba(200,164,106,.08);border-radius:0 10px 10px 0}
+.homeline svg{flex:none;width:24px;height:24px;color:var(--gdl);margin-top:2px}
+.pcredit{margin-top:22px;font-size:15px;letter-spacing:.04em;color:var(--mute)}
+.pcredit b{font-weight:500;color:inherit;letter-spacing:.08em;text-transform:uppercase}
+.fcon a{color:inherit}
+
 /* lightbox */
 #lb{position:fixed;inset:0;z-index:80;background:rgba(9,6,6,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
 #lb.on{opacity:1;pointer-events:auto}
@@ -253,7 +264,7 @@ textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gd)}
 form .btn{grid-column:1/-1;justify-self:start}
 #sent{grid-column:1/-1;font-size:15px;color:var(--gdl);min-height:1.4em}
-.contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px;border-top:1px solid var(--line);padding-top:30px}
+.contacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px;border-top:1px solid var(--line);padding-top:30px}
 .contacts a,.contacts div{text-decoration:none;display:grid;gap:2px}
 .contacts span{font-size:13px;color:var(--mute)}
 .contacts b{font:500 20px var(--serif);overflow-wrap:anywhere}
@@ -340,7 +351,7 @@ footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
         <p class="sign">Thoobah</p>
         <ul class="facts">
           <li>Bridal &amp; beauty salon</li>
-          <li>Home and venue visits</li>
+          <li>We come to you, for every service</li>
           <li>Hijab and saree friendly styling</li>
         </ul>
         <p class="note">Sample text. Replace with the artist's own story.</p>
@@ -355,6 +366,7 @@ footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
       <div><p class="kick rv">Services</p><h2 class="rv d1">Looks for every part of the celebration</h2></div>
       <p class="lead rv d2" style="max-width:40ch">From the engagement to the homecoming, each look is planned around your outfit and the light you'll be photographed in.</p>
     </div>
+    <div class="home rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><div><h3>We come to you</h3><p>Every service is done at your home or venue, by appointment. That covers bridal makeup and also the smaller things, like a facial.</p></div><a class="btn wa-link" href="#book" target="_blank" rel="noopener">Book on WhatsApp</a></div>
     <ul class="svlist" id="svlist"></ul>
     <p class="note">Service list is a sample. Swap in the salon's real services.</p>
   </div>
@@ -363,11 +375,11 @@ footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
 <section class="band cream" id="portfolio">
   <div class="wrap">
     <div class="ghead">
-      <div><p class="kick rv">Portfolio</p><h2 class="rv d1">Recent brides &amp; looks</h2></div>
+      <div><p class="kick rv">Portfolio</p><h2 class="rv d1">Recent brides &amp; looks</h2><p class="lead rv d2" style="margin-top:14px;max-width:46ch">Three looks: a white Kandyan bride by the lake, a red lehenga in the city, and a gold saree in the studio. All makeup by Thoobah.</p></div>
       <div class="tabs rv d2" role="group" aria-label="Filter portfolio" id="tabs"></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="note">Sample photos from Unsplash, credited in CREDITS.md. Replace with the artist's own work.</p>
+    <p class="pcredit">Photography: <b>Sharp Photography</b></p>
   </div>
 </section>
 
@@ -437,21 +449,22 @@ footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
       <p class="kick rv">Book your date</p>
       <h2 class="rv d1">Tell us about your day</h2>
       <p class="lead rv d2" style="margin-top:20px">Fill this in and it opens WhatsApp with your details ready to send. Popular dates fill up early in the wedding season.</p>
+      <p class="homeline rv d2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span><b>We come to you.</b> Every service, from bridal makeup to a facial, is done at your home or venue by appointment.</span></p>
       <form id="form" class="rv d2" novalidate>
         <label>Your name<input id="f-name" name="name" autocomplete="name" required></label>
         <label>Event date<input id="f-date" name="date" type="date"></label>
-        <label>Event<select id="f-event" name="event"><option>Bridal</option><option>Engagement</option><option>Homecoming</option><option>Nikah</option><option>Party glam</option><option>Pre-shoot</option></select></label>
+        <label>Event<select id="f-event" name="event"><option>Bridal</option><option>Engagement</option><option>Homecoming</option><option>Nikah</option><option>Party glam</option><option>Pre-shoot</option><option>Facial / beauty care</option></select></label>
         <label>Venue or area<input id="f-venue" name="venue" placeholder="Colombo, Kandy, Galle..."></label>
         <label class="full">Anything else<textarea id="f-msg" name="msg" placeholder="Outfit colour, number of people, timings"></textarea></label>
         <button class="btn" type="submit">Send on WhatsApp</button>
         <p id="sent" role="status"></p>
       </form>
       <div class="contacts rv">
-        <a class="wa-link" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><b data-s="phone">070 000 0000</b></a>
+        <a class="wa-link" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><b data-s="phone">077 078 4286</b></a>
+        <a class="wa-link2" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><b data-s="phone2">074 083 4286</b></a>
         <a id="ig" href="https://www.instagram.com/thoobahs_bridalbeauty/" target="_blank" rel="noopener"><span>Instagram</span><b>@<span data-s="instagram" style="font:inherit;color:inherit">thoobahs_bridalbeauty</span></b></a>
-        <div><span>Studio</span><b data-s="address">Your salon address</b></div>
+        <div><span>Facebook</span><b data-s="facebook">Thoobahs bridal beauty</b></div>
       </div>
-      <p class="note">Phone number and address are placeholders.</p>
     </div>
   </div>
 </section>
@@ -460,7 +473,8 @@ footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
 <footer>
   <div class="wrap">
     <div><p class="ft" data-s="name">Thoobah's Bridal Beauty</p><p>Luxury redefined · Elegance &amp; precision · Beauty, reimagined</p></div>
-    <p>© <span id="yr">2026</span> <span data-s="name">Thoobah's Bridal Beauty</span>. Photos: Unsplash (see credits).</p>
+    <p class="fcon"><a class="wa-link" href="#" target="_blank" rel="noopener">WhatsApp <span data-s="phone">077 078 4286</span></a> · <a class="wa-link2" href="#" target="_blank" rel="noopener"><span data-s="phone2">074 083 4286</span></a> · <a class="iglink" href="https://www.instagram.com/thoobahs_bridalbeauty/" target="_blank" rel="noopener">Instagram</a> · Facebook: <span data-s="facebook">Thoobahs bridal beauty</span></p>
+    <p>© <span id="yr">2026</span> <span data-s="name">Thoobah's Bridal Beauty</span>. Portfolio photography: Sharp Photography. Other images: Unsplash (see credits).</p>
   </div>
 </footer>
 
@@ -483,10 +497,12 @@ footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
 const SITE = {
   name: "Thoobah's Bridal Beauty",
   city: "· Sri Lanka",                 // e.g. "· Colombo, Sri Lanka"
-  whatsapp: "94700000000",              // placeholder: country code + number, no + or spaces
-  phone: "070 000 0000",                // placeholder
-  instagram: "thoobahs_bridalbeauty",   // from the salon's Instagram
-  address: "Your salon address"         // placeholder
+  whatsapp: "94770784286",              // main WhatsApp: country code + number, no + or spaces
+  phone: "077 078 4286",
+  whatsapp2: "94740834286",             // second WhatsApp number
+  phone2: "074 083 4286",
+  instagram: "thoobahs_bridalbeauty",
+  facebook: "Thoobahs bridal beauty"    // page name; add the page link once it's known
 };
 
 const SERVICES = [
@@ -496,25 +512,78 @@ const SERVICES = [
   ["Nikah & Mehendi","Elegant looks that sit beautifully with hijab styling, henna and traditional jewellery.","Bride","bridal-nose-ring"],
   ["Party glam","Guest, bridesmaid and evening looks, from soft glam to full drama.","Guests","party-pink"],
   ["Hair, hijab & saree draping","Hair styling, hijab styling and saree draping so the whole look comes together.","Add-on","sari-skg"],
-  ["Pre-shoot makeup","Camera-ready makeup for pre-wedding and editorial shoots, indoors or outdoors.","Shoots","sari-red-gold"]
+  ["Pre-shoot makeup","Camera-ready makeup for pre-wedding and editorial shoots, indoors or outdoors.","Shoots","sari-red-gold"],
+  ["Facials & beauty care","Facials and everyday beauty care, done at your home by appointment.","At home","blush-apply"]
 ];
 
 const PHOTOS = [
-  ["bridal-red-henna","Bridal","Red and gold bridal",720,1080],
-  ["party-pink","Party","Evening glam",720,1082],
-  ["bridal-red-white","Homecoming","Ivory and wine",720,997],
-  ["red-flower","Engagement","Roses and red",720,900],
-  ["bridal-faizan-1","Bridal","Classic bridal",720,1080],
-  ["smiling-jewelry","Engagement","Gold and blush",720,1079],
-  ["bridal-nose-ring","Bridal","Statement nath",720,1082],
-  ["attire-monu","Homecoming","Soft glam",720,1080],
-  ["sari-skg","Bridal","Traditional bridal",720,1080],
-  ["lashes","Party","Fresh and luminous",720,1080],
-  ["red-rose","Engagement","Romantic finish",720,847],
-  ["bridal-red-gold","Bridal","Heritage bridal",720,1082],
-  ["sari-red-gold","Homecoming","Golden hour",720,1080],
-  ["bridal-gold-2","Party","Defined eyes",720,1082],
-  ["bridal-faizan-2","Bridal","Henna and gold",720,1080]
+  ["sharp-010d6839","Kandyan white","Lakeside boardwalk",720,480],
+  ["sharp-02ad3b90","Red lehenga","Velvet dupatta",720,1081],
+  ["sharp-014a2340","Gold saree","Gold saree in black and white",720,1081],
+  ["sharp-014377f6","Kandyan white","Bouquet on the bridge",720,1081],
+  ["sharp-14eaab77","Red lehenga","Red lehenga at the shutters",720,1081],
+  ["sharp-0cb0e2c9","Gold saree","By the round window",720,1081],
+  ["sharp-02b1d2b1","Kandyan white","Under the gazebo",720,1081],
+  ["sharp-17afea95","Red lehenga","Lehenga twirl",720,1081],
+  ["sharp-20832d90","Gold saree","Gold under the lantern",720,1081],
+  ["sharp-0b0d1a77","Kandyan white","Golden hour silhouette",720,1081],
+  ["sharp-1ec8ad9c","Red lehenga","Arcades and pigeons",720,1081],
+  ["sharp-3d63186b","Gold saree","Mirror and gold",720,1081],
+  ["sharp-0dbb0235","Kandyan white","Gazebo pause",720,1079],
+  ["sharp-2963dbf4","Red lehenga","Lattice and lehenga",720,1081],
+  ["sharp-51fcc228","Gold saree","Green wall, gold saree",720,1081],
+  ["sharp-17ea53b2","Kandyan white","Sunset staircase",720,1081],
+  ["sharp-427ee65d","Red lehenga","Brick pillar portrait",720,1081],
+  ["sharp-5dad7c37","Gold saree","Gold bangles close-up",720,1081],
+  ["sharp-28ddb27b","Kandyan white","Kandyan bride, sunset",720,1079],
+  ["sharp-53de139d","Red lehenga","Lehenga in motion",720,1081],
+  ["sharp-7b3ac841","Gold saree","Resting in gold",720,1081],
+  ["sharp-2b1f4f7d","Kandyan white","Lakeside deck",720,1079],
+  ["sharp-5d731819","Red lehenga","Under the arch",720,1081],
+  ["sharp-97a8c05e","Gold saree","Canopy portrait",720,1081],
+  ["sharp-2f5e59c8","Kandyan white","Boardwalk walk",720,1079],
+  ["sharp-ae57410e","Red lehenga","Dupatta flight",720,1081],
+  ["sharp-a5de380f","Gold saree","Under the canopy",720,1018],
+  ["sharp-3265a515","Kandyan white","Among the trees",720,1081],
+  ["sharp-be65eaae","Red lehenga","Gold and velvet",720,1081],
+  ["sharp-ce07b132","Gold saree","Green and gold",720,1081],
+  ["sharp-4d299d5a","Kandyan white","Lily pond",720,1081],
+  ["sharp-ea3defb3","Red lehenga","Styled with elegance",720,1081],
+  ["sharp-db8514be","Gold saree","On the bench",720,1081],
+  ["sharp-5c2b5455","Kandyan white","Boardwalk at dusk",720,1079],
+  ["sharp-166efafb","Red lehenga","Lehenga details",720,896],
+  ["sharp-dd44554b","Gold saree","Mirror smile",720,1081],
+  ["sharp-6cffcddb","Kandyan white","Beneath the staircase",720,1081],
+  ["sharp-59e18b2b","Red lehenga","Lehenga film strip",720,896],
+  ["sharp-309155dc","Gold saree","Gold saree story",720,1081],
+  ["sharp-7fd7f4c9","Kandyan white","Garden bench",720,1079],
+  ["sharp-6025e797","Red lehenga","Every detail shines",720,896],
+  ["sharp-42fa6849","Gold saree","Gold saree set",720,1018],
+  ["sharp-9d71d4f9","Kandyan white","Jasmine and lace",720,1081],
+  ["sharp-64dbdd53","Red lehenga","Heritage lehenga",720,896],
+  ["sharp-4d028538","Gold saree","By the vanity mirror",720,1079],
+  ["sharp-c27fb472","Kandyan white","Pond at sunset",720,1081],
+  ["sharp-8e18c87b","Red lehenga","Lehenga in three",720,896],
+  ["sharp-5cee8e3d","Gold saree","Smile and silhouette",720,943],
+  ["sharp-c5692fe1","Kandyan white","Gazebo rail",720,1079],
+  ["sharp-9fe42655","Red lehenga","Velvet frame",720,896],
+  ["sharp-930836ed","Gold saree","Gold saree moments",720,1018],
+  ["sharp-d21a56db","Kandyan white","Garden glow",720,1081],
+  ["sharp-aacd384c","Red lehenga","Red lehenga set",720,896],
+  ["sharp-a23772d2","Gold saree","Shadows and gold",720,1081],
+  ["sharp-13639fb0","Kandyan white","Boardwalk diptych",720,710],
+  ["sharp-e7738315","Red lehenga","Lehenga from every side",720,896],
+  ["sharp-a55683b6","Gold saree","Canopy set",720,1018],
+  ["sharp-14d0a6db","Kandyan white","Lake triptych",720,814],
+  ["sharp-ec8e443e","Red lehenga","Veil in motion",720,896],
+  ["sharp-acf73e6b","Gold saree","Framed in gold",720,1081],
+  ["sharp-72b682a7","Kandyan white","Gazebo series",720,974],
+  ["sharp-be8bb3b4","Gold saree","Gold saree pair",720,1018],
+  ["sharp-78357990","Kandyan white","Watchtower and lake",720,1079],
+  ["sharp-c444051b","Gold saree","Wrapped in gold",720,929],
+  ["sharp-7d7690d4","Kandyan white","Bouquet and lace",720,807],
+  ["sharp-e966c6b5","Gold saree","Wrapped in golden light",720,1018],
+  ["sharp-b805a51a","Kandyan white","Kandyan bride series",720,962]
 ];
 
 const PACKAGES = [
@@ -532,7 +601,7 @@ const REVIEWS = [
 
 const FAQS = [
   ["How early should I book?","Wedding season dates go first, so most brides book three to six months ahead. Send your date on WhatsApp to check."],
-  ["Do you travel to the venue?","Yes, for home and venue visits. A travel fee may apply outside Colombo."],
+  ["Do you come to my home?","Yes. We come to your home or venue for every service, from bridal makeup to a facial. Just book an appointment on WhatsApp."],
   ["Is a trial included?","A trial is included in the Luxe Bridal package and can be added to any other package."],
   ["How do I confirm my date?","A deposit holds your date. The balance is settled on or before the event day."]
 ];
@@ -548,10 +617,12 @@ $$("[data-s]").forEach(el => { const v = SITE[el.dataset.s]; if (v != null) el.t
 document.title = SITE.name;
 $("#ig").href = "https://www.instagram.com/" + SITE.instagram + "/";
 $$(".wa-link").forEach(a => { a.href = wa("Hi " + SITE.name + ", I'd like to enquire about bridal makeup."); });
+$$(".wa-link2").forEach(a => { a.href = "https://wa.me/" + SITE.whatsapp2 + "?text=" + encodeURIComponent("Hi " + SITE.name + ", I'd like to enquire about bridal makeup."); });
+$$(".iglink").forEach(a => { a.href = "https://www.instagram.com/" + SITE.instagram + "/"; });
 $("#yr").textContent = new Date().getFullYear();
 
 /* marquee */
-const mq = ["Bridal","Engagement","Homecoming","Nikah","Mehendi","Party glam","Pre-shoot","Saree draping","Hijab styling"];
+const mq = ["Bridal","Engagement","Homecoming","Nikah","Mehendi","Party glam","Pre-shoot","Facials","We come to you","Saree draping","Hijab styling"];
 const half = mq.map(w => "<span>" + w + "</span>").join("");
 $("#marq").innerHTML = half + half;
 
@@ -592,7 +663,7 @@ const show = i => {
   cur = (i + shown.length) % shown.length;
   const p = PHOTOS[shown[cur]];
   lbimg.classList.add("swap");
-  setTimeout(() => { lbimg.onload = () => lbimg.classList.remove("swap"); lbimg.src = src(p[0], 1); lbimg.alt = p[2]; $("#lbcap").textContent = p[2] + " · " + p[1] + "  (" + (cur + 1) + "/" + shown.length + ")"; }, reduce ? 0 : 180);
+  setTimeout(() => { lbimg.onload = () => lbimg.classList.remove("swap"); lbimg.src = src(p[0], 1); lbimg.alt = p[2]; $("#lbcap").textContent = p[2] + " · " + p[1] + " · Photo: Sharp Photography  (" + (cur + 1) + "/" + shown.length + ")"; }, reduce ? 0 : 180);
 };
 const open = i => { last = document.activeElement; lb.classList.add("on"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; show(shown.indexOf(i)); $("#lbx").focus(); };
 const close = () => { lb.classList.remove("on"); lb.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; if (last) last.focus(); };

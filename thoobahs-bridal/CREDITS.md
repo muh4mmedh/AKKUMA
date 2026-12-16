@@ -1,7 +1,20 @@
 # Photo credits
 
-All photos are free to use under the Unsplash License (free for commercial use, no permission needed): https://unsplash.com/license
+## Portfolio gallery: Sharp Photography
+
+The 67 portfolio photos (`assets/sharp-*.webp` and `assets/sharp-*-sm.webp`) are by **Sharp Photography**. The bridal makeup in them is Thoobah's work.
+
+- They are used here pending the photographer's permission, with the SHARP PHOTOGRAPHY watermark left as it is (not removed, cropped or covered).
+- The site shows the credit "Photography: Sharp Photography" under the gallery, in the photo viewer and in the footer.
+- Once the deal is confirmed and the photographer agrees, replace these with clean copies from the photographer, keeping the same file names (or update `PHOTOS` in index.html).
+- Do not publish the site publicly until the photographer's permission is in place.
+- Originals as received are in `sharp-photos-incoming/` (not part of the site). Byte-identical and visually identical repeats were dropped. The 3 minute video (IMG_74749.mp4, about 16 MB) is not on the site because it is too heavy for the page.
+
+## Other images: Unsplash
+
+The remaining photos (hero, about, services, booking) are free to use under the Unsplash License (free for commercial use, no permission needed): https://unsplash.com/license
 They are samples only. Replace them with the artist's own work before launch.
+The files below are no longer in the portfolio gallery but some are still used in the hero, about, services and booking sections.
 
 | File | Photographer | Source page |
 |---|---|---|
