@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ark Devs</title>
+<meta name="claude:search" content="A one-page website for Ark Devs, a small software studio that makes developer tools and builds software for businesses. Visitors can type commands into a working terminal in the hero to browse products, or switch the whole page into plain markdown for AI agents. Monochrome dot matrix look: black and white only, headings in a dot matrix typeface, dot grid textures, product cards with small drawings of each app, client work, contact. A company homepage or landing page.">
+<meta name="description" content="Ark Devs is a small software studio in Colombo, Sri Lanka. We make developer tools like ArkMax and ArkSQL, and build software for businesses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Doto:wght@500..900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="alternate" type="text/plain" href="llms.txt" title="Ark Devs for AI agents">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);--ink:light-dark(#000000,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);
+--band:#000000;--onb:#ffffff;--bmute:#b8b8b8;--deep:#000000;
+--sun:#ffffff;--line:light-dark(#e0e0e0,#2a2a2a);--panel:light-dark(#f3f3f3,#111111);
+--term:#0c0c0c;--tink:#e8e8e8;--tmute:#8a8a8a;--dots:light-dark(rgba(0,0,0,.1),rgba(255,255,255,.09));
+--dot:"Doto","Archivo",monospace;
+--sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid #8a8a8a;outline-offset:3px;border-radius:4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+h1,h2,h3{font-family:var(--dot);line-height:1.08;margin:0;font-weight:850}
+h1{font-size:clamp(34px,5vw,56px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:26px}
+p{margin:0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font:600 16px var(--sans);text-decoration:none;border:2px solid currentColor;cursor:pointer;background:none;color:inherit}
+.btn.solid{background:var(--onb);color:var(--band);border-color:var(--onb)}
+.ph{border-bottom:2px dashed currentColor;opacity:.75;font-style:normal}
+
+/* nav */
+header{position:sticky;top:0;z-index:5;background:var(--band);color:var(--onb);border-bottom:1px solid #262626}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--dot);font-weight:900;font-size:24px;text-decoration:none;margin-right:auto}
+.logo svg{width:30px;height:30px}
+nav{display:flex;gap:22px;align-items:center}
+nav a{text-decoration:none;font-weight:500}
+nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.mode{display:flex;border:2px solid currentColor;border-radius:999px;padding:3px}
+.mode button{font:600 14px var(--sans);color:inherit;background:none;border:0;border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer}
+.mode button[aria-pressed=true]{background:var(--onb);color:var(--band)}
+@media(max-width:760px){nav .hide{display:none}}
+
+/* hero */
+.hero{background:var(--band) radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.5px) 0 0/14px 14px;color:var(--onb);border-bottom:1px solid #262626;padding:clamp(40px,7vw,88px) 0 clamp(48px,7vw,96px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero p.lead{font-size:clamp(18px,1.6vw,20px);margin:22px 0 30px;max-width:34em;color:var(--bmute)}
+.hero .acts{display:flex;gap:12px;flex-wrap:wrap}
+
+.term{background:var(--term);color:var(--tink);border-radius:14px;border:1px solid #333;font:14.5px/1.6 var(--mono);overflow:hidden}
+.term .bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #2a2a28;color:var(--tmute);font-size:13px}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#33332f}
+.term .bar span{margin-left:8px}
+.term .out{height:clamp(300px,40vh,380px);overflow-y:auto;padding:16px 18px 6px;cursor:text}
+.term .out div{white-space:pre-wrap;word-break:break-word}
+.term .p{color:var(--sun)}
+.term .d{color:var(--tmute)}
+.term .k{color:#fff;font-weight:600}
+.term .p{font-weight:600}
+.term .ok{color:#fff}
+.term .line{display:flex;gap:10px;padding:0 18px 16px}
+.term input{flex:1;background:none;border:0;color:#fff;font:16px var(--mono);caret-color:var(--sun);outline:none;padding:0}
+.term .line:focus-within{box-shadow:inset 0 -2px 0 var(--sun)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid #2a2a28}
+.chips button{font:13px var(--mono);color:var(--tink);background:#1f1f1d;border:1px solid #33332f;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+.chips button:hover{border-color:var(--sun);color:#fff}
+
+/* sections */
+section{padding:clamp(56px,8vw,104px) 0}
+.head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+.head p{color:var(--mute);max-width:32em}
+
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
+.card{grid-column:span 2;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px;transition:box-shadow .3s}
+.card.big{grid-column:span 4}
+.card.half{grid-column:span 3}
+@media(max-width:900px){.card,.card.big,.card.half{grid-column:span 6}}
+.card p{color:var(--mute)}
+.card .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font:600 13px var(--sans);border-radius:999px;padding:3px 10px;background:var(--ink);color:var(--bg)}
+.tag.dev{background:none;border:1.5px solid var(--mute);color:var(--mute)}
+.card.flash{box-shadow:0 0 0 3px var(--ink)}
+.art{margin-top:auto;padding-top:14px}
+.agentband,.blank{background-image:radial-gradient(var(--dots) 1px,transparent 1.5px);background-size:12px 12px}
+
+/* product drawings */
+.win{background:var(--term);border-radius:10px;padding:10px;font:12.5px var(--mono);color:var(--tmute)}
+.panes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pane{background:#20201e;border-radius:7px;padding:10px;min-height:150px}
+.pane b{display:block;color:#fff;font-weight:600;margin-bottom:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pane s{display:block;height:7px;border-radius:4px;background:#33332f;margin:7px 0;text-decoration:none}
+.pane s.y{background:var(--sun);width:40%}
+.sql{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:start}
+.sql code{white-space:pre;color:var(--tink);display:block;overflow:hidden}
+.sql code em{color:var(--sun);font-style:normal}
+.apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.apps span{aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font:900 15px var(--dot);color:var(--bg);background:var(--ink)}
+.apps span:nth-child(2){background:var(--bg);color:var(--ink);border:2px solid var(--ink)}.apps span:nth-child(3){background:var(--mute);color:var(--bg)}
+.apps span.e{background:none;border:2px dashed var(--line)}
+.blank{border:2px dashed var(--line);border-radius:10px;min-height:96px;display:grid;place-items:center;color:var(--mute);font-size:15px}
+
+/* client work */
+.work{border-top:1px solid var(--line)}
+.rows{display:grid;gap:0;border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;padding:26px 0;border-bottom:1px solid var(--line)}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);gap:8px}}
+.row p{color:var(--mute)}
+
+/* agent band */
+.agentband{background:var(--panel)}
+.agentband .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px);align-items:center}
+@media(max-width:900px){.agentband .wrap{grid-template-columns:minmax(0,1fr)}}
+.agentband p{color:var(--mute);margin:18px 0 26px}
+.agentband .btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.split{border:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:14px;overflow:hidden;font-size:14px}
+.split>div{padding:18px;min-height:220px}
+.split .h{background:var(--bg)}
+.split .h b{display:block;font-stretch:115%;font-size:20px;margin-bottom:8px}
+.split .h i{display:block;height:8px;border-radius:4px;background:var(--line);margin:8px 0;font-style:normal}
+.split .a{background:var(--term);color:var(--tink);font:12.5px/1.6 var(--mono);white-space:pre-wrap}
+.split .a em{color:var(--sun);font-style:normal}
+
+/* contact */
+.contact{background:var(--deep) radial-gradient(rgba(255,255,255,.11) 1px,transparent 1.5px) 0 0/14px 14px;color:#fff;border-top:1px solid #262626}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+@media(max-width:900px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.contact p{color:#bdbdbd;margin-top:18px;max-width:30em}
+.contact dl{margin:0;display:grid;gap:14px;font-size:18px}
+.contact dt{font-size:14px;color:#9a9a9a}
+.contact dd{margin:2px 0 0;font-weight:600}
+footer{background:var(--deep);color:#9a9a9a;font-size:14px;border-top:1px solid rgba(255,255,255,.15)}
+footer .wrap{display:flex;gap:16px 28px;flex-wrap:wrap;padding-block:22px}
+footer .wrap span:last-child{margin-left:auto}
+
+/* agent view */
+#agent{display:none;padding:clamp(28px,5vw,56px) 0 80px}
+#agent pre{font:15px/1.7 var(--mono);white-space:pre-wrap;max-width:76ch;margin:0}
+#agent .note{color:var(--mute);margin-bottom:22px;font-size:15px}
+body.agent #human{display:none}body.agent #agent{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Ark Devs, home">
+      <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="3.0" cy="20.0" r="1.45"/><circle cx="6.2" cy="23.0" r="1.45"/><circle cx="8.5" cy="18.0" r="1.45"/><circle cx="9.5" cy="25.1" r="1.45"/><circle cx="10.0" cy="15.2" r="1.45"/><circle cx="11.5" cy="12.4" r="1.45"/><circle cx="12.5" cy="12.5" r="1.45"/><circle cx="12.8" cy="26.3" r="1.45"/><circle cx="13.0" cy="9.6" r="1.45"/><circle cx="14.5" cy="6.8" r="1.45"/><circle cx="16.0" cy="4.0" r="1.45"/><circle cx="16.0" cy="12.5" r="1.45"/><circle cx="16.0" cy="26.8" r="1.45"/><circle cx="17.5" cy="6.8" r="1.45"/><circle cx="19.0" cy="9.6" r="1.45"/><circle cx="19.2" cy="26.3" r="1.45"/><circle cx="19.5" cy="12.5" r="1.45"/><circle cx="20.5" cy="12.4" r="1.45"/><circle cx="22.0" cy="15.2" r="1.45"/><circle cx="22.5" cy="25.1" r="1.45"/><circle cx="23.5" cy="18.0" r="1.45"/><circle cx="25.8" cy="23.0" r="1.45"/><circle cx="29.0" cy="20.0" r="1.45"/></svg>
+      Ark Devs
+    </a>
+    <nav aria-label="Main">
+      <a class="hide" href="#products">Products</a>
+      <a class="hide" href="#work">Client work</a>
+      <a class="hide" href="#contact">Contact</a>
+      <div class="mode" role="group" aria-label="Who is reading">
+        <button type="button" data-mode="human" aria-pressed="true">Human</button>
+        <button type="button" data-mode="agent" aria-pressed="false">Agent</button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="human">
+  <div class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <h1>Ark Devs makes developer tools and builds software for businesses.</h1>
+        <p class="lead">A small software studio in Colombo, Sri Lanka. Type a command in the terminal to look around, or scroll down.</p>
+        <div class="acts">
+          <a class="btn solid" href="#products">See our products</a>
+          <a class="btn" href="#contact">Start a project</a>
+        </div>
+      </div>
+      <div class="term" aria-label="Interactive terminal">
+        <div class="bar"><i></i><i></i><i></i><span>ark shell</span></div>
+        <div class="out" id="out" role="log" aria-live="polite"></div>
+        <form class="line" id="cmdform" autocomplete="off">
+          <label class="p" for="cmd">ark&nbsp;$</label>
+          <input id="cmd" name="cmd" spellcheck="false" autocapitalize="off" placeholder="type help" aria-label="Command">
+        </form>
+        <div class="chips" aria-label="Try a command">
+          <button type="button" data-run="ls">ls</button>
+          <button type="button" data-run="open arkmax">open arkmax</button>
+          <button type="button" data-run="work">work</button>
+          <button type="button" data-run="agent">agent</button>
+          <button type="button" data-run="help">help</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="products">
+    <div class="wrap">
+      <div class="head">
+        <h2>Products</h2>
+        <p>Tools we build for developers and for ourselves. ArkMax is in beta, and the rest are at different stages.</p>
+      </div>
+      <div class="grid">
+        <article class="card big" id="arkmax">
+          <div class="t"><h3>ArkMax</h3><span class="tag">Beta</span></div>
+          <p>Run Claude Code, Codex and Gemini side by side in one Windows app.</p>
+          <div class="art"><div class="win"><div class="panes">
+            <div class="pane"><b>Claude Code</b><s></s><s style="width:80%"></s><s class="y"></s><s style="width:60%"></s></div>
+            <div class="pane"><b>Codex</b><s style="width:70%"></s><s></s><s style="width:85%"></s><s class="y"></s></div>
+            <div class="pane"><b>Gemini</b><s class="y"></s><s style="width:90%"></s><s style="width:55%"></s><s></s></div>
+          </div></div></div>
+        </article>
+        <article class="card" id="arksql">
+          <div class="t"><h3>ArkSQL</h3></div>
+          <p>A SQL Server IDE in the spirit of SSMS, with Git version control for your database code built in.</p>
+          <div class="art"><div class="win sql">
+            <code><em>SELECT</em> name, status
+<em>FROM</em> dbo.Apps
+<em>WHERE</em> status = 'live';</code>
+            <svg viewBox="0 0 54 90" aria-label="Git history" role="img"><path d="M14 8v74M14 30c0 10 26 8 26 20v18c0 6-26 6-26 14" fill="none" stroke="#555" stroke-width="2.5"/><g fill="#fff"><circle cx="14" cy="10" r="5"/><circle cx="40" cy="52" r="5"/><circle cx="14" cy="80" r="5"/></g><circle cx="14" cy="34" r="5" fill="#777"/></svg>
+          </div></div>
+        </article>
+        <article class="card" id="arkstore">
+          <div class="t"><h3>ArkStore</h3></div>
+          <p>Our own app store, home to Ark Devs apps like ArkMax.</p>
+          <div class="art"><div class="apps" aria-hidden="true"><span>Max</span><span>SQL</span><span>Ark</span><span class="e"></span></div></div>
+        </article>
+        <article class="card half" id="procly">
+          <div class="t"><h3>Procly</h3></div>
+          <p><span class="ph">One-line description to add.</span></p>
+          <div class="art"><div class="blank">Screenshot to add</div></div>
+        </article>
+        <article class="card half" id="arkcommerce">
+          <div class="t"><h3>Ark Commerce</h3><span class="tag dev">In development</span></div>
+          <p><span class="ph">One-line description to add.</span></p>
+          <div class="art"><div class="blank">Screenshot to add</div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="work" id="work">
+    <div class="wrap">
+      <div class="head">
+        <h2>We build for clients too</h2>
+        <p>If your business needs software, we can design it, build it and look after it.</p>
+      </div>
+      <div class="rows">
+        <div class="row"><h3>Shop websites</h3><p>Storefronts for small businesses that want to sell online.</p></div>
+        <div class="row"><h3>Portfolio sites</h3><p>Fast, image-led sites for people whose work speaks for itself.</p></div>
+        <div class="row"><h3>Internal systems</h3><p>Software a business runs on, such as HR and car park management.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="agentband" id="agents">
+    <div class="wrap">
+      <div>
+        <h2>Readable by people and by AI agents</h2>
+        <p>More people now send an agent to read a site for them. Switch this page to Agent and it becomes plain markdown, with nothing to parse around. The same text is always at /llms.txt.</p>
+        <button class="btn solid" type="button" data-mode="agent">Read it as an agent</button>
+      </div>
+      <div class="split" aria-hidden="true">
+        <div class="h"><b>Ark Devs</b><i style="width:90%"></i><i style="width:70%"></i><i style="width:80%"></i><i style="width:45%"></i></div>
+        <div class="a"><em># Ark Devs</em>
+
+&gt; A small software
+&gt; studio in Colombo.
+
+<em>## Products</em>
+- **ArkMax** (beta)
+- **ArkSQL**</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div>
+        <h2>Start a project</h2>
+        <p>Tell us what you need, roughly when you need it, and we'll get back to you.</p>
+      </div>
+      <dl>
+        <div><dt>Email</dt><dd><span class="ph">Email address to add</span></dd></div>
+        <div><dt>GitHub</dt><dd><a href="https://github.com/Ark-Devs">github.com/Ark-Devs</a></dd></div>
+        <div><dt>Based in</dt><dd>Colombo, Sri Lanka</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<main id="agent" aria-label="Agent view">
+  <div class="wrap">
+    <p class="note">This is the same page as plain markdown, for AI agents. It is also served at /llms.txt.</p>
+    <pre id="md"></pre>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Ark Devs</span>
+    <span>Dashed text marks details still to add.</span>
+    <span><a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script type="text/plain" id="mdsrc"># Ark Devs
+
+> A small software studio in Colombo, Sri Lanka. Ark Devs makes developer tools and builds software for businesses.
+
+## Products
+
+- **ArkMax** (beta): a Windows app for running Claude Code, Codex and Gemini side by side.
+- **ArkSQL**: a SQL Server IDE in the spirit of SSMS, with Git version control for database code built in.
+- **ArkStore**: our own app store, home to Ark Devs apps like ArkMax.
+- **Procly**: description to add.
+- **Ark Commerce** (in development): description to add.
+
+## Client work
+
+- **Shop websites**: storefronts for small businesses that want to sell online.
+- **Portfolio sites**: fast, image-led sites for people whose work speaks for itself.
+- **Internal systems**: software a business runs on, such as HR and car park management.
+
+## Contact
+
+- Email: to add
+- GitHub: https://github.com/Ark-Devs
+</script>
+<script>
+{
+const out = document.getElementById('out'), cmd = document.getElementById('cmd'), form = document.getElementById('cmdform');
+const md = document.getElementById('mdsrc').textContent.trim();
+document.getElementById('md').textContent = md;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const products = [
+  {id:'arkmax', name:'ArkMax', tag:'beta', d:'Claude Code, Codex and Gemini side by side, on Windows.'},
+  {id:'arksql', name:'ArkSQL', tag:'', d:'SQL Server IDE in the spirit of SSMS, with Git built in.'},
+  {id:'arkstore', name:'ArkStore', tag:'', d:'Our app store, home to Ark Devs apps.'},
+  {id:'procly', name:'Procly', tag:'', d:'Description to add.'},
+  {id:'arkcommerce', name:'Ark Commerce', tag:'in dev', d:'Description to add.'}
+];
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const print = (html, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.innerHTML = html; out.appendChild(d); out.scrollTop = out.scrollHeight; };
+const echo = c => print('<span class="p">ark $</span> ' + esc(c));
+
+function go(id){
+  const el = document.getElementById(id); if (!el) return;
+  el.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'center'});
+  if (el.classList.contains('card')) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+}
+
+const cmds = {
+  help(){ print([
+    '<span class="k">ls</span>            <span class="d">list our products</span>',
+    '<span class="k">open</span> &lt;name&gt;   <span class="d">jump to a product, e.g. open arksql</span>',
+    '<span class="k">work</span>          <span class="d">what we build for clients</span>',
+    '<span class="k">about</span>         <span class="d">who we are</span>',
+    '<span class="k">contact</span>       <span class="d">how to reach us</span>',
+    '<span class="k">agent</span>         <span class="d">read this page as markdown</span>',
+    '<span class="k">clear</span>         <span class="d">clear the screen</span>'].join('\n')); },
+  ls(){ print(products.map(p => '<span class="k">' + p.name.padEnd(13) + '</span>' + (p.tag ? '<span class="p">' + p.tag.padEnd(7) + '</span>' : '       ') + '<span class="d">' + p.d + '</span>').join('\n')); },
+  open(arg){
+    const a = (arg || '').toLowerCase().replace(/\s+/g, '');
+    const p = products.find(x => x.id === a || x.id.startsWith(a) && a.length > 3);
+    if (!p) { print('<span class="d">open what? Try ' + products.map(x => x.id).join(', ') + '</span>'); return; }
+    print('<span class="ok">opening ' + p.name + '…</span>'); go(p.id);
+  },
+  work(){ print('Shop websites, portfolio sites, and internal systems like HR and car park management.\n<span class="d">Type contact to start a project.</span>'); go('work'); },
+  about(){ print('Ark Devs is a small software studio in Colombo, Sri Lanka.\nWe make developer tools and build software for businesses.'); },
+  contact(){ print('GitHub  github.com/Ark-Devs\nEmail   <span class="d">to add</span>'); go('contact'); },
+  agent(){ print('<span class="ok">switching to agent view…</span>'); setTimeout(() => setMode('agent'), reduce ? 0 : 400); },
+  human(){ setMode('human'); },
+  clear(){ out.innerHTML = ''; },
+  sudo(){ print('<span class="d">Nice try. You already have all the access this page has.</span>'); }
+};
+
+const hist = []; let hi = 0;
+function run(line){
+  const c = line.trim(); echo(c); if (!c) return;
+  hist.push(c); hi = hist.length;
+  const [name, ...rest] = c.replace(/^ark\s+/, '').split(/\s+/);
+  const f = cmds[name.toLowerCase()];
+  f ? f(rest.join(' ')) : print('<span class="d">ark: no command “' + esc(name) + '”. Type help to see what works.</span>');
+}
+
+form.addEventListener('submit', e => { e.preventDefault(); run(cmd.value); cmd.value = ''; });
+cmd.addEventListener('keydown', e => {
+  if (e.key === 'ArrowUp' && hi > 0) { e.preventDefault(); cmd.value = hist[--hi]; }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(hist.length, hi + 1); cmd.value = hist[hi] || ''; }
+  else if (e.key === 'Tab' && cmd.value) {
+    const names = Object.keys(cmds).concat(products.map(p => 'open ' + p.id));
+    const m = names.find(n => n.startsWith(cmd.value.toLowerCase()) && n !== cmd.value);
+    if (m) { e.preventDefault(); cmd.value = m; }
+  }
+});
+out.addEventListener('click', () => { if (!getSelection().toString()) cmd.focus({preventScroll:true}); });
+document.querySelectorAll('[data-run]').forEach(b => b.addEventListener('click', () => run(b.dataset.run)));
+
+function setMode(m){
+  document.body.classList.toggle('agent', m === 'agent');
+  document.querySelectorAll('.mode button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
+  scrollTo({top: 0});
+}
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+// one opening moment: the shell types its first command
+print('<span class="d">Ark Devs shell. Type help, or tap a command below.</span>');
+if (reduce) { run('ls'); }
+else {
+  let i = 0; const first = 'ls';
+  const t = setInterval(() => { cmd.value = first.slice(0, ++i); if (i >= first.length) { clearInterval(t); setTimeout(() => { run(cmd.value); cmd.value = ''; }, 260); } }, 140);
+}
+}
+</script>
+</body>
+</html>

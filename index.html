@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Akkuma · Sites</title>
+<meta name="description" content="Websites and demos by Gojo, in one place.">
+<style>
+  :root{--bg:#fafafa;--fg:#0a0a0a;--muted:#6b6b6b;--line:#e4e4e4;--card:#fff;--hover:#f2f2f2}
+  @media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#f2f2f2;--muted:#8d8d8d;--line:#222;--card:#111;--hover:#181818}}
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--bg);color:var(--fg);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  main{max-width:880px;margin:0 auto;padding:72px 24px 56px}
+  .eyebrow{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  h1{font-size:clamp(36px,6vw,56px);font-weight:650;letter-spacing:-.035em;line-height:1.02;margin:14px 0 14px}
+  .lead{color:var(--muted);max-width:560px}
+  h2{font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:56px 0 14px}
+  ul{list-style:none;padding:0;border-top:1px solid var(--line)}
+  li{border-bottom:1px solid var(--line)}
+  a.row{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:20px 8px;color:inherit;text-decoration:none;transition:background .15s}
+  a.row:hover,a.row:focus-visible{background:var(--hover);outline:none}
+  .n{font:500 13px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted)}
+  .t{font-weight:600;font-size:18px;letter-spacing:-.01em}
+  .d{color:var(--muted);font-size:14.5px;margin-top:3px}
+  .tag{display:inline-block;margin-left:8px;padding:2px 7px;border:1px solid var(--line);border-radius:999px;font:500 11px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--muted);vertical-align:2px}
+  .go{font-size:20px;color:var(--muted);transition:transform .15s,color .15s}
+  a.row:hover .go{transform:translateX(4px);color:var(--fg)}
+  footer{margin-top:56px;color:var(--muted);font-size:13px}
+  @media (max-width:520px){a.row{grid-template-columns:32px 1fr 20px;gap:10px;padding:18px 4px}.t{font-size:16.5px}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Akkuma</p>
+  <h1>Sites &amp; demos</h1>
+  <p class="lead">Everything in one place. Each one opens as its own site.</p>
+
+  <h2>Client</h2>
+  <ul>
+    <li><a class="row" href="thoobahs-bridal/"><span class="n">01</span><span><span class="t">Thoobah's Bridal Beauty</span><span class="d" style="display:block">Bridal and beauty salon in Sri Lanka: portfolio, looks and services.</span></span><span class="go">→</span></a></li>
+  </ul>
+
+  <h2>Products</h2>
+  <ul>
+    <li><a class="row" href="ark-devs/"><span class="n">02</span><span><span class="t">Ark Devs</span><span class="d" style="display:block">Software studio in Colombo making developer tools like ArkMax and ArkSQL.</span></span><span class="go">→</span></a></li>
+    <li><a class="row" href="arkhr/"><span class="n">03</span><span><span class="t">ArkHR<span class="tag">demo</span></span><span class="d" style="display:block">AI HR system: people, leave, payroll, hiring and an HR assistant.</span></span><span class="go">→</span></a></li>
+  </ul>
+
+  <h2>Computer shop concepts</h2>
+  <ul>
+    <li><a class="row" href="arcfield-computers/"><span class="n">04</span><span><span class="t">Arcfield Computers<span class="tag">concept</span></span><span class="d" style="display:block">Full store: catalogue with filters, compare, PC builder and repair tracker.</span></span><span class="go">→</span></a></li>
+    <li><a class="row" href="lumora-computers/"><span class="n">05</span><span><span class="t">Lumora Computers<span class="tag">concept</span></span><span class="d" style="display:block">Clean, premium style with a laptop finder and desktop configurator.</span></span><span class="go">→</span></a></li>
+    <li><a class="row" href="orbyte-computers/"><span class="n">06</span><span><span class="t">Orbyte Computers<span class="tag">concept</span></span><span class="d" style="display:block">Bold, technical style with a spec-sheet PC builder and WhatsApp quotes.</span></span><span class="go">→</span></a></li>
+  </ul>
+
+  <h2>Guides</h2>
+  <ul>
+    <li><a class="row" href="esp32-coolmoon-guide/"><span class="n">07</span><span><span class="t">ESP32 to Coolmoon fans</span><span class="d" style="display:block">Wiring guide for driving Coolmoon RGB fans from an ESP32.</span></span><span class="go">→</span></a></li>
+  </ul>
+
+  <footer>The shop concepts use fictional names and sample data.</footer>
+</main>
+</body>
+</html>

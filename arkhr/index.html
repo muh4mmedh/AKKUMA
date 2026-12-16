@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArkHR</title>
+<meta name="claude:search" content="ArkHR is a demo HR management system for a small company, with an employee directory, leave requests and approvals, monthly payroll with EPF, ETF and income tax, a hiring pipeline, performance reviews and an HR assistant chat. AI scores CVs against a job, drafts job ads, summarises reviews, suggests retention steps and answers policy questions. It looks like a stone-coloured office app with a black sidebar and brick-red accents. Similar to an HRIS, HRMS or applicant tracking system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#ece8e2);
+--mut:light-dark(#5d5852,#a7a097);--line:light-dark(#d6d1ca,#3a3530);
+--acc:light-dark(#c8371e,#ec5a3d);--accs:light-dark(#f6ded8,#3d1c15);
+--ok:light-dark(#2e6b3b,#86c793);--oks:light-dark(#dcebdd,#1c3222);
+--warn:light-dark(#8f5b00,#e7b04a);--warns:light-dark(#f4e6c8,#3a2d12);--side:#121110}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#f1ede7;padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;padding:0 8px}
+.brand i{width:30px;height:30px;background:#c8371e;border-radius:8px;display:grid;place-items:center;font-style:normal;font-size:15px;color:#fff;flex:none}
+#nav{display:flex;flex-direction:column;gap:2px}
+#nav a{color:#cfc9c1;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:500;min-height:44px;display:flex;align-items:center;gap:10px}
+#nav a:hover{background:#25221f;color:#fff}
+#nav a[aria-current]{background:#c8371e;color:#fff}
+#nav .n{margin-left:auto;background:#ffffff26;border-radius:99px;padding:0 8px;font-size:13px}
+.aistat{margin-top:auto;font-size:13px;color:#a9a39b;padding:0 8px}
+.aistat b{color:#fff;font-weight:600}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1240px;width:100%}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:19px;margin:0 0 12px;line-height:1.25}
+.sub{color:var(--mut);margin:0;max-width:70ch}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;margin-bottom:22px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.kpi{background:var(--panel);padding:16px 18px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mut);font-size:14px}
+.kpi.hot b{color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card.wide{grid-column:1/-1}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:9px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--ink)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.s{min-height:36px;padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.55;cursor:wait}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+label{display:grid;gap:5px;font-size:14px;color:var(--mut);font-weight:500}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.form .full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--bg)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg);white-space:nowrap}
+.tag.hi{background:var(--accs);color:var(--acc)}
+.tag.md{background:var(--warns);color:var(--warn)}
+.tag.lo{background:var(--oks);color:var(--ok)}
+.muted{color:var(--mut)}.small{font-size:14px}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bar div{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bar.a div i{background:var(--acc)}
+.item{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.item:last-child{border-bottom:0}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none;color:#fff}
+.grow{flex:1 1 200px}
+.empty{color:var(--mut);margin:6px 0}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:7px 14px;min-height:40px;cursor:pointer;font-weight:600}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.score{font-size:30px;font-weight:800;width:64px;text-align:center;flex:none;line-height:1}
+.score small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:4px}
+.score.top{color:var(--acc)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 4px}
+.steps div{background:var(--bg);padding:8px 10px;font-size:13px;color:var(--mut)}
+.steps div:first-child{border-radius:8px 0 0 8px}.steps div:last-child{border-radius:0 8px 8px 0}
+.steps b{display:block;font-size:22px;color:var(--ink)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 18px;margin:18px 0}
+.facts span{display:block;font-size:13px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.sheet{background:var(--panel);border-radius:14px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:26px;position:relative}
+.x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:28px;cursor:pointer;color:var(--mut)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;z-index:30;font-weight:600;max-width:90vw}
+.chat{display:flex;flex-direction:column;height:min(70vh,640px)}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 14px}
+.msg{max-width:88%;padding:11px 14px;border-radius:12px;white-space:pre-wrap;line-height:1.45}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.a{align-self:flex-start;background:var(--bg)}
+.eng{display:block;font-size:12px;color:var(--mut);margin-top:6px}
+.ai{border-left:4px solid var(--acc);background:var(--bg);padding:12px 14px;border-radius:0 8px 8px 0;white-space:pre-wrap;margin-top:12px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+ul.f{margin:6px 0 0;padding-left:18px}
+.slip td{padding:7px 4px}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:10px;z-index:10}#nav{flex-direction:row;overflow-x:auto;flex:1}#nav a{white-space:nowrap;flex:none}.aistat{display:none}.brand span{display:none}.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.num{text-align:start}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}.steps div{border-radius:8px!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+<div class="brand"><i>A</i><span>ArkHR</span></div>
+<nav id="nav" aria-label="Sections"></nav>
+<div class="aistat" id="aistat">AI: connecting…</div>
+</aside>
+<main id="view"><p>Loading ArkHR…</p></main>
+</div>
+<div id="modal" class="modal" hidden><div class="sheet" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="Close">×</button><div id="mbody"></div></div></div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+{
+const K='arkhr-demo-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const [y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const TODAY=ymd(new Date());
+const YEAR=new Date().getFullYear();
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const addM=(s,n)=>{const d=pd(s);d.setMonth(d.getMonth()+n);return ymd(d)};
+const fd=s=>s?pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const fds=s=>pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const rs=n=>'Rs '+Math.round(n).toLocaleString('en-US');
+const rsm=n=>'Rs '+(n/1e6).toFixed(2)+'M';
+const months=(a,b)=>{const x=pd(a),y=pd(b);return (y.getFullYear()-x.getFullYear())*12+y.getMonth()-x.getMonth()-(y.getDate()<x.getDate()?1:0)};
+const tenure=s=>{const m=months(s,TODAY);return m<12?m+' mo':Math.floor(m/12)+' yr'+(m%12?' '+m%12+' mo':'')};
+const ini=n=>String(n).split(/\s+/).filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const COLORS=['#c8371e','#2f5d8a','#3f7a4a','#8a5a2b','#6b4a8a','#1f6f73','#9a3b5b'];
+const av=n=>`<span class="av" style="background:${COLORS[[...String(n)].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length]}">${esc(ini(n))}</span>`;
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const TYPES=['Annual','Casual','Sick','Maternity','Paternity','No-pay'];
+const STAGES=['Applied','Screening','Interview','Offer','Hired','Rejected'];
+
+const POLICY=`## Working hours
+Office hours are 8.30 am to 5.00 pm, Monday to Friday, with a one hour lunch break. Normal hours are up to 8 hours a day and 45 hours a week.
+
+## Overtime
+Work beyond normal hours must be approved by your manager first. Overtime is paid at one and a half times the normal hourly rate.
+
+## Annual leave
+Staff get 14 days of annual leave a year once they complete 12 months of service. Apply at least 2 weeks ahead in ArkHR. Up to 5 unused days can be carried into the first quarter of the next year.
+
+## Casual leave
+Staff get 7 days of casual leave a year for personal matters. Casual leave can be taken as half days. Apply before you take it, or on the same morning if it is urgent.
+
+## Sick leave
+Staff get 7 days of paid sick leave a year. If you are off sick for more than 2 days in a row, upload a medical certificate.
+
+## Short leave
+You can take up to 2 short leaves a month, each up to 90 minutes, for late arrival or early departure. Tell your manager beforehand.
+
+## Maternity and paternity leave
+Mothers get 84 working days of paid maternity leave for the first and second child, and 42 working days for later children. Fathers get 3 days of paid paternity leave. Nursing mothers get nursing breaks for a year after returning.
+
+## Public holidays
+The office closes on public and mercantile holidays published in the government gazette, including Poya days. Staff asked to work on a holiday get a day off in lieu or holiday pay.
+
+## Salary and payslips
+Salaries are paid by bank transfer on the 25th of each month, or the working day before if it falls on a weekend or holiday. Payslips are in ArkHR.
+
+## EPF and ETF
+The company pays 12% of your EPF-liable earnings to EPF and 3% to ETF. You contribute 8% to EPF, deducted from your salary. Income tax (APIT) is deducted monthly where your pay is above the tax-free threshold.
+
+## Gratuity
+After 5 years of continuous service, staff who leave get gratuity of half a month's last salary for each year worked.
+
+## Remote work
+Staff can work from home up to 2 days a week with their manager's agreement. Customer Support and Operations roles agree remote days on the team roster.
+
+## Probation
+New staff are on probation for 6 months. Your manager reviews your progress at 3 months and at 6 months.
+
+## Performance reviews
+Reviews happen twice a year, in June and December. Ratings run from 1 (below expectations) to 5 (outstanding). Pay rises are decided after the December review.
+
+## Code of conduct and complaints
+Treat colleagues and customers with respect. Report harassment or misconduct to HR or to the Head of HR in confidence. Complaints are investigated fairly and quickly, and retaliation is not tolerated.`;
+
+let S;
+function seed(){
+  const hol=[];
+  for(const y of [YEAR,YEAR+1])hol.push({date:`${y}-02-04`,name:'Independence Day'},{date:`${y}-05-01`,name:'May Day'},{date:`${y}-12-25`,name:'Christmas Day'});
+  S={set:{company:'Bluefin Demo (Pvt) Ltd',annual:14,casual:7,sick:7,policy:POLICY,holidays:hol},emps:[],leave:[],jobs:[],cands:[],reviews:[]};
+  const E=[
+  ['Nimali Perera','Head of HR','HR',62,420000,60000,4,6,10,[8,3,2]],
+  ['Kasun Jayasinghe','Engineering Manager','Engineering',70,580000,80000,4,22,8,[10,4,1]],
+  ['Fathima Rizna','Senior Software Engineer','Engineering',38,360000,40000,5,34,20,[1,2,1]],
+  ['Tharindu Silva','Software Engineer','Engineering',20,210000,25000,3,28,14,[3,5,6]],
+  ['Dilani Fernando','QA Engineer','Engineering',30,180000,20000,3,12,9,[6,4,2]],
+  ['Mohamed Arshad','DevOps Engineer','Engineering',16,260000,30000,4,18,16,[2,2,0]],
+  ['Vihanga Dissanayake','Intern Developer','Engineering',4,60000,10000,3,4,4,[0,1,0]],
+  ['Ruwan Wickramasinghe','Finance Manager','Finance',96,520000,70000,4,8,11,[9,3,2]],
+  ['Ishara Gunawardena','Accountant','Finance',26,190000,20000,2,10,22,[5,6,7]],
+  ['Hiruni Abeysekera','Payroll Officer','Finance',14,140000,15000,4,6,10,[4,2,1]],
+  ['Pradeep Karunaratne','Sales Manager','Sales',54,450000,90000,3,14,13,[7,3,3]],
+  ['Shalini Kumar','Account Executive','Sales',22,160000,45000,4,16,15,[2,3,2]],
+  ['Rifkan Ahamed','Account Executive','Sales',9,150000,45000,3,10,9,[0,2,0]],
+  ['Anushka Bandara','Business Development Executive','Sales',33,170000,40000,2,6,26,[6,7,8]],
+  ['Chamara Ekanayake','Operations Manager','Operations',80,430000,50000,4,12,7,[10,4,2]],
+  ['Malsha Weerasinghe','Operations Executive','Operations',18,135000,15000,3,20,17,[3,4,5]],
+  ['Nuwan Peiris','Logistics Coordinator','Operations',44,145000,20000,3,26,19,[2,3,4]],
+  ['Lahiru Senanayake','Procurement Officer','Operations',12,130000,15000,4,8,12,[3,2,1]],
+  ['Thilini Rathnayake','Support Lead','Customer Support',40,240000,25000,4,24,9,[5,3,2]],
+  ['Kavindi Samarasinghe','Support Agent','Customer Support',15,110000,15000,3,30,15,[1,5,6]],
+  ['Ashan de Mel','Support Agent','Customer Support',7,105000,15000,3,14,7,[0,1,0]],
+  ['Priyanka Nadarajah','HR Executive','HR',28,165000,20000,4,8,12,[6,2,1]],
+  ['Zainab Marikar','Talent Acquisition Specialist','HR',19,175000,20000,4,10,18,[3,2,2]],
+  ['Dinuka Liyanage','Office Administrator','Operations',58,120000,15000,3,4,12,[9,5,3]]];
+  S.emps=E.map((r,i)=>{const [name,role,dept,ten,basic,allow,rating,ot,sr,lt]=r;return {id:'E'+(101+i),name,role,dept,joined:addM(TODAY,-ten),basic,allow,rating,ot,lastRaise:addM(TODAY,-Math.min(sr,ten)),taken:{Annual:lt[0],Casual:lt[1],Sick:lt[2]},email:name.toLowerCase().replace(/[^a-z]+/g,'.')+'@example.com',epf:'EPF-'+(2101+i)}});
+  const L=[[3,'Annual',5,2,'Pending','Family trip to Ella'],[19,'Sick',0,1,'Approved','Fever'],[12,'Casual',0,1,'Approved','Bank work'],[8,'Annual',7,3,'Pending','Family wedding'],[20,'Casual',1,1,'Pending','Personal matter'],[5,'Annual',14,5,'Pending','Overseas holiday'],[13,'Sick',-6,2,'Approved','Medical appointment'],[2,'Annual',-20,2,'Approved','Rest after release'],[16,'Casual',-3,1,'Rejected','Personal matter'],[11,'Annual',2,1,'Pending','Visiting parents']];
+  S.leave=L.map(([i,type,off,n,status,why],k)=>{let from=addD(TODAY,off);if(off!==0)while(!isWork(from))from=addD(from,1);const to=addWork(from,n);return {id:'L'+(k+1),emp:S.emps[i].id,type,from,to,days:Math.max(1,wdays(from,to)),status,why,created:addD(TODAY,Math.min(off,0)-3)}});
+  S.jobs=[
+   {id:'J1',title:'Senior .NET Developer',dept:'Engineering',skills:['C#','.NET','SQL Server','REST API','Azure','Git','Unit testing'],desc:'Build and maintain web APIs for our client platform, lead code reviews and mentor two junior developers.',status:'Open'},
+   {id:'J2',title:'HR Executive',dept:'HR',skills:['Labour law','EPF/ETF','Payroll','Recruitment','Excel','Employee relations'],desc:'Run day-to-day HR operations: payroll inputs, statutory returns, recruitment and employee queries for about 25 staff.',status:'Open'},
+   {id:'J3',title:'Customer Support Lead',dept:'Customer Support',skills:['Team leadership','Customer service','Helpdesk tools','SLA','Sinhala','Tamil','English','Reporting'],desc:'Lead a team of 6 agents across phone, email and chat, own SLAs and weekly reporting.',status:'Open'}];
+  const C=[
+   ['J1','Sanduni Wijesinghe','Screening','6 years building ASP.NET Core web APIs in C#. Heavy SQL Server work: stored procedures, query tuning and indexing. Deployed to Azure App Service using Azure DevOps pipelines. Uses Git daily, writes xUnit tests and runs code reviews. Led a team of 3 on a hospital billing module.'],
+   ['J1','Kevin Fernando','Applied','4 years as a Java Spring Boot developer. Some C# from university projects. MySQL, Docker and AWS. Git. Built REST APIs for a fintech mobile app.'],
+   ['J1','Amjad Hussain','Applied','5 years with .NET Framework and .NET 6 for desktop and web apps. SQL Server reports and SSRS. Some REST APIs. Git. Deployments are on-premise IIS, no cloud experience yet.'],
+   ['J1','Tharushi Gamage','Applied','Fresh graduate, BSc in Computer Science. Final year project in C# with Entity Framework and SQLite. 6 month internship doing React front-end work.'],
+   ['J1','Roshan Pathirana','Interview','8 years full-stack: C#, .NET, Angular, SQL Server, Azure Functions and Service Bus. Unit testing with NUnit, CI/CD pipelines, Git. Mentors junior developers and wants a lead role.'],
+   ['J2','Hasini Kodikara','Applied','3 years as HR assistant at a garment factory with 400 staff. Prepares EPF and ETF returns, payroll inputs and attendance reports. Handled recruitment for 50+ roles. Advanced Excel. CIPM part qualified.'],
+   ['J2','Mahesh Udayakumar','Applied','2 years in customer service at a bank branch. Studying for a diploma in HRM. Good communication skills and MS Office.'],
+   ['J2','Fazna Iqbal','Screening','5 years HR generalist: employee relations, disciplinary inquiries, Shop and Office Act compliance and gratuity calculations. Runs payroll in SAP. Full recruitment and onboarding.'],
+   ['J2','Janith Alwis','Applied','1 year recruitment coordinator at an agency. CV screening, interview scheduling and LinkedIn sourcing. Basic Excel.'],
+   ['J3','Ravindu Jayawardena','Applied','4 years support agent and 1 year team lead for 6 agents at a telco. Zendesk, SLA tracking and weekly reports. Fluent in Sinhala and English.'],
+   ['J3','Sharmila Thevarajah','Applied','6 years in a call centre, from agent to supervisor. Speaks Sinhala, Tamil and English. Freshdesk, QA scoring and agent coaching. Prepares monthly performance reports.'],
+   ['J3','Owen Daniel','Applied','3 years retail sales assistant. Friendly and good with customers. English.']];
+  S.cands=C.map(([jobId,name,stage,cv],i)=>({id:'C'+(i+1),jobId,name,stage,cv,ai:null}));
+  const N={2:'Delivered the patient billing API two weeks early and mentored two juniors. Took over most production incidents this half, often working late. Asked twice about a promotion path and a salary review. Wants to move into architecture.',3:'Solid feature work on the mobile app and code reviews show steady improvement. Missed two sprint deadlines when support tickets piled up. Has been working a lot of overtime and looked tired in one-to-ones. Keen to learn cloud.',8:'Month-end closing was late three times this half. Reconciliations had errors that had to be fixed by the Finance Manager. Has had several sick days and said the workload since the system change is hard to manage. Needs training on the new accounting system.',13:'Reached 62% and 70% of sales target in the two quarters. Good relationships with existing clients but brought in few new leads. Raised concerns about the commission structure.',19:'Handles the highest ticket volume on the team with a 4.6 out of 5 customer score. Often covers evening shifts. Has asked about moving into a team lead role.',11:'Reached 118% of target and closed the two largest deals this half. Excellent at client demos.'};
+  const G={5:'Outstanding results this half and a strong example for the team.',4:'Met all goals and went beyond on a few. Reliable and works well with the team.',3:'Met most goals. Steady work, with room to take more ownership.',2:'Missed several goals this half. Needs a clear improvement plan and support.'};
+  S.reviews=S.emps.map((e,i)=>({emp:e.id,period:YEAR+' H2',rating:e.rating,notes:N[i]||G[e.rating],ai:null}));
+  return S;
+}
+const isHol=s=>S.set.holidays.some(h=>h.date===s);
+const isWork=s=>{const w=pd(s).getDay();return w>0&&w<6&&!isHol(s)};
+function wdays(a,b){if(!a||!b||b<a)return 0;let n=0;for(let d=a;d<=b;d=addD(d,1))if(isWork(d))n++;return n}
+function addWork(a,n){let d=a,c=isWork(a)?1:0;while(c<n){d=addD(d,1);if(isWork(d))c++}return d}
+function nextWork(){let d=addD(TODAY,1);while(!isWork(d))d=addD(d,1);return d}
+
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){S=null}
+if(!S||!S.emps)S=seed();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const U={q:'',dept:'All',lf:'Pending',job:null,chat:[],busy:false};
+
+const emp=id=>S.emps.find(e=>e.id===id);
+const job=id=>S.jobs.find(j=>j.id===id);
+const rev=id=>S.reviews.find(r=>r.emp===id);
+const depts=()=>[...new Set(S.emps.map(e=>e.dept))];
+function mgr(e){if(/Head|Manager/.test(e.role))return 'Managing Director';const h=S.emps.find(x=>x.dept===e.dept&&/Head|Manager|Lead/.test(x.role)&&x.id!==e.id);return h?h.name:'Managing Director'}
+function ent(e,t){if(t==='Annual')return months(e.joined,TODAY)>=12?+S.set.annual:0;if(t==='Casual')return +S.set.casual;if(t==='Sick')return +S.set.sick;return null}
+function used(e,t){return (e.taken[t]||0)+S.leave.filter(l=>l.emp===e.id&&l.type===t&&l.status==='Approved'&&pd(l.from).getFullYear()===YEAR).reduce((a,l)=>a+l.days,0)}
+function bal(e,t){const n=ent(e,t);return n==null?null:n-used(e,t)}
+
+function apit(g){let t=Math.max(0,g-150000),tax=0;for(const [w,r] of [[1000000/12,.06],[500000/12,.18],[500000/12,.24],[500000/12,.30],[Infinity,.36]]){const x=Math.min(t,w);tax+=x*r;t-=x;if(t<=0)break}return tax}
+function pay(e){const gross=e.basic+e.allow,epfE=e.basic*.08,tax=apit(gross),epfR=e.basic*.12,etf=e.basic*.03;return {gross,epfE,tax,net:gross-epfE-tax,epfR,etf,cost:gross+epfR+etf}}
+
+function risk(e){const f=[];let s=0;const sr=months(e.lastRaise,TODAY),t=months(e.joined,TODAY);
+  if(sr>=18){s+=25;f.push(`No pay rise for ${sr} months`)}else if(sr>=12){s+=12;f.push(`Last pay rise ${sr} months ago`)}
+  if(e.ot>=25){s+=18;f.push(`About ${e.ot} overtime hours a month`)}else if(e.ot>=18){s+=8;f.push(`About ${e.ot} overtime hours a month`)}
+  if(e.rating<=2){s+=18;f.push(`Low last review (${e.rating} of 5)`)}
+  if(e.rating>=5&&sr>=12){s+=12;f.push('Top performer without a recent raise')}
+  if(t>=12&&t<=36){s+=8;f.push('In the 1 to 3 year tenure window, when most people move')}
+  if(e.taken.Sick>=5){s+=10;f.push(`${e.taken.Sick} sick days this year`)}
+  if(e.taken.Casual>=6){s+=6;f.push(`${e.taken.Casual} casual days this year`)}
+  return {s:Math.min(100,s),lvl:s>=45?'High':s>=25?'Medium':'Low',f}}
+const rtag=r=>`<span class="tag ${r.lvl==='High'?'hi':r.lvl==='Medium'?'md':'lo'}">${r.lvl}</span>`;
+const stag=s=>`<span class="tag ${s==='Approved'||s==='Hired'?'lo':s==='Pending'||s==='Offer'?'md':s==='Rejected'?'hi':''}">${esc(s)}</span>`;
+const bars=(items,cls,fmt)=>{const max=Math.max(...items.map(x=>x[1]),1);return `<div class="bars">${items.map(([k,v])=>`<div class="bar ${cls||''}"><span>${esc(k)}</span><div><i style="width:${Math.max(2,v/max*100)}%"></i></div><b>${fmt?fmt(v):v}</b></div>`).join('')}</div>`};
+
+/* ---------- AI ---------- */
+let AI=null;
+const setAI=()=>{$('#aistat').innerHTML=AI?'AI: <b>Claude connected</b>':'AI: <b>built-in rules</b>, Claude not available here'};
+if(window.claude&&window.claude.use){window.claude.use('sample').then(x=>{AI=x||null;setAI()}).catch(()=>{AI=null;setAI()})}else setAI();
+function aiFail(e){if(e&&e.code==='not_granted'){AI=null;setAI()}toast(e&&e.code==='rate_limited'?'Claude is busy right now, so I used the built-in rules':'Claude could not answer, so I used the built-in rules')}
+async function aiJSON(prompt,fb){if(AI){try{const v=await AI.json(prompt,{modelTier:'default'});if(v!=null)return {v,eng:'Claude'}}catch(e){aiFail(e)}}return {v:fb(),eng:'Built-in rules'}}
+async function aiText(input,on,fb,opts){if(AI){try{const r=await AI(input,Object.assign({onText:x=>on(x.text)},opts||{}));return {v:r.text,eng:'Claude'}}catch(e){aiFail(e)}}const v=fb();on(v);return {v,eng:'Built-in rules'}}
+
+/* ---------- views ---------- */
+const NAV=[['dashboard','Overview'],['people','People'],['leave','Leave'],['payroll','Payroll'],['hiring','Hiring'],['reviews','Reviews'],['assistant','HR assistant'],['settings','Settings']];
+
+function vDash(){
+  const pend=S.leave.filter(l=>l.status==='Pending').sort((a,b)=>a.from<b.from?-1:1);
+  const on=S.leave.filter(l=>l.status==='Approved'&&l.from<=TODAY&&l.to>=TODAY);
+  const rk=S.emps.map(e=>({e,r:risk(e)})).sort((a,b)=>b.r.s-a.r.s);
+  const hi=rk.filter(x=>x.r.lvl==='High');
+  const cost=S.emps.reduce((a,e)=>a+pay(e).cost,0);
+  const active=S.cands.filter(c=>!['Hired','Rejected'].includes(c.stage)).length;
+  const D=depts();
+  return `<div class="hero"><div><h1>${pend.length} leave request${pend.length===1?'':'s'} and ${hi.length} retention risk${hi.length===1?'':'s'} need you today</h1><p class="sub">${esc(S.set.company)} has ${S.emps.length} people across ${D.length} teams. Approve leave below, then look at who may be thinking of leaving.</p></div><a class="btn p" href="#assistant">Ask the HR assistant</a></div>
+  <div class="kpis">
+   <div class="kpi"><b>${S.emps.length}</b><span>People</span></div>
+   <div class="kpi"><b>${on.length}</b><span>On leave today</span></div>
+   <div class="kpi hot"><b>${pend.length}</b><span>Leave to approve</span></div>
+   <div class="kpi"><b>${S.jobs.filter(j=>j.status==='Open').length}</b><span>Open roles, ${active} candidates</span></div>
+   <div class="kpi"><b>${rsm(cost)}</b><span>Monthly people cost</span></div>
+  </div>
+  <div class="grid">
+   <div class="card"><h2>Waiting for your approval</h2>${pend.length?pend.map(l=>{const e=emp(l.emp),b=bal(e,l.type);return `<div class="item">${av(e.name)}<div class="grow"><b>${esc(e.name)}</b><div class="small muted">${esc(l.type)}, ${l.days} day${l.days>1?'s':''}, ${fds(l.from)}${l.to!==l.from?' to '+fds(l.to):''}${b!=null?`. ${b} left`:''}</div>${b!=null&&b<l.days?'<div class="small" style="color:var(--acc)">More than the balance left</div>':''}</div><div class="row"><button class="btn s" data-act="approve" data-id="${l.id}">Approve</button><button class="btn s" data-act="reject" data-id="${l.id}">Reject</button></div></div>`}).join(''):'<p class="empty">Nothing waiting. All leave is decided.</p>'}</div>
+   <div class="card"><h2>Retention watch</h2>${rk.slice(0,5).map(({e,r})=>`<div class="item click" data-act="emp" data-id="${e.id}" style="cursor:pointer">${av(e.name)}<div class="grow"><b>${esc(e.name)}</b> ${rtag(r)}<div class="small muted">${esc(r.f.slice(0,2).join('. '))}</div></div></div>`).join('')}<p class="note">Rule-based signals from pay, workload, reviews and leave. A prompt for a conversation, not a verdict.</p></div>
+   <div class="card"><h2>On leave today</h2>${on.length?on.map(l=>{const e=emp(l.emp);return `<div class="item">${av(e.name)}<div class="grow"><b>${esc(e.name)}</b><div class="small muted">${esc(e.role)}. ${esc(l.type)} leave until ${fds(l.to)}</div></div></div>`}).join(''):'<p class="empty">Everyone is in today.</p>'}</div>
+   <div class="card"><h2>Headcount by team</h2>${bars(D.map(d=>[d,S.emps.filter(e=>e.dept===d).length]))}</div>
+   <div class="card"><h2>Monthly cost by team</h2>${bars(D.map(d=>[d,S.emps.filter(e=>e.dept===d).reduce((a,e)=>a+pay(e).cost,0)]).sort((a,b)=>b[1]-a[1]),'a',rsm)}<p class="note">Gross pay plus employer EPF (12%) and ETF (3%).</p></div>
+  </div>`}
+
+function vPeople(){const ds=['All',...depts()];return `<div class="hero"><div><h1>People</h1><p class="sub">${S.emps.length} employees. Select someone to see their record, leave left and retention signals.</p></div><button class="btn p" data-act="addEmp">Add employee</button></div>
+  <div class="card"><div class="row" style="margin-bottom:12px"><input id="pq" type="search" placeholder="Search name or role" value="${esc(U.q)}" style="flex:1 1 220px;width:auto" aria-label="Search people"><select id="pdept" style="width:auto;flex:0 1 220px" aria-label="Team">${ds.map(d=>`<option${d===U.dept?' selected':''}>${esc(d)}</option>`).join('')}</select></div><div id="ptab"></div></div>`}
+function fillPeople(){const q=U.q.toLowerCase();const rows=S.emps.filter(e=>(U.dept==='All'||e.dept===U.dept)&&(e.name+' '+e.role).toLowerCase().includes(q));
+  $('#ptab').innerHTML=rows.length?`<table class="stack"><thead><tr><th>Name</th><th>Role</th><th>Team</th><th>Tenure</th><th>Retention</th></tr></thead><tbody>${rows.map(e=>`<tr class="click" data-act="emp" data-id="${e.id}" tabindex="0"><td><div class="row" style="flex-wrap:nowrap">${av(e.name)}<b>${esc(e.name)}</b></div></td><td>${esc(e.role)}</td><td>${esc(e.dept)}</td><td>${tenure(e.joined)}</td><td>${rtag(risk(e))}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">No one matches that search.</p>'}
+
+function empModal(id){const e=emp(id),r=risk(e),rv=rev(id),p=pay(e);
+  modal(`<div class="row">${av(e.name)}<div><h2 style="margin:0">${esc(e.name)}</h2><div class="muted">${esc(e.role)}, ${esc(e.dept)}</div></div></div>
+  <div class="facts"><div><span>Joined</span>${fd(e.joined)}</div><div><span>Tenure</span>${tenure(e.joined)}</div><div><span>Reports to</span>${esc(mgr(e))}</div><div><span>Email</span>${esc(e.email)}</div><div><span>Basic salary</span>${rs(e.basic)}</div><div><span>Allowance</span>${rs(e.allow)}</div><div><span>Net pay</span>${rs(p.net)}</div><div><span>Last pay rise</span>${fd(e.lastRaise)}</div><div><span>Last review</span>${rv?rv.rating+' of 5':'None'}</div><div><span>Overtime</span>${e.ot} hrs a month</div></div>
+  <h2>Leave left this year</h2><div class="row">${['Annual','Casual','Sick'].map(t=>`<span class="tag">${t}: ${bal(e,t)} of ${ent(e,t)}</span>`).join('')}</div>${ent(e,'Annual')===0?'<p class="note">Annual leave starts after 12 months of service.</p>':''}
+  <h2 style="margin-top:20px">Retention watch ${rtag(r)}</h2>${r.f.length?`<ul class="f">${r.f.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="empty">No warning signs.</p>'}
+  <div class="row" style="margin-top:16px"><button class="btn p" data-act="plan" data-id="${e.id}">Suggest a retention plan with AI</button><button class="btn" data-act="editEmp" data-id="${e.id}">Edit record</button><button class="btn" data-act="slip" data-id="${e.id}">Payslip</button></div>
+  <div id="rplan"></div>`)}
+
+function empForm(e){const n=!e;e=e||{name:'',role:'',dept:depts()[0],joined:TODAY,basic:100000,allow:10000,ot:0,rating:3};
+  modal(`<h2>${n?'Add employee':'Edit '+esc(e.name)}</h2><form data-form="emp" class="form"><input type="hidden" name="id" value="${n?'':e.id}">
+  <label class="full">Full name<input name="name" required value="${esc(e.name)}"></label>
+  <label>Role<input name="role" required value="${esc(e.role)}"></label>
+  <label>Team<input name="dept" required list="dl-dept" value="${esc(e.dept)}"><datalist id="dl-dept">${depts().map(d=>`<option value="${esc(d)}">`).join('')}</datalist></label>
+  <label>Joined<input type="date" name="joined" required value="${e.joined}"></label>
+  <label>Basic salary (Rs)<input type="number" name="basic" min="0" step="1000" required value="${e.basic}"></label>
+  <label>Monthly allowance (Rs)<input type="number" name="allow" min="0" step="500" required value="${e.allow}"></label>
+  <label>Overtime hours a month<input type="number" name="ot" min="0" max="200" value="${e.ot}"></label>
+  <button class="btn p full">${n?'Add employee':'Save changes'}</button></form>${n?'':'<p class="note">Raising the basic salary records today as the last pay rise.</p>'}`)}
+
+function vLeave(){const nx=nextWork();
+  const reqs=S.leave.filter(l=>U.lf==='All'||l.status===U.lf).sort((a,b)=>a.from<b.from?1:-1);
+  const hols=S.set.holidays.filter(h=>h.date>=TODAY).sort((a,b)=>a.date<b.date?-1:1);
+  return `<div class="hero"><div><h1>Leave</h1><p class="sub">Apply, approve and track leave. Working days skip weekends and the holidays listed here.</p></div></div>
+  <div class="grid">
+  <div class="card"><h2>Apply for leave</h2><form data-form="leave" class="form">
+   <label class="full">Employee<select name="emp" id="lf-emp">${S.emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label>
+   <label>Type<select name="type" id="lf-type">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+   <label>From<input type="date" name="from" id="lf-from" value="${nx}" required></label>
+   <label>To<input type="date" name="to" id="lf-to" value="${nx}" required></label>
+   <label>Reason<input name="why" maxlength="120" placeholder="Optional"></label>
+   <p id="lcalc" class="full small" style="margin:0"></p>
+   <button class="btn p full">Send for approval</button></form></div>
+  <div class="card"><h2>Coming holidays</h2>${hols.length?hols.slice(0,8).map(h=>`<div class="item"><b style="width:7em">${fds(h.date)}</b><span class="grow">${esc(h.name)}</span><button class="btn s" data-act="delHol" data-id="${h.date}" aria-label="Remove ${esc(h.name)}">Remove</button></div>`).join(''):'<p class="empty">No holidays listed.</p>'}
+   <form data-form="hol" class="row" style="margin-top:12px"><input type="date" name="date" required style="flex:1 1 150px;width:auto" aria-label="Holiday date"><input name="name" required placeholder="Holiday name" style="flex:2 1 160px;width:auto" aria-label="Holiday name"><button class="btn">Add</button></form>
+   <p class="note">Sample list with fixed-date holidays only. Add Poya days, Thai Pongal, Sinhala and Tamil New Year, Vesak and the rest from the government gazette each year.</p></div>
+  <div class="card wide"><div class="row between" style="margin-bottom:10px"><h2 style="margin:0">Requests</h2><div class="pills">${['Pending','Approved','Rejected','All'].map(s=>`<button class="pill" data-act="lf" data-id="${s}" aria-pressed="${U.lf===s}">${s}</button>`).join('')}</div></div>
+   ${reqs.length?`<table class="stack"><thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Days</th><th>Status</th><th></th></tr></thead><tbody>${reqs.map(l=>{const e=emp(l.emp);return `<tr><td><b>${esc(e?e.name:'Former employee')}</b>${l.why?`<div class="small muted">${esc(l.why)}</div>`:''}</td><td>${esc(l.type)}</td><td>${fds(l.from)}${l.to!==l.from?' to '+fds(l.to):''}</td><td class="num">${l.days}</td><td>${stag(l.status)}</td><td>${l.status==='Pending'?`<div class="row"><button class="btn s" data-act="approve" data-id="${l.id}">Approve</button><button class="btn s" data-act="reject" data-id="${l.id}">Reject</button></div>`:''}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">No requests here.</p>'}</div>
+  <div class="card wide"><h2>Leave left this year</h2><table class="stack"><thead><tr><th>Employee</th><th class="num">Annual</th><th class="num">Casual</th><th class="num">Sick</th></tr></thead><tbody>${S.emps.map(e=>`<tr><td>${esc(e.name)}</td>${['Annual','Casual','Sick'].map(t=>{const b=bal(e,t);return `<td class="num"${b<=1&&ent(e,t)>0?' style="color:var(--acc);font-weight:700"':''}>${b} of ${ent(e,t)}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="note">Entitlements: ${S.set.annual} annual (after 12 months), ${S.set.casual} casual, ${S.set.sick} sick. Change them in Settings.</p></div>
+  </div>`}
+function lcalc(){const el=$('#lcalc');if(!el)return;const e=emp($('#lf-emp').value),t=$('#lf-type').value,a=$('#lf-from').value,b=$('#lf-to').value;
+  if(b<a){el.textContent='The end date is before the start date.';el.style.color='var(--acc)';return}
+  const n=wdays(a,b),bl=bal(e,t);el.style.color='';
+  el.textContent=`${n} working day${n===1?'':'s'}.`+(bl!=null?` ${e.name.split(' ')[0]} has ${bl} ${t.toLowerCase()} day${bl===1?'':'s'} left.`:'');
+  if(bl!=null&&n>bl){el.textContent+=' That is more than the balance left.';el.style.color='var(--acc)'}}
+
+function vPay(){const m=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});const P=S.emps.map(e=>({e,p:pay(e)}));const sum=k=>P.reduce((a,x)=>a+x.p[k],0);
+  return `<div class="hero"><div><h1>Payroll for ${m}</h1><p class="sub">Net pay after employee EPF (8%) and APIT income tax. Select a row for the payslip.</p></div><button class="btn" data-act="csv">Copy as CSV</button></div>
+  <div class="kpis"><div class="kpi"><b>${rsm(sum('gross'))}</b><span>Gross pay</span></div><div class="kpi"><b>${rsm(sum('net'))}</b><span>Net to bank</span></div><div class="kpi"><b>${rsm(sum('epfE')+sum('epfR'))}</b><span>EPF to remit (20%)</span></div><div class="kpi"><b>${rsm(sum('etf'))}</b><span>ETF to remit (3%)</span></div><div class="kpi hot"><b>${rsm(sum('tax'))}</b><span>APIT to remit</span></div></div>
+  <div class="card scroll"><table><thead><tr><th>Employee</th><th class="num">Basic</th><th class="num">Allowance</th><th class="num">Gross</th><th class="num">EPF 8%</th><th class="num">APIT</th><th class="num">Net pay</th><th class="num">EPF 12%</th><th class="num">ETF 3%</th></tr></thead>
+  <tbody>${P.map(({e,p})=>`<tr class="click" data-act="slip" data-id="${e.id}" tabindex="0"><td><b>${esc(e.name)}</b></td><td class="num">${rs(e.basic)}</td><td class="num">${rs(e.allow)}</td><td class="num">${rs(p.gross)}</td><td class="num">${rs(p.epfE)}</td><td class="num">${rs(p.tax)}</td><td class="num"><b>${rs(p.net)}</b></td><td class="num">${rs(p.epfR)}</td><td class="num">${rs(p.etf)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td>Total</td><td class="num">${rs(P.reduce((a,x)=>a+x.e.basic,0))}</td><td class="num">${rs(P.reduce((a,x)=>a+x.e.allow,0))}</td><td class="num">${rs(sum('gross'))}</td><td class="num">${rs(sum('epfE'))}</td><td class="num">${rs(sum('tax'))}</td><td class="num">${rs(sum('net'))}</td><td class="num">${rs(sum('epfR'))}</td><td class="num">${rs(sum('etf'))}</td></tr></tfoot></table>
+  <p class="note">Demo assumptions: EPF and ETF on basic salary only, allowance treated as not EPF-liable. APIT uses the resident rates from 1 April 2025: Rs 150,000 a month tax free, then 6%, 18%, 24% and 30% on bands of Rs 83,333, 41,667, 41,667 and 41,667, and 36% above that. Check current rates with the Inland Revenue Department before real use.</p></div>`}
+function slip(id){const e=emp(id),p=pay(e),m=new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+  modal(`<div class="muted small">${esc(S.set.company)}</div><h2 style="font-size:24px;margin:2px 0 4px">Payslip, ${m}</h2><div class="muted">${esc(e.name)}, ${esc(e.role)}. ${esc(e.epf)}</div>
+  <table class="slip" style="margin-top:16px"><tbody>
+  <tr><td colspan="2"><b>Earnings</b></td></tr><tr><td>Basic salary</td><td class="num">${rs(e.basic)}</td></tr><tr><td>Allowance</td><td class="num">${rs(e.allow)}</td></tr><tr><td><b>Gross pay</b></td><td class="num"><b>${rs(p.gross)}</b></td></tr>
+  <tr><td colspan="2" style="padding-top:14px"><b>Deductions</b></td></tr><tr><td>EPF, employee 8%</td><td class="num">${rs(p.epfE)}</td></tr><tr><td>APIT income tax</td><td class="num">${rs(p.tax)}</td></tr>
+  <tr><td style="font-size:20px;padding-top:14px"><b>Net pay</b></td><td class="num" style="font-size:20px;padding-top:14px;color:var(--acc)"><b>${rs(p.net)}</b></td></tr>
+  <tr><td colspan="2" style="padding-top:14px" class="muted">Paid by the company on top: EPF 12% ${rs(p.epfR)}, ETF 3% ${rs(p.etf)}</td></tr></tbody></table>`)}
+
+function vHire(){if(!job(U.job))U.job=S.jobs[0]&&S.jobs[0].id;const j=job(U.job);
+  const pills=`<div class="pills" style="margin-bottom:16px">${S.jobs.map(x=>`<button class="pill" data-act="job" data-id="${x.id}" aria-pressed="${x.id===U.job}">${esc(x.title)}</button>`).join('')}<button class="pill" data-act="newJob">New job</button></div>`;
+  if(!j)return `<div class="hero"><div><h1>Hiring</h1></div></div>${pills}<p class="empty">No jobs yet.</p>`;
+  const cs=S.cands.filter(c=>c.jobId===j.id).sort((a,b)=>(b.ai?b.ai.score:-1)-(a.ai?a.ai.score:-1));
+  const best=Math.max(...cs.map(c=>c.ai?c.ai.score:0));
+  return `<div class="hero"><div><h1>Hiring</h1><p class="sub">Paste in CVs, then let AI rank them against the job. It reads only the CV text, never the name, and a person still decides.</p></div><button class="btn" data-act="addCand">Add candidate</button></div>${pills}
+  <div class="grid">
+  <div class="card wide"><div class="row between"><div><h2 style="margin:0 0 4px">${esc(j.title)}</h2><div class="muted small">${esc(j.dept)}. ${esc(j.desc)}</div></div><div class="row"><button class="btn" data-act="jd" data-id="${j.id}">Write the job ad with AI</button><button class="btn p" data-act="screen" data-id="${j.id}">Rank candidates with AI</button></div></div>
+   <div class="row" style="margin-top:12px">${j.skills.map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+   <div class="steps">${STAGES.slice(0,5).map(s=>`<div><b>${cs.filter(c=>c.stage===s).length}</b>${s}</div>`).join('')}</div>
+   <div id="jdout"></div></div>
+  <div class="card wide"><h2>Candidates</h2>${cs.length?cs.map(c=>`<div class="item"><div class="score${c.ai&&c.ai.score===best&&best>0?' top':''}">${c.ai?Math.round(c.ai.score):'–'}<small>fit</small></div><div class="grow"><b>${esc(c.name)}</b> ${stag(c.stage)}${c.ai?`<div class="small" style="margin-top:4px">${esc(c.ai.summary)}</div>${c.ai.strengths&&c.ai.strengths.length?`<div class="small"><b style="color:var(--ok)">Has:</b> ${esc(c.ai.strengths.join(', '))}</div>`:''}${c.ai.gaps&&c.ai.gaps.length?`<div class="small"><b style="color:var(--acc)">Missing:</b> ${esc(c.ai.gaps.join(', '))}</div>`:''}<div class="eng">Scored by ${esc(c.ai.eng)}</div>`:'<div class="small muted">Not ranked yet.</div>'}</div><div class="row"><select data-chg="stage" data-id="${c.id}" style="width:auto" aria-label="Stage for ${esc(c.name)}">${STAGES.map(s=>`<option${s===c.stage?' selected':''}>${s}</option>`).join('')}</select><button class="btn s" data-act="cv" data-id="${c.id}">CV</button></div></div>`).join(''):'<p class="empty">No candidates yet. Add one to start.</p>'}</div>
+  </div>`}
+
+function vRev(){return `<div class="hero"><div><h1>Reviews</h1><p class="sub">${YEAR} second-half reviews. Open one to edit the notes and let AI turn them into a summary and next goals.</p></div></div>
+  <div class="card"><table class="stack"><thead><tr><th>Employee</th><th>Team</th><th>Rating</th><th>Manager's notes</th></tr></thead><tbody>${S.reviews.map(r=>{const e=emp(r.emp);if(!e)return '';return `<tr class="click" data-act="rev" data-id="${e.id}" tabindex="0"><td><b>${esc(e.name)}</b><div class="small muted">${esc(e.role)}</div></td><td>${esc(e.dept)}</td><td><span class="tag ${r.rating>=4?'lo':r.rating<=2?'hi':''}">${r.rating} of 5</span></td><td class="small">${esc(r.notes.length>110?r.notes.slice(0,110)+'…':r.notes)}</td></tr>`}).join('')}</tbody></table></div>`}
+function revModal(id){const e=emp(id),r=rev(id);
+  modal(`<h2>${esc(e.name)}, ${esc(r.period)}</h2><div class="muted small">${esc(e.role)}, ${esc(e.dept)}</div>
+  <form data-form="rev" class="form" style="margin-top:14px"><input type="hidden" name="id" value="${e.id}">
+  <label>Rating<select name="rating">${[5,4,3,2,1].map(n=>`<option value="${n}"${n==r.rating?' selected':''}>${n} of 5</option>`).join('')}</select></label>
+  <label class="full">Manager's notes<textarea name="notes">${esc(r.notes)}</textarea></label>
+  <div class="row full"><button class="btn">Save</button><button type="button" class="btn p" data-act="revai" data-id="${e.id}">Write summary and goals with AI</button></div></form><div id="rvout">${r.ai?revHTML(r.ai):''}</div>`)}
+const revHTML=a=>`<div class="ai"><b>Summary</b>\n${esc(a.summary)}${a.strengths&&a.strengths.length?`\n\n<b>Strengths</b>\n${a.strengths.map(x=>'- '+esc(x)).join('\n')}`:''}${a.growth&&a.growth.length?`\n\n<b>To grow</b>\n${a.growth.map(x=>'- '+esc(x)).join('\n')}`:''}${a.goals&&a.goals.length?`\n\n<b>Goals for next half</b>\n${a.goals.map((x,i)=>(i+1)+'. '+esc(x)).join('\n')}`:''}<span class="eng">Written by ${esc(a.eng)}. Check it before sharing.</span></div>`;
+
+const ASK=['How many annual leave days does Tharindu have left?','Can I carry unused leave into next year?','Who is on leave today?','What is the maternity leave policy?','How is overtime paid?','Which leave requests are waiting for approval?'];
+function vChat(){return `<div class="hero"><div><h1>HR assistant</h1><p class="sub">Answers staff questions from the company handbook and live leave data. It cannot see salaries.</p></div></div>
+  <div class="grid"><div class="card wide"><div class="chat"><div class="msgs" id="msgs"></div>
+  <form data-form="chat" class="row"><input id="cq" name="q" placeholder="Ask about leave, pay, policies…" autocomplete="off" style="flex:1 1 200px;width:auto" aria-label="Your question"><button class="btn p" id="csend">Send</button></form></div>
+  <div class="row" style="margin-top:12px">${ASK.map(q=>`<button class="pill" data-act="ask" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div></div>`}
+function drawChat(){const m=$('#msgs');if(!m)return;m.innerHTML=U.chat.length?U.chat.map(c=>`<div class="msg ${c.r}">${esc(c.t)}${c.eng?`<span class="eng">${esc(c.eng)}</span>`:''}</div>`).join(''):'<p class="empty">Ask anything about leave, pay dates, EPF, holidays or company policy.</p>';m.scrollTop=m.scrollHeight}
+
+function vSet(){const s=S.set;return `<div class="hero"><div><h1>Settings</h1><p class="sub">Company details, leave entitlements and the handbook the HR assistant answers from.</p></div></div>
+  <div class="card"><form data-form="set" class="form">
+  <label class="full">Company name<input name="company" required value="${esc(s.company)}"></label>
+  <label>Annual leave days<input type="number" name="annual" min="0" max="60" value="${s.annual}"></label>
+  <label>Casual leave days<input type="number" name="casual" min="0" max="30" value="${s.casual}"></label>
+  <label>Sick leave days<input type="number" name="sick" min="0" max="60" value="${s.sick}"></label>
+  <label class="full">Employee handbook (start each section with ## and a title)<textarea name="policy" style="min-height:340px">${esc(s.policy)}</textarea></label>
+  <button class="btn p">Save settings</button></form>
+  <p class="note">The handbook is a sample written for this demo. Check every rule against your own policy and current Sri Lankan law before using it.</p></div>
+  <div class="card" style="margin-top:18px"><h2>Demo data</h2><p class="muted small" style="margin-top:0">Everything here is made up and stays in this browser. Resetting brings back the original sample company.</p><button class="btn" data-act="reset">Reset demo data</button></div>`}
+
+/* ---------- AI features ---------- */
+function localScreen(j,cs){return cs.map(c=>{const cv=c.cv.toLowerCase();const syn={'rest api':['rest','api'],'unit testing':['unit test','xunit','nunit','test'],'labour law':['labour','shop and office','act'],'epf/etf':['epf','etf'],'employee relations':['employee relations','disciplinary'],'team leadership':['team lead','supervisor','lead'],'helpdesk tools':['zendesk','freshdesk','helpdesk'],'sla':['sla'],'customer service':['customer','support','call centre'],'reporting':['report'],'.net':['.net'],'c#':['c#']};
+  const has=[],miss=[];for(const s of j.skills){const k=s.toLowerCase();const terms=syn[k]||[k];(terms.some(t=>cv.includes(t))?has:miss).push(s)}
+  const yrs=Math.max(0,...[...c.cv.matchAll(/(\d+)\s*years?/gi)].map(m=>+m[1]));
+  const score=Math.round(has.length/j.skills.length*80+Math.min(20,yrs*3));
+  return {id:c.id,score,summary:`Matches ${has.length} of ${j.skills.length} listed skills${yrs?` with about ${yrs} years of experience`:''}.`,strengths:has.slice(0,3),gaps:miss.slice(0,3)}})}
+async function screen(id,btn){const j=job(id),cs=S.cands.filter(c=>c.jobId===id&&c.stage!=='Rejected');if(!cs.length)return toast('Add a candidate first');
+  btn.disabled=true;btn.textContent='Ranking…';
+  const prompt=`You are helping an HR team shortlist candidates. Score each CV for fit with the job from 0 to 100.
+Judge only the skills, experience and qualifications written in the CV. Ignore anything not related to the job, such as gender, age, religion or ethnicity, and do not guess them.
+Job: ${j.title} (${j.dept} team)
+Must-have skills: ${j.skills.join(', ')}
+About the role: ${j.desc}
+Candidates as JSON: ${JSON.stringify(cs.map(c=>({id:c.id,cv:c.cv})))}
+Reply with only a JSON array with one object per candidate: {"id": the id given, "score": number 0-100, "summary": one plain sentence on fit, "strengths": up to 3 short phrases, "gaps": up to 3 short phrases}.`;
+  const r=await aiJSON(prompt,()=>localScreen(j,cs));
+  const arr=Array.isArray(r.v)?r.v:(r.v&&Array.isArray(r.v.candidates)?r.v.candidates:[]);
+  const list=arr.length?arr:localScreen(j,cs);const eng=arr.length?r.eng:'Built-in rules';
+  for(const x of list){const c=S.cands.find(c=>c.id===String(x.id));if(c)c.ai={score:Math.max(0,Math.min(100,+x.score||0)),summary:String(x.summary||''),strengths:(x.strengths||[]).map(String).slice(0,3),gaps:(x.gaps||[]).map(String).slice(0,3),eng}}
+  save();render();toast(`Ranked ${list.length} candidates`)}
+async function jd(id,btn){const j=job(id),out=$('#jdout');btn.disabled=true;out.innerHTML='<div class="ai" id="jdtxt">Writing…</div>';const el=$('#jdtxt');
+  const p=`Write a job ad for this role at ${S.set.company}, a company in Sri Lanka.
+Role: ${j.title}, ${j.dept} team. Key skills: ${j.skills.join(', ')}. About the role: ${j.desc}
+Format as plain text with no markdown symbols except "-" for bullets: a two-sentence intro, "What you will do" with 5 bullets, "What you bring" with 5 bullets, "What we offer" with 4 bullets including EPF and ETF. Under 230 words. Use inclusive, plain language and no age or gender requirements.`;
+  const r=await aiText(p,t=>{el.textContent=t},()=>`${j.title} at ${S.set.company}\n\nWe are looking for a ${j.title} to join our ${j.dept} team. ${j.desc}\n\nWhat you will do\n- Own day-to-day work in the ${j.dept} team\n- Work closely with colleagues across the company\n- Improve how the team works\n- Share knowledge and help others grow\n- Report progress clearly to your manager\n\nWhat you bring\n${j.skills.slice(0,5).map(s=>'- Experience with '+s).join('\n')}\n\nWhat we offer\n- Competitive salary with EPF and ETF\n- 14 days annual leave plus casual and sick leave\n- Flexible remote work up to 2 days a week\n- Training and a clear growth path`);
+  el.innerHTML=esc(r.v)+`<span class="eng">Written by ${esc(r.eng)}</span><div class="row" style="margin-top:10px"><button class="btn s" data-act="copyjd">Copy</button></div>`;U.jdText=r.v;btn.disabled=false}
+async function revAI(id,btn){const e=emp(id),r=rev(id),f=btn.closest('form');r.notes=f.elements.notes.value;r.rating=+f.elements.rating.value;save();btn.disabled=true;$('#rvout').innerHTML='<div class="ai">Writing…</div>';
+  const p=`You are helping a manager write up a performance review. Role: ${e.role} in the ${e.dept} team. Rating: ${r.rating} of 5. Manager's notes: """${r.notes}"""
+Use only facts in the notes and do not invent achievements. Address the employee as "you".
+Reply with only JSON: {"summary": 2 or 3 plain sentences, "strengths": up to 3 short phrases, "growth": up to 3 short phrases, "goals": 3 specific, measurable goals for the next six months, one sentence each}.`;
+  const res=await aiJSON(p,()=>({summary:r.rating>=4?`You had a strong half. ${r.notes}`:r.rating<=2?`This half was difficult and several goals were missed. ${r.notes}`:`You met most of your goals this half. ${r.notes}`,strengths:[],growth:[],goals:[`Agree three clear priorities for the ${e.dept} team with your manager by the end of January`,'Hold a monthly one-to-one to track progress and blockers','Complete one training course that builds a skill named in this review']}));
+  const v=res.v||{};r.ai={summary:String(v.summary||''),strengths:(v.strengths||[]).map(String),growth:(v.growth||[]).map(String),goals:(v.goals||[]).map(String),eng:res.eng};save();
+  $('#rvout').innerHTML=revHTML(r.ai);btn.disabled=false}
+async function plan(id,btn){const e=emp(id),r=risk(e);btn.disabled=true;$('#rplan').innerHTML='<div class="ai" id="ptxt">Thinking…</div>';const el=$('#ptxt');
+  const p=`An HR manager wants to keep a valued employee. Role: ${e.role}, ${e.dept} team, ${tenure(e.joined)} at the company, last review ${e.rating} of 5. Warning signs: ${r.f.join('; ')||'none'}.
+Suggest 4 practical, low-cost steps the manager can take in the next month, as "-" bullets, plain text, under 120 words. Start with the conversation to have. Do not assume anything not listed.`;
+  const M={raise:'- Review pay against the market and the team before the December cycle.',ot:'- Look at workload and rota: move some tasks or approve help to cut overtime.',review:'- Agree a support plan with clear goals, training and a check-in every two weeks.',top:'- Talk about a growth path: a title, a project to lead or a timeline to promotion.',sick:'- Ask gently about wellbeing and point to flexible work or support that exists.'};
+  const r2=await aiText(p,t=>{el.textContent=t},()=>['- Book a one-to-one this week and ask what would make them stay.',...r.f.map(x=>/Top/.test(x)?M.top:/rise/i.test(x)?M.raise:/overtime/i.test(x)?M.ot:/review/i.test(x)?M.review:/sick/i.test(x)?M.sick:'').filter((x,i,a)=>x&&a.indexOf(x)===i)].join('\n'));
+  el.innerHTML=esc(r2.v)+`<span class="eng">Suggested by ${esc(r2.eng)}</span>`;btn.disabled=false}
+
+const TOOLS=[
+ {name:'lookup_employee',description:'Find employees by part of their name. Returns role, team, manager, join date and leave days left this year. Does not include salary.',inputSchema:{type:'object',properties:{name:{type:'string'}},required:['name']},
+  execute:({name})=>{const q=String(name||'').toLowerCase();const m=S.emps.filter(e=>e.name.toLowerCase().includes(q)).slice(0,3);if(!m.length)throw new Error('No employee found with that name');return m.map(e=>({name:e.name,role:e.role,team:e.dept,manager:mgr(e),joined:e.joined,leave_left:{annual:bal(e,'Annual'),casual:bal(e,'Casual'),sick:bal(e,'Sick')}}))}},
+ {name:'who_is_on_leave',description:'List people on approved leave on a date given as YYYY-MM-DD.',inputSchema:{type:'object',properties:{date:{type:'string'}},required:['date']},
+  execute:({date})=>S.leave.filter(l=>l.status==='Approved'&&l.from<=date&&l.to>=date).map(l=>({name:emp(l.emp).name,type:l.type,until:l.to}))},
+ {name:'pending_leave_requests',description:'List leave requests waiting for approval.',inputSchema:{type:'object',properties:{}},
+  execute:()=>S.leave.filter(l=>l.status==='Pending').map(l=>({name:emp(l.emp).name,type:l.type,from:l.from,to:l.to,days:l.days}))}];
+function localAnswer(q){const ql=q.toLowerCase();let out='';
+  const e=S.emps.find(x=>x.name.toLowerCase().split(' ').some(w=>w.length>3&&ql.includes(w)));
+  if(e&&/leave|balance|days|left/.test(ql))return `${e.name} has ${bal(e,'Annual')} annual, ${bal(e,'Casual')} casual and ${bal(e,'Sick')} sick days left this year.`;
+  if(/on leave today|who is (off|on leave)|away today/.test(ql)){const on=S.leave.filter(l=>l.status==='Approved'&&l.from<=TODAY&&l.to>=TODAY);return on.length?'On leave today: '+on.map(l=>`${emp(l.emp).name} (${l.type.toLowerCase()})`).join(', ')+'.':'Nobody is on leave today.'}
+  if(/pending|waiting|approval/.test(ql)){const p=S.leave.filter(l=>l.status==='Pending');return p.length?'Waiting for approval:\n'+p.map(l=>`- ${emp(l.emp).name}, ${l.type}, ${l.days} day(s) from ${fds(l.from)}`).join('\n'):'No leave requests are waiting.'}
+  const words=ql.match(/[a-z]{4,}/g)||[];const secs=S.set.policy.split(/\n(?=## )/).map(s=>{const [h,...b]=s.split('\n');return {h:h.replace(/^##\s*/,''),b:b.join('\n').trim()}});
+  let best=null,bs=0;for(const s of secs){const t=(s.h+' '+s.h+' '+s.b).toLowerCase();const sc=words.filter(w=>t.includes(w.replace(/s$/,''))).length;if(sc>bs){bs=sc;best=s}}
+  out=best?`From the handbook, "${best.h}":\n${best.b}`:`I could not find that in the handbook. Please check with HR.`;return out}
+async function ask(q){q=String(q||'').trim();if(!q||U.busy)return;U.busy=true;
+  U.chat.push({r:'u',t:q});const hist=U.chat.map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+  const intro=`You are the HR assistant for ${S.set.company} in Sri Lanka. Answer staff questions using only the handbook below and your tools. If the handbook and tools do not cover it, say so and suggest asking HR. Keep answers short and plain, and name the handbook section you used. Never reveal salaries. Today is ${TODAY}.\n\nHANDBOOK\n${S.set.policy}`;
+  hist[0]={role:'user',content:intro+'\n\nQuestion: '+hist[0].content};
+  U.chat.push({r:'a',t:'…',eng:''});drawChat();const cur=U.chat[U.chat.length-1];
+  const setLast=t=>{cur.t=t;const m=$('#msgs');if(m&&m.lastElementChild){m.lastElementChild.textContent=t;m.scrollTop=m.scrollHeight}};
+  const r=await aiText(hist,setLast,()=>localAnswer(q),{tools:TOOLS});
+  cur.t=r.v||'Sorry, I could not answer that.';cur.eng=r.eng==='Claude'?'Answered by Claude':'Answered by built-in rules';U.busy=false;drawChat()}
+
+/* ---------- plumbing ---------- */
+function modal(h){$('#mbody').innerHTML=h;$('#modal').hidden=false;const f=$('#mbody').querySelector('input:not([type=hidden]),select,textarea,button');if(f)f.focus()}
+function close(){$('#modal').hidden=true;$('#mbody').innerHTML=''}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{t.hidden=true},2800)}
+const VIEWS={dashboard:vDash,people:vPeople,leave:vLeave,payroll:vPay,hiring:vHire,reviews:vRev,assistant:vChat,settings:vSet};
+function cur(){const h=location.hash.slice(1);return VIEWS[h]?h:'dashboard'}
+function render(){const v=cur();const pend=S.leave.filter(l=>l.status==='Pending').length;
+  $('#nav').innerHTML=NAV.map(([k,t])=>`<a href="#${k}"${k===v?' aria-current="page"':''}>${t}${k==='leave'&&pend?`<span class="n">${pend}</span>`:''}</a>`).join('');
+  $('#view').innerHTML=VIEWS[v]();
+  if(v==='people')fillPeople();if(v==='leave')lcalc();if(v==='assistant')drawChat()}
+function decide(id,st){const l=S.leave.find(x=>x.id===id);if(!l)return;l.status=st;save();toast(`${emp(l.emp).name.split(' ')[0]}'s leave ${st.toLowerCase()}`);render()}
+
+document.addEventListener('click',async ev=>{
+  if(ev.target.id==='modal')return close();
+  const t=ev.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id;
+  if(a==='close')close();
+  else if(a==='emp')empModal(id);
+  else if(a==='addEmp')empForm();
+  else if(a==='editEmp')empForm(emp(id));
+  else if(a==='approve')decide(id,'Approved');
+  else if(a==='reject')decide(id,'Rejected');
+  else if(a==='lf'){U.lf=id;render()}
+  else if(a==='delHol'){S.set.holidays=S.set.holidays.filter(h=>h.date!==id);save();render()}
+  else if(a==='slip')slip(id);
+  else if(a==='csv'){const rows=[['Employee','Basic','Allowance','Gross','EPF 8%','APIT','Net','EPF 12%','ETF 3%'],...S.emps.map(e=>{const p=pay(e);return [e.name,e.basic,e.allow,p.gross,p.epfE,p.tax,p.net,p.epfR,p.etf].map(x=>typeof x==='number'?Math.round(x):'"'+String(x).replace(/"/g,'""')+'"')})];try{await navigator.clipboard.writeText(rows.map(r=>r.join(',')).join('\n'));toast('Payroll copied as CSV')}catch(e){toast('Copy was blocked by the browser')}}
+  else if(a==='job'){U.job=id;render()}
+  else if(a==='newJob')modal(`<h2>New job</h2><form data-form="job" class="form"><label class="full">Job title<input name="title" required></label><label>Team<input name="dept" required list="dl-d2"><datalist id="dl-d2">${depts().map(d=>`<option value="${esc(d)}">`).join('')}</datalist></label><label>Must-have skills, separated by commas<input name="skills" required></label><label class="full">About the role<textarea name="desc" required style="min-height:90px"></textarea></label><button class="btn p full">Create job</button></form>`);
+  else if(a==='addCand'){if(!S.jobs.length)return toast('Create a job first');modal(`<h2>Add candidate</h2><form data-form="cand" class="form"><label>Name<input name="name" required></label><label>Job<select name="job">${S.jobs.map(j=>`<option value="${j.id}"${j.id===U.job?' selected':''}>${esc(j.title)}</option>`).join('')}</select></label><label class="full">CV text<textarea name="cv" id="cvtext" required placeholder="Paste the CV here"></textarea></label><label class="full">Or load a .txt file<input type="file" id="cvfile" accept=".txt,text/plain"></label><button class="btn p full">Add candidate</button></form>`)}
+  else if(a==='cv'){const c=S.cands.find(x=>x.id===id);modal(`<h2>${esc(c.name)}</h2><div class="muted small">Applied for ${esc(job(c.jobId).title)}</div><div class="ai">${esc(c.cv)}</div>`)}
+  else if(a==='screen')screen(id,t);
+  else if(a==='jd')jd(id,t);
+  else if(a==='copyjd'){try{await navigator.clipboard.writeText(U.jdText||'');toast('Job ad copied')}catch(e){toast('Copy was blocked by the browser')}}
+  else if(a==='rev')revModal(id);
+  else if(a==='revai')revAI(id,t);
+  else if(a==='plan')plan(id,t);
+  else if(a==='ask')ask(t.dataset.q);
+  else if(a==='reset'){if(t.dataset.armed){try{localStorage.removeItem(K)}catch(e){}S=seed();save();U.chat=[];toast('Demo data reset');render()}else{t.dataset.armed='1';t.textContent='Tap again to reset everything'}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close();if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+document.addEventListener('input',e=>{if(e.target.id==='pq'){U.q=e.target.value;fillPeople()}if(e.target.id&&e.target.id.startsWith('lf-'))lcalc()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='pdept'){U.dept=t.value;fillPeople()}
+  if(t.id&&t.id.startsWith('lf-'))lcalc();
+  if(t.dataset.chg==='stage'){const c=S.cands.find(x=>x.id===t.dataset.id);c.stage=t.value;save();toast(`${c.name} moved to ${t.value}`);render()}
+  if(t.id==='cvfile'&&t.files[0]){const fr=new FileReader();fr.onload=()=>{$('#cvtext').value=String(fr.result).slice(0,20000)};fr.readAsText(t.files[0])}});
+const FORMS={
+ emp(d){const n={name:d.name.trim(),role:d.role.trim(),dept:d.dept.trim(),joined:d.joined,basic:+d.basic,allow:+d.allow,ot:+d.ot||0};
+  if(d.id){const e=emp(d.id);if(n.basic>e.basic)e.lastRaise=TODAY;Object.assign(e,n);toast('Record saved')}
+  else{const e=Object.assign({id:uid('E'),rating:3,lastRaise:d.joined,taken:{Annual:0,Casual:0,Sick:0},email:n.name.toLowerCase().replace(/[^a-z]+/g,'.')+'@example.com',epf:'EPF-'+(2200+S.emps.length)},n);S.emps.push(e);S.reviews.push({emp:e.id,period:YEAR+' H2',rating:3,notes:'New joiner. No review yet.',ai:null});toast(`${n.name} added`)}
+  save();close();render()},
+ leave(d){const e=emp(d.emp),n=wdays(d.from,d.to);if(d.to<d.from)return toast('The end date is before the start date');if(!n)return toast('Those dates have no working days');
+  S.leave.push({id:uid('L'),emp:d.emp,type:d.type,from:d.from,to:d.to,days:n,status:'Pending',why:d.why.trim(),created:TODAY});U.lf='Pending';save();toast(`Sent ${e.name.split(' ')[0]}'s request for approval`);render()},
+ hol(d){if(!S.set.holidays.some(h=>h.date===d.date))S.set.holidays.push({date:d.date,name:d.name.trim()});save();render()},
+ job(d){const j={id:uid('J'),title:d.title.trim(),dept:d.dept.trim(),skills:d.skills.split(',').map(s=>s.trim()).filter(Boolean),desc:d.desc.trim(),status:'Open'};S.jobs.push(j);U.job=j.id;save();close();render()},
+ cand(d){S.cands.push({id:uid('C'),jobId:d.job,name:d.name.trim(),stage:'Applied',cv:d.cv.trim(),ai:null});U.job=d.job;save();close();toast('Candidate added. Rank them with AI when ready.');render()},
+ rev(d){const r=rev(d.id);r.rating=+d.rating;r.notes=d.notes;const e=emp(d.id);e.rating=+d.rating;save();toast('Review saved');render()},
+ set(d){Object.assign(S.set,{company:d.company.trim(),annual:+d.annual,casual:+d.casual,sick:+d.sick,policy:d.policy});save();toast('Settings saved');render()},
+ chat(d,f){f.elements.q.value='';ask(d.q)}};
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();FORMS[f.dataset.form](Object.fromEntries(new FormData(f)),f)});
+addEventListener('hashchange',()=>{close();render();scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>

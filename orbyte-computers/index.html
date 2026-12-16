@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbyte Computers, Colombo</title>
+<meta name="claude:search" content="A demo website for a fictional Colombo computer parts shop called Orbyte, with a bold technical look, wide headline type, real product photos and a lime accent, in light and dark themes. Visitors search parts, add them to a quote list, spec a custom PC on a spec sheet with live compatibility checks, track a repair, and contact the shop on WhatsApp. It resembles a premium gaming hardware store site.">
+<meta name="description" content="Orbyte Computers: genuine PC parts, custom builds, repairs and island-wide delivery from Galle Road, Colombo 03.">
+<meta name="theme-color" content="#0b0c0e">
+<script>try{var m=localStorage.getItem('orbyte-mode');document.documentElement.dataset.mode=m||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark')}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Cpath d='M14 32a18 18 0 1 0 36 0a18 18 0 1 0-36 0' fill='none' stroke='%23c8ff2e' stroke-width='7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#c8ff2e;--onac:#0b0c0e;--f:'Archivo',system-ui,sans-serif;--e:cubic-bezier(.2,.85,.15,1);--r:20px}
+:root,[data-mode=dark]{color-scheme:dark;--bg:#0b0c0e;--s1:#131519;--s2:#191b20;--s3:#22252b;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.15);--tx:#f2f3f5;--mu:#8f959f;--act:#c8ff2e;--glass:rgba(16,18,22,.62);--sh:0 30px 60px -30px rgba(0,0,0,.8)}
+[data-mode=light]{color-scheme:light;--bg:#eef0ec;--s1:#ffffff;--s2:#f6f7f3;--s3:#e5e7e1;--ln:rgba(11,12,14,.09);--ln2:rgba(11,12,14,.17);--tx:#0b0c0e;--mu:#5b616a;--act:#3d6a00;--glass:rgba(255,255,255,.72);--sh:0 30px 60px -34px rgba(20,30,10,.35)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--f);overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background .5s,color .5s}
+img{display:block;max-width:100%}
+svg{display:block}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+h1,h2,h3{margin:0;font-weight:800;font-stretch:125%;letter-spacing:-.03em;line-height:1}
+h2{font-size:clamp(32px,4.6vw,60px)}
+p{margin:0}
+::selection{background:var(--ac);color:var(--onac)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+.w{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3.4vw,40px)}
+.mu{color:var(--mu)}
+.sec{padding:clamp(80px,10vw,136px) 0}
+.sh{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px 60px;align-items:end;margin-bottom:44px}
+.sh p{color:var(--mu);font-size:17px;max-width:460px;justify-self:end}
+.tag{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--act);margin-bottom:16px}
+.tag i{width:8px;height:8px;background:var(--ac);border-radius:2px;transform:rotate(45deg)}
+
+/* buttons */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 24px;border-radius:14px;font-weight:700;font-size:15px;white-space:nowrap;transition:transform .35s var(--e),background .25s,color .25s,box-shadow .35s,border-color .25s;overflow:hidden}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px;flex:none}
+.ba{background:var(--ac);color:var(--onac)}
+.ba:hover{transform:translateY(-2px);box-shadow:0 14px 34px -14px rgba(160,220,0,.8)}
+.bt{background:var(--tx);color:var(--bg)}
+.bt:hover{transform:translateY(-2px)}
+.bg{border:1px solid var(--ln2);background:var(--s1)}
+.bg:hover{border-color:var(--tx)}
+.bwa{background:#25d366;color:#03200d}
+.bwa:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px #25d366}
+.arr{transition:transform .35s var(--e)}
+.btn:hover .arr{transform:translateX(4px)}
+
+/* photo frames: graceful fallback when an image is missing */
+.ph{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 10%,rgba(200,255,46,.18),transparent 55%),linear-gradient(150deg,var(--s3),var(--s2))}
+.ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--e),opacity .6s;opacity:0}
+.ph img.ld{opacity:1}
+.ph.noimg:after{content:attr(data-l);position:absolute;left:18px;bottom:14px;right:18px;font-weight:800;font-stretch:125%;font-size:clamp(18px,2.2vw,26px);letter-spacing:-.03em;color:var(--mu);opacity:.55;line-height:1}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:transform .45s var(--e),background .3s,border-color .3s;border-bottom:1px solid transparent}
+.nav.s{background:var(--glass);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);border-color:var(--ln)}
+.nav.hide{transform:translateY(-100%)}
+.nav .w{display:flex;align-items:center;gap:14px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-stretch:125%;font-size:21px;letter-spacing:-.04em}
+.logo svg{width:28px;height:28px}
+.nav.top:not(.s) .logo,.nav.top:not(.s) .links a,.nav.top:not(.s) .ib{color:#fff}
+.nav.top:not(.s) .ib{border-color:rgba(255,255,255,.22)}
+.links{display:flex;gap:2px;margin:0 auto}
+.links a{padding:9px 14px;border-radius:10px;font-size:15px;font-weight:600;opacity:.75;transition:opacity .2s,background .2s}
+.links a:hover,.links a.on{opacity:1;background:rgba(127,127,127,.14)}
+.ib{position:relative;height:44px;min-width:44px;padding:0 12px;border-radius:12px;border:1px solid var(--ln2);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;transition:border-color .2s,background .2s}
+.ib:hover{border-color:var(--ac)}
+.ib svg{width:19px;height:19px}
+.ib b{min-width:22px;height:22px;padding:0 6px;border-radius:7px;background:var(--ac);color:var(--onac);font-size:12px;display:grid;place-items:center}
+.ib b.pop{animation:pop .5s var(--e)}
+@keyframes pop{40%{transform:scale(1.45)}}
+.mode .sun,[data-mode=light] .mode .moon{display:none}
+[data-mode=light] .mode .sun{display:block}
+.burg{display:none}
+.mnav{position:fixed;inset:0;z-index:49;background:var(--bg);padding:96px 24px 32px;display:flex;flex-direction:column;gap:2px;clip-path:inset(0 0 100% 0);transition:clip-path .6s var(--e)}
+.mnav.o{clip-path:inset(0)}
+.mnav a{font-size:clamp(30px,8vw,44px);font-weight:800;font-stretch:125%;letter-spacing:-.04em;padding:10px 0;border-bottom:1px solid var(--ln)}
+.mnav .btn{margin-top:auto;font-size:16px;letter-spacing:0;font-stretch:100%}
+
+/* hero */
+.hero{padding:10px}
+.hbox{position:relative;border-radius:28px;overflow:hidden;min-height:max(640px,calc(100svh - 20px));display:flex;flex-direction:column;justify-content:flex-end;color:#fff;isolation:isolate;background:#0b0c0e}
+.hbox>.ph{position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 70% at 78% 30%,rgba(200,255,46,.28),transparent 60%),radial-gradient(60% 60% at 20% 90%,rgba(60,140,255,.22),transparent 60%),#0b0c0e}
+.hbox>.ph.noimg:after{display:none}
+.hbox>.ph img{transform:scale(1.12)}
+.hbox>.ph img.ld{animation:kb 2.4s var(--e) forwards}
+@keyframes kb{to{transform:scale(1.02)}}
+.hbox:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(6,7,9,.86) 0%,rgba(6,7,9,.55) 45%,rgba(6,7,9,.1) 80%),linear-gradient(0deg,rgba(6,7,9,.8),transparent 45%)}
+.hin{padding:clamp(24px,5vw,64px);display:grid;gap:28px}
+.live{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:8px 14px 8px 12px;border-radius:99px;background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);width:max-content;max-width:100%}
+.live i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 0 rgba(200,255,46,.6);animation:ping 2s infinite}
+.live.cl i{background:#ff6b6b;animation:none}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(200,255,46,0)}100%{box-shadow:0 0 0 0 rgba(200,255,46,0)}}
+.hero h1{font-size:clamp(44px,7.4vw,118px);line-height:.92;letter-spacing:-.045em;max-width:12ch}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.04em}
+.hero h1 .ln span{display:block;transform:translateY(105%);animation:up 1.1s var(--e) forwards}
+.hero h1 .ln:nth-child(2) span{animation-delay:.1s;color:var(--ac)}
+@keyframes up{to{transform:none}}
+.hrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:30px;align-items:end}
+.hl{font-size:clamp(17px,1.5vw,20px);color:rgba(255,255,255,.78);max-width:540px}
+.hs{margin-top:22px;display:flex;gap:8px;max-width:560px;padding:6px;border-radius:18px;background:rgba(255,255,255,.1);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14)}
+.hs input{flex:1;min-height:48px;background:none;border:0;outline:0;padding:0 14px;font-size:16px;color:#fff}
+.hs input::placeholder{color:rgba(255,255,255,.6)}
+.qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qk button{min-height:36px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-size:13px;font-weight:600;color:#fff;transition:background .2s}
+.qk button:hover{background:rgba(255,255,255,.2)}
+.hcards{display:grid;gap:10px;width:300px}
+.hc{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:rgba(14,16,20,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);opacity:0;animation:fiu .9s .5s var(--e) forwards}
+.hc:nth-child(2){animation-delay:.62s}.hc:nth-child(3){animation-delay:.74s}
+@keyframes fiu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hc b{display:block;font-size:15px}
+.hc span{font-size:13px;color:rgba(255,255,255,.66)}
+.hc svg{width:22px;height:22px;color:var(--ac);flex:none}
+.fade{opacity:0;animation:fiu 1s .35s var(--e) forwards}
+
+/* ticker */
+.tick{border-bottom:1px solid var(--ln);overflow:hidden;padding:22px 0}
+.tick .t{display:flex;width:max-content;animation:mq 46s linear infinite}
+.tick span{display:flex;align-items:center;gap:36px;padding-right:36px;font-weight:800;font-stretch:125%;font-size:clamp(20px,2.4vw,30px);letter-spacing:-.03em;color:var(--mu);white-space:nowrap}
+.tick span:after{content:"";width:10px;height:10px;background:var(--ac);border-radius:2px;transform:rotate(45deg)}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* categories */
+.crow{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}
+.crow::-webkit-scrollbar{display:none}
+.cc{flex:0 0 clamp(220px,23vw,300px);scroll-snap-align:start;position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;text-align:left;color:#fff;isolation:isolate}
+.cc .ph{position:absolute;inset:0;z-index:-1}
+.cc .ph.noimg:after{display:none}
+.cc:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.05) 55%)}
+.cc:hover .ph img{transform:scale(1.07)}
+.cc .in{position:absolute;inset:auto 18px 18px;display:flex;justify-content:space-between;align-items:end;gap:10px}
+.cc b{font-size:22px;font-weight:800;font-stretch:125%;letter-spacing:-.03em;line-height:1.05}
+.cc small{display:block;font-size:13px;color:rgba(255,255,255,.7);margin-top:6px}
+.cc .go{width:42px;height:42px;border-radius:12px;background:var(--ac);color:var(--onac);display:grid;place-items:center;flex:none;transform:translateY(8px);opacity:0;transition:all .4s var(--e)}
+.cc:hover .go,.cc:focus-visible .go{transform:none;opacity:1}
+.cc .go svg{width:18px;height:18px}
+.cnav{display:flex;gap:8px;justify-self:end}
+.cnav button{width:50px;height:50px;border-radius:14px;border:1px solid var(--ln2);display:grid;place-items:center;transition:all .2s}
+.cnav button:hover{background:var(--tx);color:var(--bg)}
+.cnav svg{width:20px;height:20px}
+
+/* shop */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--s1);border:1px solid var(--ln);overflow-x:auto;scrollbar-width:none;flex:1 1 520px}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;min-height:40px;padding:0 14px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mu);transition:all .25s}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:var(--tx);color:var(--bg)}
+.srch{position:relative;flex:0 1 280px}
+.srch input{width:100%;min-height:50px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);padding:0 16px 0 44px;font-size:16px;outline:0;transition:border-color .2s}
+.srch input:focus{border-color:var(--ac)}
+.srch svg{position:absolute;left:15px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--mu)}
+.sel{min-height:50px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);padding:0 14px;font-size:15px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pc{display:flex;flex-direction:column;border-radius:var(--r);background:var(--s1);border:1px solid var(--ln);overflow:hidden;transition:transform .5s var(--e),box-shadow .5s var(--e),border-color .3s;animation:fiu .6s var(--e) both}
+.pc:hover{transform:translateY(-6px);box-shadow:var(--sh);border-color:var(--ln2)}
+.pc .ph{aspect-ratio:4/3}
+.pc:hover .ph img{transform:scale(1.06)}
+.flag{position:absolute;top:12px;left:12px;z-index:1;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--ac);color:var(--onac)}
+.flag.d{background:#ff4d4d;color:#fff}
+.stk{position:absolute;bottom:12px;left:12px;z-index:1;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:8px;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.stk:before{content:"";width:7px;height:7px;border-radius:50%;background:#35d07f}
+.stk.low:before{background:#ffb020}
+.stk.ord:before{background:var(--mu)}
+.pc .ph.noimg:after{bottom:auto;top:48px}
+.pb{padding:16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.pb h3{font-size:16px;font-weight:700;font-stretch:100%;letter-spacing:-.01em;line-height:1.3}
+.pb .sp{font-size:13px;color:var(--mu)}
+.pr{margin-top:auto;padding-top:14px;display:flex;align-items:end;justify-content:space-between;gap:10px}
+.pr s{display:block;font-size:12px;color:var(--mu)}
+.pr b{display:block;font-size:20px;font-weight:800;font-stretch:112%;letter-spacing:-.02em;white-space:nowrap}
+.pr small{display:block;font-size:12px;color:var(--mu)}
+.add{flex:none;width:46px;height:46px;border-radius:13px;background:var(--s3);display:grid;place-items:center;transition:all .3s var(--e)}
+.add:hover{background:var(--ac);color:var(--onac)}
+.add.ok{background:var(--ac);color:var(--onac)}
+.add svg{width:20px;height:20px}
+.empty{grid-column:1/-1;padding:60px 20px;text-align:center;border-radius:var(--r);border:1px dashed var(--ln2);color:var(--mu)}
+.note{font-size:13px;color:var(--mu);margin-top:18px}
+
+/* builder */
+.bwrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pre button{display:flex;flex-direction:column;align-items:flex-start;padding:12px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--s1);text-align:left;transition:all .25s;min-height:44px}
+.pre button b{font-size:14px}
+.pre button span{font-size:12px;color:var(--mu)}
+.pre button:hover{border-color:var(--ac)}
+.pre button.on{border-color:var(--tx);background:var(--tx);color:var(--bg)}
+.pre button.on span{color:inherit;opacity:.7}
+.sheet{border-radius:var(--r);background:var(--s1);border:1px solid var(--ln);overflow:hidden}
+.row{border-bottom:1px solid var(--ln)}
+.row:last-child{border-bottom:0}
+.rh{width:100%;display:grid;grid-template-columns:110px minmax(0,1fr) auto 28px;gap:14px;align-items:center;padding:18px 20px;text-align:left;min-height:64px;transition:background .2s}
+.rh:hover{background:var(--s2)}
+.rh .k{font-size:13px;font-weight:600;color:var(--mu)}
+.rh .v{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh .p{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rh .ch{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--s3);transition:transform .4s var(--e)}
+.rh .ch svg{width:14px;height:14px}
+.row.o .rh .ch{transform:rotate(180deg);background:var(--ac);color:var(--onac)}
+.row.bad .rh .k{color:#e8a000}
+.row.bad .rh .k:after{content:" !";font-weight:800}
+.rb{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--e)}
+.row.o .rb{grid-template-rows:1fr}
+.rb>div{overflow:hidden}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 20px 20px}
+.opt{position:relative;text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--ln);background:var(--s2);transition:all .2s;min-height:64px}
+.opt:hover{border-color:var(--ln2)}
+.opt.on{border-color:var(--act);box-shadow:inset 0 0 0 1px var(--act)}
+.opt.on:after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:6px;background:var(--ac) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0c0e' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat}
+.opt b{display:block;font-size:15px;padding-right:22px;line-height:1.3}
+.opt span{display:block;font-size:13px;color:var(--mu)}
+.opt em{display:block;font-style:normal;font-weight:700;font-size:14px;margin-top:4px}
+.opt.dim{opacity:.4}
+.sum{position:sticky;top:90px;border-radius:var(--r);background:var(--s1);border:1px solid var(--ln);overflow:hidden}
+.sum .ph{aspect-ratio:16/9}
+.sum .ph:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,var(--s1),transparent 60%)}
+.sum .ph.noimg:after{display:none}
+.sb{padding:0 22px 22px;margin-top:-34px;position:relative;z-index:2}
+.tot{font-size:clamp(34px,3.6vw,46px);font-weight:800;font-stretch:118%;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.tot small{font-size:15px;font-weight:600;color:var(--mu);letter-spacing:0;font-stretch:100%;margin-right:6px}
+.mo{font-size:14px;color:var(--mu);margin:6px 0 16px}
+.checks{display:grid;gap:6px;margin-bottom:16px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;padding:10px 12px;border-radius:12px;background:var(--s2)}
+.chk:before{content:"";flex:none;width:18px;height:18px;border-radius:6px;background:#2fbf72 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat}
+.chk.bad:before{background:#e8a000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M12 6v8M12 18v.5'/%3E%3C/svg%3E") center/11px no-repeat}
+.chk button{margin-left:auto;font-weight:700;font-size:13px;padding:6px 10px;border-radius:8px;background:var(--tx);color:var(--bg);white-space:nowrap}
+.perf{display:grid;gap:10px;margin-bottom:18px}
+.perf label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--mu)}
+.perf label b{color:var(--tx)}
+.perf .br{height:6px;border-radius:6px;background:var(--s3);margin-top:6px;overflow:hidden}
+.perf .br i{display:block;height:100%;border-radius:6px;background:var(--ac);transition:width .9s var(--e)}
+[data-mode=light] .perf .br i{background:#7fbf00}
+.sum .btn{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+
+/* service */
+.svc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.svc>.ph{border-radius:var(--r);min-height:560px}
+.svc>.ph .chip{position:absolute;left:18px;bottom:18px;z-index:1;padding:12px 16px;border-radius:14px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-size:14px;font-weight:600;color:var(--tx)}
+.svc>.ph .chip b{display:block;font-size:22px;font-weight:800;font-stretch:118%;letter-spacing:-.03em}
+.svc>.ph.noimg:after{top:20px;bottom:auto}
+.list{border-radius:var(--r);background:var(--s1);border:1px solid var(--ln);display:flex;flex-direction:column}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:24px 26px;border-bottom:1px solid var(--ln);transition:background .3s;flex:1;align-content:center}
+.it:last-child{border-bottom:0}
+.it:hover{background:var(--s2)}
+.it h3{font-size:21px;font-weight:800;font-stretch:115%;letter-spacing:-.025em}
+.it p{grid-column:1;color:var(--mu);font-size:15px}
+.it span{grid-row:1/3;grid-column:2;align-self:center;font-weight:800;font-stretch:118%;font-size:clamp(20px,2vw,26px);letter-spacing:-.03em;color:var(--act);white-space:nowrap}
+.trk{margin-top:14px;border-radius:var(--r);background:var(--s1);border:1px solid var(--ln);padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:30px;align-items:center}
+.trk h3{font-size:26px}
+.trk form{display:flex;gap:8px;margin-top:16px}
+.trk input{flex:1;min-height:50px;border-radius:14px;border:1px solid var(--ln2);background:var(--s2);padding:0 16px;font-size:16px;outline:0;text-transform:uppercase}
+.trk input::placeholder{text-transform:none}
+.trk input:focus{border-color:var(--ac)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.st{font-size:12px;font-weight:600;color:var(--mu)}
+.st i{display:block;height:6px;border-radius:6px;background:var(--s3);margin-bottom:10px;overflow:hidden;position:relative}
+.st i:after{content:"";position:absolute;inset:0;background:var(--ac);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--e)}
+[data-mode=light] .st i:after{background:#7fbf00}
+.st.d{color:var(--tx)}
+.st.d i:after{transform:none}
+.st.cur i:after{animation:bl 1.3s infinite}
+@keyframes bl{50%{opacity:.35}}
+.tm{margin-top:14px;font-size:15px;color:var(--mu);min-height:48px}
+.tm b{color:var(--tx)}
+
+/* visit */
+.vis{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.vis>.ph{border-radius:var(--r);min-height:520px}
+.vcol{display:grid;gap:14px;grid-template-rows:auto 1fr}
+.card{border-radius:var(--r);background:var(--s1);border:1px solid var(--ln);padding:24px}
+.open{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:rgba(53,208,127,.14);color:#1a9a5d}
+[data-mode=dark] .open{color:#5fe39b}
+.open:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.open.cl{background:rgba(255,77,77,.12);color:#d93f3f}
+.addr{font-size:20px;font-weight:700;margin:14px 0 4px;letter-spacing:-.01em}
+.hrs{display:grid;margin-top:16px;font-size:14px}
+.hrs div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--ln)}
+.hrs div.td{font-weight:700;color:var(--act)}
+.map{position:relative;border-radius:var(--r);overflow:hidden;min-height:240px;border:1px solid var(--ln);background:var(--s2)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .road{stroke:var(--s1)}
+.map .blk{fill:var(--s3)}
+.map .sea{fill:rgba(60,140,255,.16)}
+.map .lbl{fill:var(--mu);font:600 12px var(--f)}
+.pin{position:absolute;left:58%;top:52%;translate:-50% -100%;display:flex;flex-direction:column;align-items:center}
+.pin b{background:var(--tx);color:var(--bg);font-size:13px;padding:7px 11px;border-radius:10px;white-space:nowrap}
+.pin i{width:16px;height:16px;border-radius:50%;background:var(--ac);border:3px solid var(--tx);margin-top:6px;box-shadow:0 0 0 0 rgba(200,255,46,.6);animation:ping 2s infinite}
+.map .btn{position:absolute;right:12px;bottom:12px;min-height:44px}
+
+/* contact */
+.ct{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(30px,5vw,70px);align-items:start}
+.ways{display:grid;gap:10px;margin-top:30px}
+.way{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:16px;border:1px solid var(--ln);background:var(--s1);transition:all .35s var(--e)}
+.way:hover{border-color:var(--act);transform:translateX(6px)}
+.way i{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:var(--s3);flex:none}
+.way.wa i{background:#25d366;color:#fff}
+.way i svg{width:21px;height:21px}
+.way b{display:block}
+.way span{font-size:14px;color:var(--mu)}
+form.cf{position:relative;border-radius:24px;background:var(--s1);border:1px solid var(--ln);padding:clamp(20px,3vw,34px);display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fl{display:grid;gap:6px;font-size:14px;font-weight:600}
+.fl.full{grid-column:1/-1}
+.fl input,.fl select,.fl textarea{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--ln2);background:var(--s2);padding:12px 14px;font-size:16px;font-weight:400;outline:0;transition:border-color .2s,box-shadow .2s}
+.fl textarea{min-height:120px;resize:vertical}
+.fl input:focus,.fl select:focus,.fl textarea:focus{border-color:var(--act);box-shadow:0 0 0 4px rgba(200,255,46,.16)}
+.fl .er{display:none;color:#e04848;font-size:13px}
+.fl.bad input{border-color:#e04848}
+.fl.bad .er{display:block}
+.cf .btn{grid-column:1/-1}
+.done{position:absolute;inset:0;border-radius:24px;background:var(--s1);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:28px}
+.done.o{display:flex;animation:fiu .5s var(--e)}
+.done .tk{width:72px;height:72px;border-radius:20px;background:var(--ac);color:var(--onac);display:grid;place-items:center}
+.done .tk svg{width:34px;height:34px}
+.done .tk path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .6s .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px}
+details{border-bottom:1px solid var(--ln)}
+details:first-child{border-top:1px solid var(--ln)}
+summary{list-style:none;cursor:pointer;padding:22px 0;font-weight:700;font-size:18px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--s3);display:grid;place-items:center;transition:transform .4s var(--e),background .3s}
+summary i svg{width:14px;height:14px}
+details[open] summary i{transform:rotate(45deg);background:var(--ac);color:var(--onac)}
+details p{padding:0 0 22px;color:var(--mu);max-width:640px}
+
+/* cta + footer */
+.cta{position:relative;border-radius:28px;overflow:hidden;color:#fff;isolation:isolate;min-height:420px;display:flex;align-items:flex-end;padding:clamp(26px,5vw,64px);background:#0b0c0e}
+.cta>.ph{position:absolute;inset:0;z-index:-2}
+.cta>.ph.noimg:after{display:none}
+.cta:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(6,7,9,.9),rgba(6,7,9,.25))}
+.cta .in{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;width:100%}
+.cta h2{max-width:14ch}
+footer{padding:72px 0 120px}
+.fg{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:30px}
+footer h4{margin:0 0 14px;font-size:14px;color:var(--mu);font-weight:600}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+footer a:hover{color:var(--act)}
+.fine{margin-top:48px;padding-top:22px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px;font-size:13px;color:var(--mu)}
+
+/* fab, drawer, toast */
+.fab{position:fixed;right:18px;bottom:18px;z-index:60;width:60px;height:60px;border-radius:18px;background:#25d366;color:#fff;display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(37,211,102,.75);transition:transform .35s var(--e)}
+.fab:hover{transform:translateY(-3px) rotate(-6deg)}
+.fab svg{width:30px;height:30px}
+.scrim{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .35s}
+.scrim.o{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:10px;right:10px;bottom:10px;z-index:71;width:min(440px,calc(100% - 20px));border-radius:24px;background:var(--s1);border:1px solid var(--ln2);transform:translateX(calc(100% + 20px));transition:transform .55s var(--e);display:flex;flex-direction:column;overflow:hidden}
+.drawer.o{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--ln)}
+.dh h3{font-size:22px}
+.dl{flex:1;overflow-y:auto;padding:14px 22px;display:grid;align-content:start;gap:10px}
+.di{display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--s2)}
+.di .ph{width:60px;height:60px;border-radius:12px}
+.di .ph.noimg:after{display:none}
+.di b{display:block;font-size:14px;line-height:1.3}
+.di span{font-size:13px;color:var(--mu)}
+.qty{display:flex;align-items:center;gap:2px}
+.qty button{width:34px;height:34px;border-radius:10px;background:var(--s3);font-weight:800}
+.qty em{font-style:normal;font-weight:800;min-width:24px;text-align:center}
+.df{padding:20px 22px;border-top:1px solid var(--ln);display:grid;gap:10px}
+.df .t{display:flex;justify-content:space-between;align-items:end}
+.df .t b{font-size:26px;font-weight:800;font-stretch:118%;letter-spacing:-.03em}
+.toast{position:fixed;left:50%;bottom:24px;z-index:90;translate:-50% 140px;background:var(--tx);color:var(--bg);padding:13px 18px;border-radius:14px;font-weight:700;font-size:14px;transition:translate .5s var(--e);max-width:calc(100% - 120px);text-align:center}
+.toast.o{translate:-50% 0}
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--e),transform 1s var(--e);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.prog{position:fixed;top:0;left:0;right:0;height:2px;z-index:80;background:var(--ac);transform-origin:left;transform:scaleX(0)}
+
+@media (max-width:1100px){
+ .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .bwrap{grid-template-columns:1fr}
+ .sum{position:relative;top:0}
+ .hcards{display:none}
+ .hrow{grid-template-columns:1fr}
+}
+@media (max-width:900px){
+ .links,.nav .qt{display:none}
+ .burg{display:inline-flex}
+ .nav .w{gap:8px}
+ .nav .sp{margin-left:auto}
+ .sh{grid-template-columns:1fr}
+ .sh p{justify-self:start}
+ .cnav{justify-self:start}
+ .svc,.vis,.ct,.trk,.faq{grid-template-columns:1fr}
+ .svc>.ph{min-height:360px}
+ .vis>.ph{min-height:340px}
+ .fg{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+ .hero{padding:6px}
+ .hbox{border-radius:22px;min-height:calc(100svh - 12px)}
+ .hbox:before{background:linear-gradient(0deg,rgba(6,7,9,.92) 10%,rgba(6,7,9,.45) 60%,rgba(6,7,9,.2))}
+ .hs{flex-direction:column}
+ .hs .btn{width:100%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .pb{padding:12px}
+ .pb h3{font-size:14px}
+ .pb .sp{display:none}
+ .pr{flex-direction:column;align-items:stretch}
+ .pr b{font-size:16px}
+ .add{width:100%;height:42px}
+ .rh{grid-template-columns:84px minmax(0,1fr) 28px;padding:16px;gap:10px}
+ .rh .p{display:none}
+ .opts{grid-template-columns:1fr;padding:0 12px 14px}
+ .bar{flex-direction:column;align-items:stretch}
+ .srch,.seg{flex:auto}
+ form.cf{grid-template-columns:1fr}
+ .fg{grid-template-columns:1fr}
+ .st{font-size:10px}
+ .it{padding:20px}
+ .it span{grid-row:auto;grid-column:1}
+ .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+ .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="nav top" id="nav">
+ <div class="w">
+  <a class="logo" href="#top" aria-label="Orbyte home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="26" cy="6" r="4" fill="#c8ff2e"/></svg>Orbyte</a>
+  <nav class="links" aria-label="Main"><a href="#shop">Shop</a><a href="#build">Build a PC</a><a href="#service">Service</a><a href="#visit">Visit</a><a href="#contact">Contact</a></nav>
+  <button class="ib mode sp" id="mode" aria-label="Switch between light and dark theme"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  <button class="ib" id="qopen" aria-label="Open quote list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span class="qt">Quote</span><b id="qcount">0</b></button>
+  <button class="ib burg" id="burg" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h16M4 16h16"/></svg></button>
+ </div>
+</header>
+<nav class="mnav" id="mnav" aria-label="Mobile"><a href="#shop">Shop parts</a><a href="#build">Build a PC</a><a href="#service">Service</a><a href="#visit">Visit us</a><a href="#contact">Contact</a><a class="btn bwa" id="mwa" href="#" target="_blank" rel="noopener">Chat on WhatsApp</a></nav>
+
+<main id="top">
+<section class="hero">
+ <div class="hbox">
+  <div class="ph"><img id="heroimg" src="assets/hero@lg.webp" alt="A custom gaming PC with glass panels and lighting" fetchpriority="high" decoding="async"></div>
+  <div class="hin">
+   <span class="live fade" id="live"><i></i><span id="livet">Galle Road, Colombo 03</span></span>
+   <h1 aria-label="Custom PCs, built in Colombo."><span class="ln"><span>Custom PCs,</span></span><span class="ln"><span>built in Colombo.</span></span></h1>
+   <div class="hrow">
+    <div class="fade">
+     <p class="hl">Genuine parts with local warranty, a 24-hour stress test on every build, and delivery to all 25 districts.</p>
+     <form class="hs" id="hs" role="search"><input id="hq" type="search" placeholder="Search graphics cards, laptops, monitors" aria-label="Search the store"><button class="btn ba" type="submit">Search <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+     <div class="qk" id="qk"><button data-q="rtx 5070">RTX 5070</button><button data-q='27"'>27" monitor</button><button data-q="gaming laptop">Gaming laptop</button><button data-q="ups">UPS</button></div>
+    </div>
+    <div class="hcards">
+     <div class="hc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><div><b>3-year warranty</b><span>Claims handled in store</span></div></div>
+     <div class="hc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><div><b>Same-day fitting</b><span>Upgrades while you wait</span></div></div>
+     <div class="hc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><div><b>0% instalments</b><span>Up to 24 months on bank cards</span></div></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="tick" aria-hidden="true"><div class="t" id="tick"></div></div>
+
+<section class="sec" id="cats">
+ <div class="w">
+  <div class="sh"><div class="rv"><div class="tag"><i></i>Shop by category</div><h2>Everything that goes inside a great PC.</h2></div><div class="cnav rv"><button id="cprev" aria-label="Previous categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button id="cnext" aria-label="Next categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+  <div class="crow rv" id="crow" tabindex="0" aria-label="Categories"></div>
+ </div>
+</section>
+
+<section class="sec" id="shop" style="padding-top:0">
+ <div class="w">
+  <div class="sh"><div class="rv"><div class="tag"><i></i>Prices this week</div><h2>In stock and ready to fit.</h2></div><p class="rv">Add anything to your quote list and send it to us on WhatsApp. We reply with the final price and stock, usually within the hour.</p></div>
+  <div class="bar rv">
+   <div class="seg" id="seg" role="tablist" aria-label="Filter by category"></div>
+   <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search parts" aria-label="Search parts"></label>
+   <select class="sel" id="sort" aria-label="Sort"><option value="pop">Most popular</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note">Sample catalogue and prices for this demo. Monthly amounts assume a 12-month 0% bank card plan.</p>
+ </div>
+</section>
+
+<section class="sec" id="build" style="padding-top:0">
+ <div class="w">
+  <div class="sh"><div class="rv"><div class="tag"><i></i>PC builder</div><h2>Spec it, price it, and we build it.</h2></div><p class="rv">Start from a preset or pick every part yourself. The spec sheet checks that everything fits and that the power supply can handle it.</p></div>
+  <div class="pre rv" id="pre"></div>
+  <div class="bwrap">
+   <div class="sheet rv" id="sheet"></div>
+   <aside class="sum rv" style="--d:.1s" aria-live="polite">
+    <div class="ph"><img src="assets/build.webp" alt="A finished custom PC build" loading="lazy" decoding="async"></div>
+    <div class="sb">
+     <div class="tot" id="tot"></div>
+     <p class="mo" id="mo"></p>
+     <div class="checks" id="checks"></div>
+     <div class="perf" id="perf"></div>
+     <a class="btn bwa" id="sendb" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg>Send this build on WhatsApp</a>
+     <div class="two"><button class="btn bg" id="b2q">Add to quote</button><button class="btn bg" id="reset">Start over</button></div>
+    </div>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="service" style="padding-top:0">
+ <div class="w">
+  <div class="sh"><div class="rv"><div class="tag"><i></i>Service desk</div><h2>Bought here, looked after here.</h2></div><p class="rv">Warranty claims, repairs and upgrades for anything you buy from us, and most laptops and PCs you didn't.</p></div>
+  <div class="svc">
+   <div class="ph rv" data-l="Service desk"><img src="assets/service@lg.webp" alt="A technician repairing a computer at a workbench" loading="lazy" decoding="async"><div class="chip">Diagnosis<b>LKR 1,500</b>Waived if you go ahead</div></div>
+   <div class="list rv" style="--d:.08s">
+    <div class="it"><h3>Warranty claims</h3><p>Bring the part and invoice. We test it and deal with the distributor for you.</p><span>3 yrs</span></div>
+    <div class="it"><h3>Laptop and PC repairs</h3><p>Screens, keyboards, charging ports, no-display faults and data recovery.</p><span>24 h</span></div>
+    <div class="it"><h3>Upgrades while you wait</h3><p>SSD, RAM and graphics upgrades, with your files moved across.</p><span>1 h</span></div>
+    <div class="it"><h3>Island-wide delivery</h3><p>Same day in Colombo. Kandy, Galle, Kurunegala and Jaffna in 1 to 3 days.</p><span>25</span></div>
+    <div class="it"><h3>Trade in old parts</h3><p>We test your old GPU or CPU and take it off the price of the new one.</p><span>Swap</span></div>
+   </div>
+  </div>
+  <div class="trk rv">
+   <div><div class="tag" style="margin-bottom:10px"><i></i>Repair tracker</div><h3>Where is my repair?</h3><form id="tf"><input id="tin" placeholder="Ticket number, e.g. ORB-2041" aria-label="Repair ticket number" autocomplete="off"><button class="btn ba" type="submit">Track</button></form></div>
+   <div><div class="steps" id="steps"></div><p class="tm" id="tm">Enter the number on your receipt. For this demo, try ORB-2041 or ORB-1988.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="visit" style="padding-top:0">
+ <div class="w">
+  <div class="sh"><div class="rv"><div class="tag"><i></i>Visit the store</div><h2>See it running before you buy.</h2></div><p class="rv">Try keyboards, compare monitors side by side and talk the build through with a technician.</p></div>
+  <div class="vis">
+   <div class="ph rv" data-l="The store"><img src="assets/store@lg.webp" alt="Inside a computer store with displays and products" loading="lazy" decoding="async"></div>
+   <div class="vcol">
+    <div class="card rv" style="--d:.08s"><span class="open" id="open">Checking hours</span><div class="addr">No. 42, Galle Road, Colombo 03</div><p class="mu" style="font-size:14px">Opposite the bus stop, parking at the back. Closed on Poya days.</p><div class="hrs" id="hrs"></div></div>
+    <div class="map rv" style="--d:.14s" aria-label="Map showing the store on Galle Road">
+     <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path class="sea" d="M0 0H90C112 100 84 200 104 300H0Z"/>
+      <g class="blk"><rect x="170" y="20" width="110" height="70" rx="8"/><rect x="300" y="20" width="130" height="70" rx="8"/><rect x="450" y="20" width="140" height="70" rx="8"/><rect x="170" y="130" width="90" height="80" rx="8"/><rect x="450" y="130" width="140" height="80" rx="8"/><rect x="170" y="240" width="160" height="70" rx="8"/><rect x="360" y="240" width="230" height="70" rx="8"/></g>
+      <path d="M278 128h154v86H278z" fill="#c8ff2e" fill-opacity=".22" stroke="#9ccc00" stroke-opacity=".7" stroke-width="2"/>
+      <g class="road" fill="none" stroke-width="16" stroke-linecap="round"><path d="M138 0C150 100 128 200 142 300"/><path d="M142 110H600M146 226H600M290 0V110M440 0V300"/></g>
+      <text class="lbl" x="150" y="290" transform="rotate(-86 150 290)">Galle Road</text>
+     </svg>
+     <div class="pin"><b>Orbyte</b><i></i></div>
+     <a class="btn bt" href="https://www.google.com/maps/search/?api=1&query=Galle+Road+Colombo+03" target="_blank" rel="noopener">Directions</a>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="contact" style="padding-top:0">
+ <div class="w ct">
+  <div class="rv">
+   <div class="tag"><i></i>Talk to a technician</div>
+   <h2>Tell us your budget. We'll do the rest.</h2>
+   <p class="mu" style="font-size:17px;margin-top:18px;max-width:440px">Say what you play or work on and what you want to spend. We reply with two or three options that fit.</p>
+   <div class="ways">
+    <a class="way wa" id="cwa" href="#" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2z"/></svg></i><div><b>WhatsApp</b><span>070 000 0000, usually replies within minutes</span></div></a>
+    <a class="way" href="tel:+94110000000"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg></i><div><b>Call the store</b><span>011 000 0000</span></div></a>
+    <a class="way" href="mailto:hello@orbyte.example"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></i><div><b>Email</b><span>hello@orbyte.example</span></div></a>
+   </div>
+  </div>
+  <form class="cf rv" id="cf" novalidate style="--d:.1s">
+   <label class="fl"><span>Your name</span><input name="name" autocomplete="name" required><span class="er">Please add your name</span></label>
+   <label class="fl"><span>Phone</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="07X XXX XXXX" required><span class="er">Please add a phone number</span></label>
+   <label class="fl"><span>What do you need?</span><select name="need"><option>A new gaming PC</option><option>A PC for work or study</option><option>Parts or an upgrade</option><option>A repair</option><option>Something else</option></select></label>
+   <label class="fl"><span>Budget</span><select name="budget"><option>Under LKR 200,000</option><option>LKR 200,000 to 400,000</option><option>LKR 400,000 to 700,000</option><option>Above LKR 700,000</option></select></label>
+   <label class="fl full"><span>Anything else?</span><textarea name="msg" placeholder="Games you play, software you use, parts you already have"></textarea></label>
+   <button class="btn ba" type="submit">Send my request <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+   <div class="done" id="done"><div class="tk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></div><h3 id="dname" style="font-size:26px">Thanks!</h3><p class="mu">A technician will call you back during store hours. This is a demo form, so nothing was sent.</p><button class="btn bg" type="button" id="again">Send another</button></div>
+  </form>
+ </div>
+</section>
+
+<section class="sec" style="padding-top:0">
+ <div class="w faq">
+  <div class="rv"><div class="tag"><i></i>Good to know</div><h2>Questions we hear every day.</h2></div>
+  <div class="rv" id="faq" style="--d:.08s"></div>
+ </div>
+</section>
+
+<section style="padding:0 0 20px">
+ <div class="w"><div class="cta rv"><div class="ph"><img src="assets/case@lg.webp" alt="" loading="lazy" decoding="async"></div><div class="in"><h2>Your next PC is one message away.</h2><a class="btn ba" href="#build">Start a build <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div></div></div>
+</section>
+</main>
+
+<footer>
+ <div class="w">
+  <div class="fg">
+   <div><a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="26" cy="6" r="4" fill="#c8ff2e"/></svg>Orbyte</a><p class="mu" style="margin-top:14px;max-width:300px;font-size:15px">PC parts, custom builds and repairs from Galle Road, Colombo 03.</p></div>
+   <div><h4>Shop</h4><ul><li><a href="#shop">Graphics cards</a></li><li><a href="#shop">Processors</a></li><li><a href="#shop">Monitors</a></li><li><a href="#shop">Laptops</a></li></ul></div>
+   <div><h4>Service</h4><ul><li><a href="#build">PC builder</a></li><li><a href="#service">Warranty claims</a></li><li><a href="#service">Repair tracker</a></li><li><a href="#visit">Store hours</a></li></ul></div>
+   <div><h4>Contact</h4><ul><li>011 000 0000</li><li>070 000 0000 (WhatsApp)</li><li>hello@orbyte.example</li></ul></div>
+  </div>
+  <div class="fine"><span>Orbyte is a fictional shop made for a website demo. Products, prices and contact details are samples. Photo credits are in CREDITS.md.</span><span>Design and build by Ark-Devs</span></div>
+ </div>
+</footer>
+
+<a class="fab" id="fab" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 00-8.7 15l-1.3 5 5.1-1.3A10 10 0 1012 2zm5.4 14.1c-.2.6-1.3 1.2-1.8 1.3-.5.1-1 .1-1.7-.1-.4-.1-.9-.3-1.5-.6-2.7-1.2-4.4-3.9-4.6-4.1-.1-.2-1.1-1.4-1.1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.5 1.9 1 .9 1.9 1.2 2.1 1.3.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z"/></svg></a>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Quote list" aria-hidden="true">
+ <div class="dh"><h3>Quote list</h3><button class="ib" id="qclose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <div class="dl" id="dl"></div>
+ <div class="df"><div class="t"><span class="mu">Estimated total</span><b id="qtot">LKR 0</b></div><a class="btn bwa" id="qsend" href="#" target="_blank" rel="noopener">Send list on WhatsApp</a><button class="btn bg" id="qclear">Clear list</button></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const WA='94700000000';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const lkr=n=>'LKR '+Math.round(n).toLocaleString('en-US');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wa=t=>'https://wa.me/'+WA+'?text='+encodeURIComponent(t);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pic=(f,alt,l,lg)=>`<div class="ph" data-l="${esc(l||'')}"><img src="assets/${f}${lg?'@lg':''}.webp" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`;
+
+/* images fade in when loaded; a missing image leaves a labelled tile */
+function imgDone(im){if(im.naturalWidth)im.classList.add('ld');else{const p=im.closest('.ph');if(p)p.classList.add('noimg');im.remove()}}
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')imgDone(e.target)},true);
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')imgDone(e.target)},true);
+const sweep=()=>$$('.ph img').forEach(im=>{if(im.complete)imgDone(im)});
+
+/* theme */
+const root=document.documentElement;
+$('#mode').addEventListener('click',()=>{const m=root.dataset.mode==='light'?'dark':'light';root.dataset.mode=m;try{localStorage.setItem('orbyte-mode',m)}catch(e){}toast(m==='light'?'Light theme on':'Dark theme on')});
+
+/* ---------- catalogue (sample data) ---------- */
+const CATS=[['gpu','Graphics cards','gpu'],['cpu','Processors','cpu'],['mon','Monitors','monitor'],['laptop','Laptops','laptop-gaming'],['ram','Memory','ram'],['ssd','Storage','ssd'],['board','Motherboards','board'],['case','Cases and cooling','case'],['psu','Power and UPS','psu'],['gear','Keyboards and audio','keyboard']];
+const P=[
+ {id:1,c:'gpu',a:'gpu',n:'GeForce RTX 5070 12GB',s:'Triple fan, 1440p high refresh',p:189000,w:205000,st:'in',f:'Deal',pop:99},
+ {id:2,c:'gpu',a:'gpu',n:'GeForce RTX 5060 8GB',s:'Dual fan, great for 1080p esports',p:112000,st:'in',pop:95},
+ {id:3,c:'gpu',a:'gpu',n:'Radeon RX 9060 XT 16GB',s:'16GB for modern games and editing',p:128000,st:'low',f:'New',pop:90},
+ {id:4,c:'gpu',a:'gpu',n:'GeForce RTX 5080 16GB',s:'4K and heavy creative work',p:395000,st:'ord',pop:70},
+ {id:5,c:'cpu',a:'cpu',n:'AMD Ryzen 7 7800X3D',s:'8 cores, the gaming favourite, AM5',p:128000,w:139000,st:'in',f:'Deal',pop:97},
+ {id:6,c:'cpu',a:'cpu',n:'AMD Ryzen 5 7600',s:'6 cores, AM5, cooler included',p:62500,st:'in',pop:93},
+ {id:7,c:'cpu',a:'cpu',n:'Intel Core i5-14400F',s:'10 cores, LGA1700, cooler included',p:58900,st:'in',pop:88},
+ {id:8,c:'cpu',a:'cpu',n:'Intel Core i7-14700K',s:'20 cores for streaming and editing',p:118500,st:'low',pop:80},
+ {id:9,c:'board',a:'board',n:'B650M WiFi motherboard',s:'AM5, DDR5, WiFi 6E',p:52000,st:'in',pop:85},
+ {id:10,c:'board',a:'board',n:'B760M DDR5 motherboard',s:'LGA1700, DDR5, 2x M.2',p:44500,st:'in',pop:78},
+ {id:11,c:'ram',a:'ram',n:'32GB DDR5 6000 RGB kit',s:'2x16GB, CL30',p:34900,st:'in',f:'Popular',pop:92},
+ {id:12,c:'ram',a:'ram',n:'16GB DDR5 5600 kit',s:'2x8GB, low profile',p:17500,st:'in',pop:75},
+ {id:13,c:'ssd',a:'ssd',n:'1TB NVMe Gen4 SSD',s:'Up to 7,000 MB/s read',p:24900,w:27500,st:'in',pop:96},
+ {id:14,c:'ssd',a:'ssd',n:'2TB NVMe Gen4 SSD',s:'Room for a whole game library',p:44500,st:'in',pop:82},
+ {id:15,c:'mon',a:'monitor',n:'27" 1440p 180Hz IPS monitor',s:'1ms, HDR400, height adjustable',p:79500,st:'in',f:'Deal',pop:94},
+ {id:16,c:'mon',a:'monitor-office',n:'24" 1080p 165Hz monitor',s:'Fast IPS, slim bezels',p:42900,st:'in',pop:86},
+ {id:17,c:'mon',a:'monitor-wide',n:'34" ultrawide 165Hz curved',s:'3440x1440, great for sim racing',p:139000,st:'ord',pop:68},
+ {id:18,c:'laptop',a:'laptop-gaming',n:'Gaming laptop RTX 5060',s:'Ryzen 7, 16GB, 1TB, 165Hz screen',p:385000,st:'low',pop:84},
+ {id:19,c:'laptop',a:'laptop',n:'Thin and light work laptop',s:'Core i5, 16GB, 512GB, 14" IPS',p:189000,st:'in',pop:81},
+ {id:20,c:'psu',a:'psu',n:'750W 80+ Gold power supply',s:'Fully modular, ATX 3.1',p:32000,st:'in',pop:79},
+ {id:21,c:'psu',a:'ups',n:'650VA line-interactive UPS',s:'Keeps you running through power cuts',p:18900,st:'in',f:'Must have',pop:91},
+ {id:22,c:'case',a:'case',n:'Panoramic glass ARGB case',s:'Mid tower, 4 ARGB fans included',p:32500,st:'in',pop:83},
+ {id:23,c:'case',a:'cooler',n:'240mm ARGB liquid cooler',s:'For hot CPUs like the i7 and Ryzen 9',p:29500,st:'in',pop:74},
+ {id:24,c:'gear',a:'keyboard',n:'Hot-swap mechanical keyboard',s:'75% layout, gasket mount, RGB',p:14900,st:'in',pop:87},
+ {id:25,c:'gear',a:'mouse',n:'Wireless gaming mouse',s:'26K sensor, 60g, 80-hour battery',p:11500,st:'in',pop:85},
+ {id:26,c:'gear',a:'headset',n:'7.1 surround gaming headset',s:'Detachable mic, memory foam',p:9800,st:'in',pop:72},
+ {id:27,c:'gear',a:'router',n:'WiFi 6 dual band router',s:'Low ping for online games',p:14500,st:'low',pop:70}
+];
+const STK={in:['','In stock'],low:['low','Few left'],ord:['ord','3 to 5 days']};
+const catName=k=>(CATS.find(c=>c[0]===k)||['',''])[1];
+
+/* ticker */
+const tw=['Graphics cards','Custom builds','Monitors','Laptops','Repairs','Upgrades','UPS for power cuts','Island-wide delivery'];
+$('#tick').innerHTML=[...tw,...tw].map(w=>`<span>${w}</span>`).join('');
+
+/* categories */
+$('#crow').innerHTML=CATS.map(([k,n,a])=>`<button class="cc" data-c="${k}">${pic(a,'','')}<div class="in"><div><b>${n}</b><small>${P.filter(p=>p.c===k).length} items</small></div><span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></button>`).join('');
+const crow=$('#crow');
+const cstep=d=>{const c=crow.querySelector('.cc');crow.scrollBy({left:d*(c?c.offsetWidth+14:300)*2,behavior:RM?'auto':'smooth'})};
+$('#cprev').addEventListener('click',()=>cstep(-1));$('#cnext').addEventListener('click',()=>cstep(1));
+crow.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){cstep(1);e.preventDefault()}if(e.key==='ArrowLeft'){cstep(-1);e.preventDefault()}});
+crow.addEventListener('click',e=>{const b=e.target.closest('.cc');if(!b)return;go(b.dataset.c,'')});
+
+/* shop */
+let cat='all',qs='',sort='pop';
+function go(c,q){cat=c;qs=q.toLowerCase();$('#q').value=q;renderSeg();renderShop();$('#shop').scrollIntoView({behavior:RM?'auto':'smooth'})}
+function renderSeg(){$('#seg').innerHTML=[['all','All'],...CATS].map(([k,n])=>`<button class="${cat===k?'on':''}" data-c="${k}" role="tab" aria-selected="${cat===k}">${n}</button>`).join('')}
+function card(p,i){
+ const [sc,sl]=STK[p.st];
+ return `<article class="pc" style="animation-delay:${Math.min(i,8)*.04}s"><div class="ph" data-l="${esc(catName(p.c))}">${p.f?`<span class="flag${p.f==='Deal'?' d':''}">${esc(p.f)}</span>`:''}<span class="stk ${sc}">${sl}</span><img src="assets/${p.a}.webp" alt="${esc(p.n)}" loading="lazy" decoding="async"></div>
+ <div class="pb"><h3>${esc(p.n)}</h3><p class="sp">${esc(p.s)}</p>
+ <div class="pr"><div>${p.w?`<s>${lkr(p.w)}</s>`:''}<b>${lkr(p.p)}</b><small>${lkr(p.p/12)} a month</small></div><button class="add" data-id="${p.id}" aria-label="Add ${esc(p.n)} to quote list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button></div></div></article>`;
+}
+function renderShop(){
+ let L=P.filter(p=>(cat==='all'||p.c===cat)&&(!qs||(p.n+' '+p.s+' '+catName(p.c)).toLowerCase().includes(qs)));
+ L.sort(sort==='lo'?(a,b)=>a.p-b.p:sort==='hi'?(a,b)=>b.p-a.p:(a,b)=>b.pop-a.pop);
+ if(cat==='all'&&!qs)L=L.slice(0,12);
+ $('#grid').innerHTML=L.length?L.map(card).join(''):`<div class="empty">Nothing matches that yet. Message us and we will source it for you.</div>`;
+ sweep();
+}
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;renderSeg();renderShop()});
+$('#q').addEventListener('input',e=>{qs=e.target.value.trim().toLowerCase();renderShop()});
+$('#sort').addEventListener('change',e=>{sort=e.target.value;renderShop()});
+const plus='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',tickI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg>';
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;const p=P.find(x=>x.id==b.dataset.id);addQ(p.n,p.p,p.a);b.classList.add('ok');b.innerHTML=tickI;setTimeout(()=>{b.classList.remove('ok');b.innerHTML=plus},1400)});
+$('#hs').addEventListener('submit',e=>{e.preventDefault();go('all',$('#hq').value.trim())});
+$('#qk').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go('all',b.dataset.q)});
+
+/* quote list */
+let Q=[];try{Q=JSON.parse(localStorage.getItem('orbyte-q')||'[]')}catch(e){Q=[]}
+const saveQ=()=>{try{localStorage.setItem('orbyte-q',JSON.stringify(Q))}catch(e){}};
+function addQ(n,p,a){const f=Q.find(x=>x.n===n);if(f)f.q++;else Q.push({n,p,a,q:1});saveQ();renderQ();toast('Added to your quote list');const b=$('#qcount');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
+function renderQ(){
+ const n=Q.reduce((s,x)=>s+x.q,0),t=Q.reduce((s,x)=>s+x.q*x.p,0);
+ $('#qcount').textContent=n;$('#qtot').textContent=lkr(t);
+ $('#dl').innerHTML=Q.length?Q.map((x,i)=>`<div class="di">${pic(x.a,'','')}<div><b>${esc(x.n)}</b><span>${lkr(x.p)}</span></div><div class="qty"><button data-i="${i}" data-d="-1" aria-label="One less">-</button><em>${x.q}</em><button data-i="${i}" data-d="1" aria-label="One more">+</button></div></div>`).join(''):`<div class="empty">Your list is empty. Tap + on any part to add it.</div>`;
+ $('#qsend').href=wa('Hi Orbyte, can I get a quote for:\n'+Q.map(x=>`- ${x.q} x ${x.n} (${lkr(x.p)})`).join('\n')+`\nEstimated total: ${lkr(t)}`);
+ sweep();
+}
+$('#dl').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=Q[+b.dataset.i];x.q+=+b.dataset.d;if(x.q<1)Q.splice(+b.dataset.i,1);saveQ();renderQ()});
+const openD=o=>{$('#drawer').classList.toggle('o',o);$('#scrim').classList.toggle('o',o);$('#drawer').setAttribute('aria-hidden',!o);if(o)$('#qclose').focus()};
+$('#qopen').addEventListener('click',()=>openD(true));$('#qclose').addEventListener('click',()=>openD(false));$('#scrim').addEventListener('click',()=>openD(false));
+$('#qclear').addEventListener('click',()=>{Q=[];saveQ();renderQ()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openD(false);menu(false)}});
+
+/* ---------- builder ---------- */
+const B={
+ cpu:{l:'Processor',o:[{n:'Ryzen 5 7600',d:'6 cores, AM5',p:62500,so:'AM5',t:3,w:65},{n:'Core i5-14400F',d:'10 cores, LGA1700',p:58900,so:'LGA1700',t:3,w:65},{n:'Ryzen 7 7800X3D',d:'8 cores, best for gaming',p:128000,so:'AM5',t:5,w:120,hot:1},{n:'Core i7-14700K',d:'20 cores, LGA1700',p:118500,so:'LGA1700',t:4,w:180,hot:1},{n:'Ryzen 9 9900X',d:'12 cores, AM5',p:159000,so:'AM5',t:5,w:170,hot:1}]},
+ board:{l:'Motherboard',o:[{n:'B650M WiFi',d:'AM5, mATX',p:52000,so:'AM5'},{n:'X870 Gaming WiFi',d:'AM5, ATX, PCIe 5.0',p:98500,so:'AM5'},{n:'B760M DDR5',d:'LGA1700, mATX',p:44500,so:'LGA1700'},{n:'Z790 Gaming WiFi',d:'LGA1700, ATX',p:89000,so:'LGA1700'}]},
+ ram:{l:'Memory',o:[{n:'16GB DDR5 5600',d:'2x8GB',p:17500,g:16},{n:'32GB DDR5 6000 RGB',d:'2x16GB, CL30',p:34900,g:32},{n:'64GB DDR5 6000',d:'2x32GB, for editors',p:68000,g:64}]},
+ gpu:{l:'Graphics',o:[{n:'Built-in graphics',d:'For office and study',p:0,t:0,w:0},{n:'RTX 5060 8GB',d:'1080p high settings',p:112000,t:2,w:145},{n:'RX 9060 XT 16GB',d:'1080p and 1440p',p:128000,t:3,w:160},{n:'RTX 5070 12GB',d:'1440p high refresh',p:189000,t:4,w:250},{n:'RTX 5080 16GB',d:'4K and heavy creative work',p:395000,t:5,w:360}]},
+ ssd:{l:'Storage',o:[{n:'500GB NVMe Gen4',d:'Windows and a few games',p:14500},{n:'1TB NVMe Gen4',d:'The sweet spot',p:24900},{n:'2TB NVMe Gen4',d:'A big game library',p:44500}]},
+ cool:{l:'Cooler',o:[{n:'Box cooler',d:'Only with CPUs that include one',p:0,k:0},{n:'Dual tower air cooler',d:'Quiet and reliable',p:12500,k:1},{n:'240mm ARGB liquid',d:'Cool and good looking',p:29500,k:2}]},
+ psu:{l:'Power supply',o:[{n:'550W 80+ Bronze',d:'Basic builds',p:16500,w:550},{n:'750W 80+ Gold',d:'Most gaming builds',p:32000,w:750},{n:'1000W 80+ Gold ATX 3.1',d:'High-end cards',p:52500,w:1000}]},
+ case:{l:'Case',o:[{n:'Mesh airflow mid tower',d:'3 fans included',p:18500},{n:'Panoramic glass ARGB',d:'4 ARGB fans included',p:32500},{n:'Compact mATX cube',d:'Small desk footprint',p:24000}]}
+};
+const K=Object.keys(B);
+const PRE={'Office and study':{cpu:0,board:0,ram:0,gpu:0,ssd:1,cool:0,psu:0,case:2},'1080p gamer':{cpu:0,board:0,ram:1,gpu:1,ssd:1,cool:0,psu:1,case:0},'1440p beast':{cpu:2,board:0,ram:1,gpu:3,ssd:2,cool:1,psu:1,case:1},'4K creator':{cpu:4,board:1,ram:2,gpu:4,ssd:2,cool:2,psu:2,case:1}};
+let sel={...PRE['1080p gamer']},open='cpu',preName='1080p gamer';
+const pk=k=>B[k].o[sel[k]];
+const total=()=>K.reduce((s,k)=>s+pk(k).p,0);
+function issues(){
+ const c=pk('cpu'),b=pk('board'),g=pk('gpu'),p=pk('psu'),cl=pk('cool'),o=[];
+ o.push(c.so===b.so?{ok:1,t:`Board and CPU match (${c.so})`}:{t:`${b.n} is ${b.so}, the CPU needs ${c.so}`,fix:'board'});
+ const load=c.w+g.w+90,need=Math.ceil(load*1.4/50)*50;
+ o.push(p.w>=need?{ok:1,t:`About ${load}W load, ${p.w}W supply is plenty`}:{t:`About ${load}W load, use ${need}W or more`,fix:'psu'});
+ if(c.hot&&cl.k===0)o.push({t:`The ${c.n} needs a cooler`,fix:'cool'});
+ if(g.t===0&&/F$/.test(c.n))o.push({t:`The ${c.n} has no built-in graphics`,fix:'gpu'});
+ return o;
+}
+function fix(k){const c=pk('cpu'),g=pk('gpu');if(k==='board')sel.board=B.board.o.findIndex(o=>o.so===c.so);if(k==='psu'){const n=(c.w+g.w+90)*1.4,i=B.psu.o.findIndex(o=>o.w>=n);sel.psu=i<0?B.psu.o.length-1:i}if(k==='cool')sel.cool=1;if(k==='gpu')sel.gpu=1;preName='';renderB();toast('Fixed for you')}
+const chev='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 9l6 6 6-6"/></svg>';
+function renderB(){
+ const bad=new Set(issues().filter(x=>!x.ok).map(x=>x.fix)),c=pk('cpu');
+ $('#pre').innerHTML=Object.keys(PRE).map(n=>`<button class="${n===preName?'on':''}" data-p="${n}"><b>${n}</b><span>${lkr(K.reduce((s,x)=>s+B[x].o[PRE[n][x]].p,0))}</span></button>`).join('');
+ $('#sheet').innerHTML=K.map(k=>`<div class="row${k===open?' o':''}${bad.has(k)?' bad':''}"><button class="rh" data-k="${k}" aria-expanded="${k===open}"><span class="k">${B[k].l}</span><span class="v">${esc(pk(k).n)}</span><span class="p">${pk(k).p?lkr(pk(k).p):'Included'}</span><span class="ch">${chev}</span></button><div class="rb"><div><div class="opts">${B[k].o.map((o,i)=>{const dim=k==='board'&&o.so!==c.so;return `<button class="opt${sel[k]===i?' on':''}${dim?' dim':''}" data-k="${k}" data-i="${i}"><b>${esc(o.n)}</b><span>${esc(o.d)}${dim?', does not fit this CPU':''}</span><em>${o.p?lkr(o.p):'Included'}</em></button>`}).join('')}</div></div></div></div>`).join('');
+ const t=total();
+ $('#tot').innerHTML=`<small>LKR</small>${t.toLocaleString('en-US')}`;
+ $('#mo').textContent=`or ${lkr(t/12)} a month for 12 months. Assembly and stress test free.`;
+ $('#checks').innerHTML=issues().map(x=>`<div class="chk${x.ok?'':' bad'}"><span>${esc(x.t)}</span>${x.fix?`<button data-fix="${x.fix}">Fix it</button>`:''}</div>`).join('');
+ const g=pk('gpu').t,cp=pk('cpu').t,r=pk('ram').g;
+ $('#perf').innerHTML=[['1080p gaming',Math.min(100,g*24+cp*4)],['1440p and 4K gaming',Math.min(100,g*20+(g>3?10:0))],['Editing and streaming',Math.min(100,cp*12+r/64*25+g*5)]].map(([n,v])=>`<div><label>${n}<b>${v>=85?'Excellent':v>=60?'Great':v>=35?'Good':'Basic'}</b></label><div class="br"><i style="width:${Math.max(5,v)}%"></i></div></div>`).join('');
+ $('#sendb').href=wa('Hi Orbyte, I would like a quote for this build:\n'+K.map(k=>`- ${B[k].l}: ${pk(k).n}`).join('\n')+`\nTotal on the website: ${lkr(t)}`);
+}
+$('#pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;preName=b.dataset.p;sel={...PRE[preName]};renderB();toast(preName+' loaded')});
+$('#sheet').addEventListener('click',e=>{
+ const h=e.target.closest('.rh');if(h){open=open===h.dataset.k?'':h.dataset.k;$$('.row').forEach(r=>{const on=r.querySelector('.rh').dataset.k===open;r.classList.toggle('o',on);r.querySelector('.rh').setAttribute('aria-expanded',on)});return}
+ const o=e.target.closest('.opt');if(!o)return;const k=o.dataset.k;sel[k]=+o.dataset.i;preName='';
+ if(k==='cpu'){const c=pk('cpu');if(pk('board').so!==c.so)sel.board=B.board.o.findIndex(x=>x.so===c.so)}
+ const i=K.indexOf(k);open=i<K.length-1?K[i+1]:'';renderB();
+});
+$('#checks').addEventListener('click',e=>{const b=e.target.closest('[data-fix]');if(b)fix(b.dataset.fix)});
+$('#reset').addEventListener('click',()=>{preName='1080p gamer';sel={...PRE[preName]};open='cpu';renderB()});
+$('#b2q').addEventListener('click',()=>addQ('Custom PC: '+pk('cpu').n+' + '+pk('gpu').n,total(),'build'));
+
+/* ---------- repair tracker ---------- */
+const STEPS=['Received','Diagnosed','Parts ordered','Repairing','Ready'];
+const TK={'ORB-2041':[3,'Laptop screen replacement. The new panel arrived this morning and is being fitted.'],'ORB-1988':[4,'Desktop no-display fault fixed. Ready to collect, please bring your receipt.']};
+function steps(n){$('#steps').innerHTML=STEPS.map((s,i)=>`<div class="st${i<n?' d':''}${i===n-1&&n<5?' cur':''}"><i></i>${s}</div>`).join('')}
+steps(0);
+$('#tf').addEventListener('submit',e=>{e.preventDefault();const v=$('#tin').value.trim().toUpperCase(),t=TK[v];steps(0);
+ if(t){setTimeout(()=>steps(t[0]+1),80);$('#tm').innerHTML=`<b>${esc(v)}</b>: ${esc(t[1])}`}
+ else $('#tm').textContent=v?`We could not find ${v}. For this demo, try ORB-2041 or ORB-1988.`:'Enter the number on your receipt.'});
+
+/* ---------- hours (Sri Lanka time) ---------- */
+const H=[['Sunday',10,14],['Monday',9.5,19],['Tuesday',9.5,19],['Wednesday',9.5,19],['Thursday',9.5,19],['Friday',9.5,19],['Saturday',9.5,19]];
+const fmt=h=>{const hh=Math.floor(h),m=Math.round((h-hh)*60);return `${(hh%12)||12}${m?':'+String(m).padStart(2,'0'):''} ${hh>=12?'PM':'AM'}`};
+try{
+ const pt=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Colombo',weekday:'long',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
+ const wd=pt.find(p=>p.type==='weekday').value,h=(+pt.find(p=>p.type==='hour').value%24)+(+pt.find(p=>p.type==='minute').value)/60;
+ const di=H.findIndex(x=>x[0]===wd),d=H[di],o=h>=d[1]&&h<d[2];
+ $('#hrs').innerHTML=[1,2,3,4,5,6,0].map(i=>`<div class="${i===di?'td':''}"><span>${H[i][0]}</span><span>${fmt(H[i][1])} to ${fmt(H[i][2])}</span></div>`).join('');
+ $('#open').textContent=o?`Open now, until ${fmt(d[2])}`:'Closed right now';$('#open').classList.toggle('cl',!o);
+ const nx=h<d[1]?d:H[(di+1)%7];
+ $('#livet').textContent=o?`Open now until ${fmt(d[2])}, Galle Road, Colombo 03`:`Opens ${h<d[1]?'today':nx[0]} at ${fmt(nx[1])}, Galle Road, Colombo 03`;$('#live').classList.toggle('cl',!o);
+}catch(e){$('#open').textContent='Open 7 days'}
+
+/* ---------- contact ---------- */
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const f=e.target;let ok=true;
+ ['name','phone'].forEach(n=>{const el=f.elements[n],bad=!el.value.trim();el.closest('.fl').classList.toggle('bad',bad);if(bad&&ok){el.focus();ok=false}});
+ if(!ok)return;$('#dname').textContent=`Thanks, ${f.elements.name.value.trim().split(' ')[0]}!`;$('#done').classList.add('o')});
+$('#again').addEventListener('click',()=>{$('#cf').reset();$('#done').classList.remove('o')});
+
+/* ---------- faq ---------- */
+const pl='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>';
+const FAQ=[['Are your parts genuine and under local warranty?','Yes. Everything comes through authorised Sri Lankan distributors, and the warranty period is printed on your invoice.'],['Can you build a PC from parts I bring?','Yes. Assembly, cable management and a stress test is LKR 5,000, and free when you buy the main parts from us.'],['Do you offer instalments?','You can spread the cost over 3 to 24 months with most major bank credit cards. Ask us which banks have 0% plans this month.'],['How do you deliver outside Colombo?','Every order is packed in foam and shipped insured by courier. Most towns get it in 1 to 3 working days, and orders under LKR 100,000 can be paid on delivery.']];
+$('#faq').innerHTML=FAQ.map(([q,a])=>`<details><summary>${q}<i>${pl}</i></summary><p>${a}</p></details>`).join('');
+
+/* links */
+['#fab','#mwa'].forEach(s=>$(s).href=wa('Hi Orbyte, I have a question.'));
+$('#cwa').href=wa('Hi Orbyte, I need some help choosing parts.');
+
+/* nav, menu, progress, hero parallax */
+const nav=$('#nav'),prog=$('#prog'),hero=$('.hbox'),hph=$('.hbox>.ph');let lastY=0,tk=false;
+function onScroll(){
+ const y=scrollY,hb=hero.offsetHeight;
+ nav.classList.toggle('top',y<hb-80);nav.classList.toggle('s',y>20);
+ nav.classList.toggle('hide',y>lastY&&y>hb&&!$('#mnav').classList.contains('o'));lastY=y;
+ const h=document.documentElement.scrollHeight-innerHeight;prog.style.transform=`scaleX(${h>0?y/h:0})`;
+ if(!RM&&y<hb)hph.style.transform=`translateY(${y*.25}px)`;
+ tk=false;
+}
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+function menu(o){$('#mnav').classList.toggle('o',o);$('#burg').setAttribute('aria-expanded',o);document.body.style.overflow=o?'hidden':''}
+$('#burg').addEventListener('click',()=>menu(!$('#mnav').classList.contains('o')));
+$$('#mnav a').forEach(a=>a.addEventListener('click',()=>menu(false)));
+const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)$$('.links a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+['shop','build','service','visit','contact'].forEach(id=>so.observe(document.getElementById(id)));
+const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}),{threshold:.1,rootMargin:'0px 0px -6% 0px'});
+
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('o');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('o'),1800)}
+
+renderSeg();renderShop();renderQ();renderB();sweep();
+$$('.rv').forEach(el=>ro.observe(el));
+}
+</script>
+<div style="position:fixed;left:12px;bottom:12px;z-index:2147483647;font:600 11px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.02em;background:rgba(17,17,17,.88);color:#fff;padding:7px 10px;border-radius:999px;pointer-events:none">Concept demo · fictional shop, sample data</div>
+</body>
+</html>

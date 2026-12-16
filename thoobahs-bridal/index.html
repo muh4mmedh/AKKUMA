@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thoobah's Bridal Beauty</title>
+<meta name="claude:search" content="A premium one-page portfolio website for a bridal makeup artist and beauty salon. Visitors browse a filterable bridal gallery with a lightbox, compare a before and after slider, read services and packages, and send a booking enquiry that opens WhatsApp. Black, cream, champagne gold and deep bridal red, with arched photo frames and gentle scroll animations. Also known as a makeup artist website, bridal salon site or beauty portfolio.">
+<meta name="description" content="Thoobah's Bridal Beauty: bridal and beauty salon in Sri Lanka. Luxury redefined, elegance and precision, beauty reimagined.">
+<script>document.documentElement.classList.add("js")</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --blk:#0d0a09;--blk2:#171110;--cr:#f4ece0;--cr2:#eadcc6;--gd:#c8a46a;--gdl:#e6cd96;--rd:#7a0e1a;--rdd:#4e0810;
+  --ink:#f4ece0;--mute:#bfb3a3;--line:rgba(200,164,106,.28);
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;--sans:Jost,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.22,.7,.12,1);--w:1240px;
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--blk);color:var(--ink);font:300 17px/1.65 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.05;margin:0}
+h2{font-size:clamp(34px,4.6vw,56px)}
+h3{font-size:clamp(24px,2.4vw,30px)}
+p{margin:0 0 1em}
+.wrap{max-width:var(--w);margin:0 auto}
+.band{padding:clamp(64px,9vw,128px) max(5vw,16px)}
+.cream{background:var(--cr);color:#1d1513;--mute:#6d5e52;--line:rgba(122,14,26,.18)}
+.red{background:var(--rd);color:var(--cr)}
+.kick{font:400 15px/1.4 var(--sans);color:var(--gd);margin:0 0 14px;display:flex;align-items:center;gap:12px}
+.kick::before{content:"";width:34px;height:1px;background:currentColor}
+.cream .kick{color:var(--rd)}
+.lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);max-width:60ch}
+.note{font-size:13px;color:var(--mute);opacity:.85;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:999px;border:1px solid var(--gd);background:var(--gd);color:#1b1310;font:500 15px var(--sans);text-decoration:none;cursor:pointer;transition:background .35s var(--ease),color .35s var(--ease),transform .35s var(--ease),box-shadow .35s var(--ease)}
+.btn:hover{background:var(--gdl);transform:translateY(-2px);box-shadow:0 12px 30px -12px rgba(200,164,106,.6)}
+.btn.ghost{background:transparent;color:inherit}
+.btn.ghost:hover{background:rgba(200,164,106,.12)}
+.cream .btn.ghost{border-color:var(--rd);color:var(--rd)}
+.btn svg{width:18px;height:18px;flex:none}
+:focus-visible{outline:2px solid var(--gdl);outline-offset:3px}
+.cream :focus-visible{outline-color:var(--rd)}
+
+/* progress + header */
+#prog{position:fixed;top:0;left:0;height:2px;width:100%;background:var(--gd);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+header{position:fixed;inset:0 0 auto;z-index:50;transition:background .4s,backdrop-filter .4s,padding .4s;padding:18px max(5vw,16px)}
+header.solid{background:rgba(13,10,9,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-block:10px;border-bottom:1px solid var(--line)}
+.nav{max-width:var(--w);margin:0 auto;display:flex;align-items:center;gap:24px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo svg{width:44px;height:44px;flex:none}
+.logo b{font:500 21px/1 var(--serif);letter-spacing:.01em}
+.logo small{display:block;font:300 12px/1.3 var(--sans);color:var(--gd)}
+.links{display:flex;gap:26px;margin-left:auto;list-style:none;padding:0;margin-block:0}
+.links a{text-decoration:none;font-size:15px;position:relative;padding:6px 0}
+.links a::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%;background:var(--gd);transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease)}
+.links a:hover::after{transform:scaleX(1);transform-origin:left}
+.nav .btn{min-height:42px;padding:0 18px}
+#menu{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:inherit;cursor:pointer}
+#menu span{display:block;width:18px;height:1px;background:currentColor;margin:5px auto;transition:transform .4s var(--ease),opacity .3s}
+body.open #menu span:first-child{transform:translateY(3px) rotate(45deg)}
+body.open #menu span:last-child{transform:translateY(-3px) rotate(-45deg)}
+@media(max-width:900px){
+  .links{position:fixed;inset:0;flex-direction:column;justify-content:center;align-items:center;gap:22px;background:var(--blk);margin:0;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+  .links a{font:400 34px var(--serif)}
+  body.open .links{opacity:1;pointer-events:auto}
+  #menu{display:block;position:relative;z-index:2}
+  .nav>.btn{display:none}
+}
+
+/* hero */
+.hero{min-height:100svh;padding:120px max(5vw,16px) 70px;display:grid;align-items:center;position:relative;overflow:hidden;background:radial-gradient(120% 80% at 85% 20%,#2a0d10 0%,var(--blk) 60%)}
+.hero .wrap{width:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,5vw,80px);align-items:center}
+.hero h1{font-size:clamp(48px,7.4vw,104px);font-weight:400;letter-spacing:-.01em}
+.hero h1 span{display:block;overflow:hidden;padding-bottom:.06em}
+.hero h1 span i{display:block;font-style:normal}
+.hero h1 em{font-style:italic;color:var(--gdl)}
+.bio{list-style:none;padding:0;margin:26px 0 34px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:16px;color:var(--mute)}
+.bio li{display:flex;align-items:center;gap:22px}
+.bio li+li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gd);margin-left:-14px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.art{position:relative;justify-self:center;width:min(100%,460px)}
+.arch{border-radius:999px 999px 14px 14px;overflow:hidden;aspect-ratio:3/4.2;position:relative;background:#1f1716}
+.arch img{width:100%;height:118%;object-fit:cover;will-change:transform}
+.art .arch{box-shadow:0 40px 80px -40px rgba(0,0,0,.8)}
+.art::before{content:"";position:absolute;inset:-14px -14px 26px 14px;border:1px solid var(--gd);border-radius:999px 999px 14px 14px;opacity:.55}
+.mini{position:absolute;left:-12%;bottom:8%;width:38%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid var(--blk);box-shadow:0 20px 40px -20px #000}
+.mini img{width:100%;height:100%;object-fit:cover}
+.seal{position:absolute;right:-6%;top:8%;width:118px;height:118px;animation:spin 26s linear infinite}
+.seal text{font:500 11.5px var(--sans);letter-spacing:.22em;fill:var(--gdl)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scrollcue{position:absolute;left:50%;bottom:22px;translate:-50% 0;width:1px;height:46px;background:linear-gradient(var(--gd),transparent);animation:cue 2.4s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:860px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .art{width:min(78%,380px);margin-top:10px}
+  .seal{width:92px;height:92px;right:-8%}
+}
+
+/* intro animation */
+.js .hero h1 span i{transform:translateY(105%);transition:transform 1.2s var(--ease)}
+.js .hero .up{opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.js .arch{clip-path:inset(100% 0 0 0 round 999px 999px 14px 14px);transition:clip-path 1.5s var(--ease) .2s}
+.js .mini{transform:scale(.6);opacity:0;transition:transform 1.1s var(--ease) .9s,opacity 1.1s var(--ease) .9s}
+.ready .hero h1 span i{transform:none}
+.ready .hero h1 span:nth-child(2) i{transition-delay:.12s}
+.ready .hero .up{opacity:1;transform:none}
+.ready .hero .up.d1{transition-delay:.45s}.ready .hero .up.d2{transition-delay:.6s}.ready .hero .up.d3{transition-delay:.75s}
+.ready .arch{clip-path:inset(0 0 0 0 round 999px 999px 14px 14px)}
+.ready .mini{transform:none;opacity:1}
+
+/* reveal */
+.js .rv{opacity:0;transform:translateY(34px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv.d1{transition-delay:.1s}.js .rv.d2{transition-delay:.2s}.js .rv.d3{transition-delay:.3s}
+
+/* marquee */
+.marq{background:var(--rd);color:var(--cr);overflow:hidden;padding:20px 0;border-block:1px solid rgba(230,205,150,.35)}
+.marq div{display:flex;width:max-content;animation:marq 38s linear infinite}
+.marq span{font:italic 400 clamp(22px,2.6vw,32px) var(--serif);padding:0 28px;display:flex;align-items:center;gap:56px;white-space:nowrap}
+.marq span::after{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--gdl)}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center}
+.collage{position:relative;padding:0 14% 12% 0}
+.collage .a{border-radius:999px 999px 10px 10px;overflow:hidden;aspect-ratio:3/4}
+.collage .a img,.collage .b img{width:100%;height:100%;object-fit:cover}
+.collage .b{position:absolute;right:0;bottom:0;width:48%;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:6px solid var(--cr);box-shadow:0 24px 50px -24px rgba(0,0,0,.45)}
+.sign{font:italic 400 34px var(--serif);color:var(--rd);margin:8px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0;padding:0;list-style:none}
+.facts li{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px}
+@media(max-width:860px){.about{grid-template-columns:minmax(0,1fr)}.collage{max-width:460px}}
+
+/* services */
+.svhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:40px}
+.svlist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.svlist li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr) auto;gap:24px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line);position:relative;cursor:default;transition:padding .5s var(--ease)}
+.svlist h3{transition:color .4s,transform .5s var(--ease)}
+.svlist p{margin:0;color:var(--mute)}
+.svlist small{color:var(--gd);font-size:14px;white-space:nowrap}
+.svlist li:hover h3{color:var(--gdl);transform:translateX(10px)}
+#peek{position:fixed;left:0;top:0;width:220px;aspect-ratio:3/4;border-radius:999px 999px 10px 10px;overflow:hidden;pointer-events:none;z-index:40;opacity:0;transform:translate(-50%,-50%) scale(.8);transition:opacity .35s,transform .45s var(--ease)}
+#peek.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#peek img{width:100%;height:100%;object-fit:cover}
+@media(max-width:760px){.svlist li{grid-template-columns:minmax(0,1fr);gap:6px}}
+@media(hover:none){#peek{display:none}}
+
+/* gallery */
+.ghead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;margin-bottom:34px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:400 15px var(--sans);cursor:pointer;transition:background .35s,color .35s,border-color .35s}
+.tabs button[aria-pressed=true]{background:var(--rd);border-color:var(--rd);color:var(--cr)}
+.grid{columns:3 260px;column-gap:16px}
+.tile{break-inside:avoid;margin:0 0 16px;position:relative;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--cr2);transition:opacity .45s var(--ease),transform .45s var(--ease);display:block;width:100%;padding:0;border:0;text-align:left;color:inherit}
+.tile img{width:100%;height:auto;transition:transform 1.2s var(--ease)}
+.tile:hover img,.tile:focus-visible img{transform:scale(1.06)}
+.tile .cap{position:absolute;inset:auto 0 0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(13,10,9,.75));color:var(--cr);font:italic 400 21px var(--serif);opacity:0;transform:translateY(10px);transition:opacity .45s,transform .45s var(--ease)}
+.tile:hover .cap,.tile:focus-visible .cap{opacity:1;transform:none}
+.js .tile.rv.out,.tile.out{opacity:0;transform:scale(.94)}
+.tile.gone{display:none}
+@media(hover:none){.tile .cap{opacity:1;transform:none;font-size:18px}}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:80;background:rgba(9,6,6,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+#lb.on{opacity:1;pointer-events:auto}
+#lb .bar{display:flex;justify-content:space-between;align-items:center;padding:14px max(4vw,16px);color:var(--mute);font-size:15px}
+#lb figure{margin:0;display:grid;place-items:center;padding:0 max(4vw,16px);overflow:hidden}
+#lb img{max-height:100%;max-width:100%;object-fit:contain;border-radius:6px;transition:opacity .35s,transform .5s var(--ease)}
+#lb img.swap{opacity:0;transform:scale(.97)}
+#lb .ctl{display:flex;justify-content:center;gap:12px;padding:16px}
+.ib{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--cr);cursor:pointer;display:grid;place-items:center;transition:background .3s}
+.ib:hover{background:rgba(200,164,106,.15)}
+.ib svg{width:20px;height:20px}
+
+/* before after */
+.ba{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.cmp{position:relative;aspect-ratio:4/5;border-radius:12px;overflow:hidden;user-select:none;touch-action:pan-y;--p:50%}
+.cmp .side{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.cmp .after{background:radial-gradient(120% 90% at 50% 30%,#8d1424,var(--rdd));color:var(--cr)}
+.cmp .before{background:radial-gradient(120% 90% at 50% 30%,#3a302c,#1c1614);color:var(--mute);clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.cmp .side svg{width:54px;height:54px;margin:0 auto 12px;opacity:.7}
+.cmp .side b{display:block;font:italic 400 30px var(--serif)}
+.cmp .side span{font-size:14px}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .tag{position:absolute;top:14px;padding:6px 14px;border-radius:999px;background:rgba(13,10,9,.6);color:var(--cr);font-size:13px;z-index:2}
+.cmp .tag.l{left:14px}.cmp .tag.r{right:14px}
+.cmp .handle{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:var(--gdl);translate:-1px 0;z-index:2;pointer-events:none}
+.cmp .handle::after{content:"";position:absolute;top:50%;left:50%;width:52px;height:52px;border-radius:50%;background:var(--gd) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231b1310' stroke-width='1.6'%3E%3Cpath d='M9 6l-6 6 6 6M15 6l6 6-6 6'/%3E%3C/svg%3E") center/22px no-repeat;translate:-50% -50%;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0;z-index:3}
+@media(max-width:860px){.ba{grid-template-columns:minmax(0,1fr)}.cmp{max-width:480px}}
+
+/* packages */
+.pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px;align-items:stretch}
+.card{border:1px solid var(--line);border-radius:16px;padding:34px 28px;display:flex;flex-direction:column;background:#fbf6ee;transition:transform .6s var(--ease),box-shadow .6s var(--ease)}
+.card:hover{transform:translateY(-8px);box-shadow:0 30px 60px -34px rgba(78,8,16,.45)}
+.card .pr{font:500 40px/1 var(--serif);margin:16px 0 4px}
+.card .pr small{font:300 15px var(--sans);color:var(--mute)}
+.card ul{list-style:none;padding:0;margin:22px 0 28px;flex:1}
+.card li{padding:9px 0 9px 26px;border-bottom:1px solid var(--line);position:relative;font-size:16px}
+.card li::before{content:"";position:absolute;left:2px;top:17px;width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--gd)}
+.card.hot{background:var(--rd);color:var(--cr);border-color:var(--rd);--mute:#e6cfc4;--line:rgba(230,205,150,.25)}
+.card.hot .btn{background:var(--gd);color:#1b1310;border-color:var(--gd)}
+.badge{align-self:flex-start;font-size:13px;padding:5px 12px;border-radius:999px;background:var(--gd);color:#1b1310;margin-bottom:14px}
+.card .btn{align-self:flex-start}
+@media(max-width:900px){.pk{grid-template-columns:minmax(0,1fr)}}
+
+/* process */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:48px;position:relative}
+.steps::before{content:"";position:absolute;left:0;right:0;top:22px;height:1px;background:rgba(230,205,150,.5);transform:scaleX(var(--s,0));transform-origin:left;transition:transform 1.8s var(--ease)}
+.steps.in{--s:1}
+.step i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--rd);border:1px solid var(--gdl);position:relative;margin-bottom:20px}
+.step i::after{content:"";width:10px;height:10px;transform:rotate(45deg);background:var(--gdl)}
+.step h3{margin-bottom:8px}
+.step p{color:#ecd9cf}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}.steps::before{display:none}}
+
+/* reviews */
+.rvhead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:40px 2px 10px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.quote{flex:0 0 min(86%,420px);scroll-snap-align:start;border:1px solid var(--line);border-radius:16px;padding:32px 30px;background:var(--blk2)}
+.quote p{font:italic 400 clamp(21px,2vw,25px)/1.35 var(--serif);margin:16px 0 22px}
+.quote .who{font-size:15px;color:var(--mute)}
+.quote .smp{font-size:12.5px;color:var(--gd);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.stars{color:var(--gd);letter-spacing:4px;font-size:15px}
+
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(30px,5vw,80px)}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font:500 clamp(20px,2vw,24px) var(--serif);position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";position:absolute;right:8px;top:50%;width:14px;height:14px;margin-top:-7px;background:linear-gradient(var(--rd),var(--rd)) center/14px 1px no-repeat,linear-gradient(var(--rd),var(--rd)) center/1px 14px no-repeat;transition:transform .45s var(--ease)}
+details[open] summary::after{transform:rotate(135deg)}
+details p{color:var(--mute);padding-bottom:20px;margin:0;animation:drop .5s var(--ease)}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}}
+@media(max-width:860px){.faq{grid-template-columns:minmax(0,1fr)}}
+
+/* booking */
+.book{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:start}
+.bookimg{border-radius:999px 999px 12px 12px;overflow:hidden;aspect-ratio:3/4;position:sticky;top:100px}
+.bookimg img{width:100%;height:100%;object-fit:cover}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px}
+label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+label.full{grid-column:1/-1}
+input,select,textarea{width:100%;font:400 16px var(--sans);color:var(--cr);background:transparent;border:0;border-bottom:1px solid var(--line);padding:10px 2px;border-radius:0;transition:border-color .3s}
+select option{color:#1d1513}
+textarea{min-height:96px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gd)}
+form .btn{grid-column:1/-1;justify-self:start}
+#sent{grid-column:1/-1;font-size:15px;color:var(--gdl);min-height:1.4em}
+.contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px;border-top:1px solid var(--line);padding-top:30px}
+.contacts a,.contacts div{text-decoration:none;display:grid;gap:2px}
+.contacts span{font-size:13px;color:var(--mute)}
+.contacts b{font:500 20px var(--serif);overflow-wrap:anywhere}
+.contacts a:hover b{color:var(--gdl)}
+@media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}.bookimg{position:relative;top:0;max-width:420px}form{grid-template-columns:minmax(0,1fr)}.contacts{grid-template-columns:minmax(0,1fr)}}
+
+footer{border-top:1px solid var(--line);padding:46px max(5vw,16px) 36px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;align-items:center}
+footer p{margin:0;color:var(--mute);font-size:14px}
+footer .ft{font:italic 400 clamp(28px,4vw,44px) var(--serif);color:var(--gdl)}
+
+#wa{position:fixed;right:18px;bottom:18px;z-index:45;width:58px;height:58px;border-radius:50%;background:#1f7a4c;color:#fff;display:grid;place-items:center;box-shadow:0 14px 30px -10px rgba(0,0,0,.6);transform:translateY(120px);transition:transform .6s var(--ease)}
+#wa.on{transform:none}
+#wa svg{width:28px;height:28px}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .js .rv,.js .hero .up,.js .hero h1 span i,.js .mini{opacity:1!important;transform:none!important}
+  .js .arch{clip-path:none!important}
+}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+
+<header id="top">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#home" aria-label="Thoobah's Bridal Beauty, home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="none" stroke="#c8a46a"/><circle cx="24" cy="24" r="19" fill="none" stroke="#c8a46a" stroke-opacity=".4"/><text x="24" y="30.5" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="19" fill="#e6cd96">TB</text></svg>
+      <span><b data-s="name">Thoobah's Bridal Beauty</b><small>Bridal &amp; Beauty Salon</small></span>
+    </a>
+    <ul class="links" id="links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#portfolio">Portfolio</a></li>
+      <li><a href="#packages">Packages</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#book">Book</a></li>
+    </ul>
+    <a class="btn" href="#book">Book your date</a>
+    <button id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links"><span></span><span></span></button>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="wrap">
+    <div>
+      <p class="kick up">Bridal &amp; Beauty Salon <span data-s="city">· Sri Lanka</span></p>
+      <h1><span><i>Thoobah's</i></span><span><i><em>Bridal Beauty</em></i></span></h1>
+      <ul class="bio up d1">
+        <li>Luxury redefined</li>
+        <li>Elegance &amp; precision</li>
+        <li>Beauty, reimagined</li>
+      </ul>
+      <div class="cta up d2">
+        <a class="btn wa-link" href="#book" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>Enquire on WhatsApp</a>
+        <a class="btn ghost" href="#portfolio">View portfolio</a>
+      </div>
+    </div>
+    <div class="art">
+      <div class="arch"><img id="heroimg" src="assets/bridal-red-white.webp" srcset="assets/bridal-red-white-sm.webp 720w, assets/bridal-red-white.webp 1600w" sizes="(max-width:860px) 78vw, 460px" width="720" height="997" alt="Bride in a deep red and ivory bridal lehenga with gold jewellery"></div>
+      <div class="mini"><img src="assets/sheer-veil-sm.webp" width="720" height="995" alt="Soft profile of a bride behind a sheer white veil"></div>
+      <svg class="seal" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="c" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><circle cx="60" cy="60" r="57" fill="#0d0a09" stroke="#c8a46a" stroke-opacity=".6"/><text><textPath href="#c">BRIDAL · ENGAGEMENT · HOMECOMING · GLAM ·</textPath></text><path d="M60 50l10 10-10 10-10-10z" fill="none" stroke="#c8a46a"/></svg>
+    </div>
+  </div>
+  <span class="scrollcue" aria-hidden="true"></span>
+</section>
+
+<div class="marq" aria-hidden="true"><div id="marq"></div></div>
+
+<section class="band cream" id="about">
+  <div class="wrap about">
+    <div class="collage rv">
+      <div class="a"><img src="assets/bride-getting-ready-sm.webp" srcset="assets/bride-getting-ready-sm.webp 720w, assets/bride-getting-ready.webp 1600w" sizes="(max-width:860px) 80vw, 40vw" width="720" height="1080" loading="lazy" alt="Makeup artist finishing a bride's look by a bright window"></div>
+      <div class="b"><img src="assets/blush-apply-sm.webp" width="720" height="1080" loading="lazy" alt="Artist applying blush with a soft brush"></div>
+    </div>
+    <div>
+      <p class="kick rv">Meet the artist</p>
+      <h2 class="rv d1">Every bride, made to look like the best version of herself</h2>
+      <div class="rv d2">
+        <p class="lead" style="margin-top:22px">At Thoobah's, bridal beauty is quiet luxury. Skin that looks like skin, eyes that hold their shape through every photo, and a finish that lasts from the first look to the last dance.</p>
+        <p class="lead">Each look starts with a conversation about your outfit, your jewellery and how you want to feel. Then we build it with precision, one layer at a time.</p>
+        <p class="sign">Thoobah</p>
+        <ul class="facts">
+          <li>Bridal &amp; beauty salon</li>
+          <li>Home and venue visits</li>
+          <li>Hijab and saree friendly styling</li>
+        </ul>
+        <p class="note">Sample text. Replace with the artist's own story.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="services">
+  <div class="wrap">
+    <div class="svhead">
+      <div><p class="kick rv">Services</p><h2 class="rv d1">Looks for every part of the celebration</h2></div>
+      <p class="lead rv d2" style="max-width:40ch">From the engagement to the homecoming, each look is planned around your outfit and the light you'll be photographed in.</p>
+    </div>
+    <ul class="svlist" id="svlist"></ul>
+    <p class="note">Service list is a sample. Swap in the salon's real services.</p>
+  </div>
+</section>
+
+<section class="band cream" id="portfolio">
+  <div class="wrap">
+    <div class="ghead">
+      <div><p class="kick rv">Portfolio</p><h2 class="rv d1">Recent brides &amp; looks</h2></div>
+      <div class="tabs rv d2" role="group" aria-label="Filter portfolio" id="tabs"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="note">Sample photos from Unsplash, credited in CREDITS.md. Replace with the artist's own work.</p>
+  </div>
+</section>
+
+<section class="band" id="transform">
+  <div class="wrap ba">
+    <div>
+      <p class="kick rv">Before &amp; after</p>
+      <h2 class="rv d1">See the difference, slide by slide</h2>
+      <p class="lead rv d2" style="margin-top:22px">Drag the handle to compare. Real before and after pairs from the artist go here, taken in the same light so the change is honest.</p>
+    </div>
+    <div class="cmp rv d2" id="cmp">
+      <div class="side after"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><b>After photo</b><span>The finished bridal look</span></div></div>
+      <div class="side before"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg><b>Before photo</b><span>Same face, bare skin</span></div></div>
+      <span class="tag l">Before</span><span class="tag r">After</span>
+      <span class="handle"></span>
+      <input type="range" id="cmpr" min="0" max="100" value="50" aria-label="Compare before and after">
+    </div>
+  </div>
+</section>
+
+<section class="band cream" id="packages">
+  <div class="wrap">
+    <p class="kick rv">Packages</p>
+    <h2 class="rv d1">Bridal packages</h2>
+    <div class="pk" id="pk"></div>
+    <p class="note">Sample prices in LKR. Replace with the salon's real rates.</p>
+  </div>
+</section>
+
+<section class="band red">
+  <div class="wrap">
+    <p class="kick rv" style="color:var(--gdl)">How booking works</p>
+    <h2 class="rv d1">Three calm steps to your day</h2>
+    <div class="steps" id="steps">
+      <div class="step rv"><i></i><h3>Enquire</h3><p>Send your date, venue and outfit on WhatsApp. We'll confirm availability the same day.</p></div>
+      <div class="step rv d1"><i></i><h3>Trial</h3><p>A relaxed trial session to try the look with your jewellery and tweak every detail.</p></div>
+      <div class="step rv d2"><i></i><h3>Your day</h3><p>We arrive early, work to your timeline and stay for touch-ups before the photos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="reviews">
+  <div class="wrap">
+    <div class="rvhead">
+      <div><p class="kick rv">Kind words</p><h2 class="rv d1">From our brides</h2></div>
+      <div style="display:flex;gap:10px">
+        <button class="ib" id="rprev" aria-label="Previous review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="ib" id="rnext" aria-label="Next review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="track" id="track" tabindex="0" aria-label="Reviews"></div>
+    <p class="note">Sample reviews, not from real clients. Replace with real client reviews before launch.</p>
+  </div>
+</section>
+
+<section class="band cream" id="faq">
+  <div class="wrap faq">
+    <div><p class="kick rv">Questions</p><h2 class="rv d1">Good to know before you book</h2><p class="note rv d2">Sample answers. Confirm with the salon.</p></div>
+    <div class="rv d1" id="faqs"></div>
+  </div>
+</section>
+
+<section class="band" id="book">
+  <div class="wrap book">
+    <div class="bookimg rv"><img src="assets/bridal-red-veil-sm.webp" srcset="assets/bridal-red-veil-sm.webp 720w, assets/bridal-red-veil.webp 1600w" sizes="(max-width:860px) 80vw, 40vw" width="720" height="1079" loading="lazy" alt="Bride in a red veil and gold jewellery"></div>
+    <div>
+      <p class="kick rv">Book your date</p>
+      <h2 class="rv d1">Tell us about your day</h2>
+      <p class="lead rv d2" style="margin-top:20px">Fill this in and it opens WhatsApp with your details ready to send. Popular dates fill up early in the wedding season.</p>
+      <form id="form" class="rv d2" novalidate>
+        <label>Your name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label>Event date<input id="f-date" name="date" type="date"></label>
+        <label>Event<select id="f-event" name="event"><option>Bridal</option><option>Engagement</option><option>Homecoming</option><option>Nikah</option><option>Party glam</option><option>Pre-shoot</option></select></label>
+        <label>Venue or area<input id="f-venue" name="venue" placeholder="Colombo, Kandy, Galle..."></label>
+        <label class="full">Anything else<textarea id="f-msg" name="msg" placeholder="Outfit colour, number of people, timings"></textarea></label>
+        <button class="btn" type="submit">Send on WhatsApp</button>
+        <p id="sent" role="status"></p>
+      </form>
+      <div class="contacts rv">
+        <a class="wa-link" href="#" target="_blank" rel="noopener"><span>WhatsApp</span><b data-s="phone">070 000 0000</b></a>
+        <a id="ig" href="https://www.instagram.com/thoobahs_bridalbeauty/" target="_blank" rel="noopener"><span>Instagram</span><b>@<span data-s="instagram" style="font:inherit;color:inherit">thoobahs_bridalbeauty</span></b></a>
+        <div><span>Studio</span><b data-s="address">Your salon address</b></div>
+      </div>
+      <p class="note">Phone number and address are placeholders.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><p class="ft" data-s="name">Thoobah's Bridal Beauty</p><p>Luxury redefined · Elegance &amp; precision · Beauty, reimagined</p></div>
+    <p>© <span id="yr">2026</span> <span data-s="name">Thoobah's Bridal Beauty</span>. Photos: Unsplash (see credits).</p>
+  </div>
+</footer>
+
+<a id="wa" class="wa-link" href="#" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg></a>
+
+<div id="peek" aria-hidden="true"><img alt=""></div>
+
+<div id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer" aria-hidden="true">
+  <div class="bar"><span id="lbcap"></span><button class="ib" id="lbx" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <figure><img id="lbimg" alt=""></figure>
+  <div class="ctl">
+    <button class="ib" id="lbp" aria-label="Previous photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ib" id="lbn" aria-label="Next photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<script>
+{
+/* ===== Edit the salon's details here ===== */
+const SITE = {
+  name: "Thoobah's Bridal Beauty",
+  city: "· Sri Lanka",                 // e.g. "· Colombo, Sri Lanka"
+  whatsapp: "94700000000",              // placeholder: country code + number, no + or spaces
+  phone: "070 000 0000",                // placeholder
+  instagram: "thoobahs_bridalbeauty",   // from the salon's Instagram
+  address: "Your salon address"         // placeholder
+};
+
+const SERVICES = [
+  ["Bridal makeup","Full bridal look with skin prep, lashes and a long-wear finish for the ceremony and photos.","Most booked","bridal-red-henna"],
+  ["Homecoming","A softer, fresh look for the homecoming, built to match lighter outfits and evening light.","Bride","bridal-red-white"],
+  ["Engagement","Polished, glowing makeup for the ring ceremony and your engagement photos.","Bride","red-flower"],
+  ["Nikah & Mehendi","Elegant looks that sit beautifully with hijab styling, henna and traditional jewellery.","Bride","bridal-nose-ring"],
+  ["Party glam","Guest, bridesmaid and evening looks, from soft glam to full drama.","Guests","party-pink"],
+  ["Hair, hijab & saree draping","Hair styling, hijab styling and saree draping so the whole look comes together.","Add-on","sari-skg"],
+  ["Pre-shoot makeup","Camera-ready makeup for pre-wedding and editorial shoots, indoors or outdoors.","Shoots","sari-red-gold"]
+];
+
+const PHOTOS = [
+  ["bridal-red-henna","Bridal","Red and gold bridal",720,1080],
+  ["party-pink","Party","Evening glam",720,1082],
+  ["bridal-red-white","Homecoming","Ivory and wine",720,997],
+  ["red-flower","Engagement","Roses and red",720,900],
+  ["bridal-faizan-1","Bridal","Classic bridal",720,1080],
+  ["smiling-jewelry","Engagement","Gold and blush",720,1079],
+  ["bridal-nose-ring","Bridal","Statement nath",720,1082],
+  ["attire-monu","Homecoming","Soft glam",720,1080],
+  ["sari-skg","Bridal","Traditional bridal",720,1080],
+  ["lashes","Party","Fresh and luminous",720,1080],
+  ["red-rose","Engagement","Romantic finish",720,847],
+  ["bridal-red-gold","Bridal","Heritage bridal",720,1082],
+  ["sari-red-gold","Homecoming","Golden hour",720,1080],
+  ["bridal-gold-2","Party","Defined eyes",720,1082],
+  ["bridal-faizan-2","Bridal","Henna and gold",720,1080]
+];
+
+const PACKAGES = [
+  {n:"Signature Bridal",p:"45,000",t:"For the wedding day",f:["Bridal makeup with lashes","Hair or hijab styling","Saree or dupatta draping","Touch-up kit for the day"]},
+  {n:"Luxe Bridal",p:"75,000",t:"Our complete bridal care",hot:1,f:["Everything in Signature","Pre-wedding trial session","Artist stays for touch-ups","Two guest looks included"]},
+  {n:"Homecoming & Engagement",p:"32,000",t:"For each event",f:["Event makeup with lashes","Hair or hijab styling","Draping included","Add guests from LKR 8,000"]}
+];
+
+const REVIEWS = [
+  ["My makeup stayed perfect from the morning ceremony to the end of the reception. I felt like myself, only better.","Bride, Colombo"],
+  ["She listened to exactly what I wanted for my homecoming and the photos came out beautifully.","Bride, Kandy"],
+  ["The trial made me so relaxed about the day. Every detail matched my jewellery.","Bride, Negombo"],
+  ["Did makeup for my sisters and me for an engagement. Calm, on time and so neat.","Guest, Colombo"]
+];
+
+const FAQS = [
+  ["How early should I book?","Wedding season dates go first, so most brides book three to six months ahead. Send your date on WhatsApp to check."],
+  ["Do you travel to the venue?","Yes, for home and venue visits. A travel fee may apply outside Colombo."],
+  ["Is a trial included?","A trial is included in the Luxe Bridal package and can be added to any other package."],
+  ["How do I confirm my date?","A deposit holds your date. The balance is settled on or before the event day."]
+];
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const src = (k, big) => "assets/" + k + (big ? "" : "-sm") + ".webp";
+const wa = txt => "https://wa.me/" + SITE.whatsapp + (txt ? "?text=" + encodeURIComponent(txt) : "");
+
+/* details from SITE */
+$$("[data-s]").forEach(el => { const v = SITE[el.dataset.s]; if (v != null) el.textContent = v; });
+document.title = SITE.name;
+$("#ig").href = "https://www.instagram.com/" + SITE.instagram + "/";
+$$(".wa-link").forEach(a => { a.href = wa("Hi " + SITE.name + ", I'd like to enquire about bridal makeup."); });
+$("#yr").textContent = new Date().getFullYear();
+
+/* marquee */
+const mq = ["Bridal","Engagement","Homecoming","Nikah","Mehendi","Party glam","Pre-shoot","Saree draping","Hijab styling"];
+const half = mq.map(w => "<span>" + w + "</span>").join("");
+$("#marq").innerHTML = half + half;
+
+/* services */
+$("#svlist").innerHTML = SERVICES.map(s => '<li class="rv" data-img="' + s[3] + '"><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p><small>' + esc(s[2]) + '</small></li>').join("");
+const peek = $("#peek"), pimg = peek.querySelector("img");
+if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduce) {
+  let x = 0, y = 0, cx = 0, cy = 0, raf = 0;
+  const loop = () => { cx += (x - cx) * .14; cy += (y - cy) * .14; peek.style.left = cx + "px"; peek.style.top = cy + "px"; raf = requestAnimationFrame(loop); };
+  $$("#svlist li").forEach(li => {
+    li.addEventListener("mouseenter", e => { pimg.src = src(li.dataset.img); x = cx = e.clientX + 140; y = cy = e.clientY; peek.classList.add("on"); if (!raf) loop(); });
+    li.addEventListener("mousemove", e => { x = e.clientX + 140; y = e.clientY; });
+    li.addEventListener("mouseleave", () => { peek.classList.remove("on"); cancelAnimationFrame(raf); raf = 0; });
+  });
+}
+
+/* gallery */
+const cats = ["All", ...new Set(PHOTOS.map(p => p[1]))];
+$("#tabs").innerHTML = cats.map((c, i) => '<button type="button" aria-pressed="' + (i === 0) + '" data-c="' + c + '">' + c + '</button>').join("");
+$("#grid").innerHTML = PHOTOS.map((p, i) => '<button type="button" class="tile rv" data-i="' + i + '" data-c="' + p[1] + '" aria-label="Open ' + esc(p[2]) + '"><img src="' + src(p[0]) + '" width="' + p[3] + '" height="' + p[4] + '" loading="lazy" alt="' + esc(p[2]) + ', ' + p[1].toLowerCase() + ' look"><span class="cap">' + esc(p[2]) + '</span></button>').join("");
+let shown = PHOTOS.map((_, i) => i);
+$("#tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  $$("#tabs button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  const c = b.dataset.c, tiles = $$(".tile");
+  shown = tiles.filter(t => c === "All" || t.dataset.c === c).map(t => +t.dataset.i);
+  tiles.forEach(t => t.classList.add("out"));
+  setTimeout(() => {
+    tiles.forEach(t => { const on = c === "All" || t.dataset.c === c; t.classList.toggle("gone", !on); t.classList.add("in"); });
+    requestAnimationFrame(() => requestAnimationFrame(() => tiles.forEach(t => t.classList.remove("out"))));
+  }, reduce ? 0 : 380);
+});
+
+/* lightbox */
+const lb = $("#lb"), lbimg = $("#lbimg");
+let cur = 0, last = null;
+const show = i => {
+  cur = (i + shown.length) % shown.length;
+  const p = PHOTOS[shown[cur]];
+  lbimg.classList.add("swap");
+  setTimeout(() => { lbimg.onload = () => lbimg.classList.remove("swap"); lbimg.src = src(p[0], 1); lbimg.alt = p[2]; $("#lbcap").textContent = p[2] + " · " + p[1] + "  (" + (cur + 1) + "/" + shown.length + ")"; }, reduce ? 0 : 180);
+};
+const open = i => { last = document.activeElement; lb.classList.add("on"); lb.setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; show(shown.indexOf(i)); $("#lbx").focus(); };
+const close = () => { lb.classList.remove("on"); lb.setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; if (last) last.focus(); };
+$("#grid").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) open(+t.dataset.i); });
+$("#lbx").onclick = close; $("#lbp").onclick = () => show(cur - 1); $("#lbn").onclick = () => show(cur + 1);
+lb.addEventListener("click", e => { if (e.target === lb || e.target.tagName === "FIGURE") close(); });
+addEventListener("keydown", e => { if (!lb.classList.contains("on")) return; if (e.key === "Escape") close(); if (e.key === "ArrowLeft") show(cur - 1); if (e.key === "ArrowRight") show(cur + 1); });
+let sx = null;
+lb.addEventListener("touchstart", e => { sx = e.touches[0].clientX; }, {passive: true});
+lb.addEventListener("touchend", e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); sx = null; });
+
+/* before after */
+const cmp = $("#cmp"), r = $("#cmpr");
+r.addEventListener("input", () => cmp.style.setProperty("--p", r.value + "%"));
+
+/* packages */
+$("#pk").innerHTML = PACKAGES.map((k, i) => '<div class="card rv d' + i + (k.hot ? ' hot' : '') + '">' + (k.hot ? '<span class="badge">Most loved</span>' : '') + '<h3>' + esc(k.n) + '</h3><p style="margin:6px 0 0;color:var(--mute)">' + esc(k.t) + '</p><p class="pr"><small>LKR </small>' + esc(k.p) + '</p><ul>' + k.f.map(f => '<li>' + esc(f) + '</li>').join("") + '</ul><a class="btn' + (k.hot ? '' : ' ghost') + '" target="_blank" rel="noopener" href="' + wa("Hi " + SITE.name + ", I'm interested in the " + k.n + " package.") + '">Ask about this</a></div>').join("");
+
+/* reviews */
+$("#track").innerHTML = REVIEWS.map(q => '<article class="quote"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span class="stars" aria-hidden="true">◆◆◆◆◆</span><span class="smp">Sample review</span></div><p>' + esc(q[0]) + '</p><span class="who">' + esc(q[1]) + '</span></article>').join("");
+const tr = $("#track"), step = () => (tr.querySelector(".quote")?.offsetWidth || 300) + 20;
+$("#rprev").onclick = () => tr.scrollBy({left: -step(), behavior: reduce ? "auto" : "smooth"});
+$("#rnext").onclick = () => tr.scrollBy({left: step(), behavior: reduce ? "auto" : "smooth"});
+tr.addEventListener("keydown", e => { if (e.key === "ArrowRight") $("#rnext").click(); if (e.key === "ArrowLeft") $("#rprev").click(); });
+
+/* faq */
+$("#faqs").innerHTML = FAQS.map((f, i) => '<details' + (i ? '' : ' open') + '><summary>' + esc(f[0]) + '</summary><p>' + esc(f[1]) + '</p></details>').join("");
+
+/* form -> WhatsApp */
+$("#form").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = id => $("#f-" + id).value.trim();
+  if (!v("name")) { $("#sent").textContent = "Please add your name first."; $("#f-name").focus(); return; }
+  const lines = ["Hi " + SITE.name + ", I'd like to book.", "Name: " + v("name"), "Event: " + v("event")];
+  if (v("date")) lines.push("Date: " + v("date"));
+  if (v("venue")) lines.push("Venue: " + v("venue"));
+  if (v("msg")) lines.push(v("msg"));
+  const url = wa(lines.join("\n"));
+  const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Open WhatsApp";
+  $("#sent").replaceChildren("Your message is ready. ", a);
+  a.click();
+});
+
+/* menu */
+const tog = on => { document.body.classList.toggle("open", on); $("#menu").setAttribute("aria-expanded", on); };
+$("#menu").onclick = () => tog(!document.body.classList.contains("open"));
+$$("#links a").forEach(a => a.addEventListener("click", () => tog(false)));
+
+/* scroll effects */
+const hdr = $("#top"), prog = $("#prog"), heroimg = $("#heroimg"), fab = $("#wa");
+let tick = false;
+const onScroll = () => {
+  const y = scrollY, h = document.documentElement.scrollHeight - innerHeight;
+  hdr.classList.toggle("solid", y > 40);
+  prog.style.transform = "scaleX(" + (h > 0 ? y / h : 0) + ")";
+  fab.classList.toggle("on", y > innerHeight * .7);
+  if (!reduce && y < innerHeight * 1.2) heroimg.style.transform = "translateY(" + (-y * .12) + "px)";
+  tick = false;
+};
+addEventListener("scroll", () => { if (!tick) { tick = true; requestAnimationFrame(onScroll); } }, {passive: true});
+onScroll();
+
+/* reveal on scroll */
+const rvEls = $$(".rv, .steps");
+if ("IntersectionObserver" in window && !reduce) {
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), {rootMargin: "0px 0px -8% 0px", threshold: .08});
+  rvEls.forEach(el => io.observe(el));
+} else rvEls.forEach(el => el.classList.add("in"));
+
+/* intro */
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("ready")));
+}
+</script>
+</body>
+</html>

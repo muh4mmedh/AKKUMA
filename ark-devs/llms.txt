@@ -1,0 +1,22 @@
+# Ark Devs
+
+> A small software studio in Colombo, Sri Lanka. Ark Devs makes developer tools and builds software for businesses.
+
+## Products
+
+- **ArkMax** (beta): a Windows app for running Claude Code, Codex and Gemini side by side.
+- **ArkSQL**: a SQL Server IDE in the spirit of SSMS, with Git version control for database code built in.
+- **ArkStore**: our own app store, home to Ark Devs apps like ArkMax.
+- **Procly**: description to add.
+- **Ark Commerce** (in development): description to add.
+
+## Client work
+
+- **Shop websites**: storefronts for small businesses that want to sell online.
+- **Portfolio sites**: fast, image-led sites for people whose work speaks for itself.
+- **Internal systems**: software a business runs on, such as HR and car park management.
+
+## Contact
+
+- Email: to add
+- GitHub: https://github.com/Ark-Devs
