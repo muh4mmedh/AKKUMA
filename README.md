@@ -6,7 +6,6 @@ The root `index.html` links to every site. Each site lives in its own folder:
 | Folder | Site |
 |---|---|
 | `thoobahs-bridal/` | Thoobah's Bridal Beauty |
-| `ark-devs/` | Ark Devs company site |
 | `arcfield-computers/` | Arcfield Computers, computer shop concept |
 | `lumora-computers/` | Lumora Computers, computer shop concept |
 | `orbyte-computers/` | Orbyte Computers, computer shop concept |
