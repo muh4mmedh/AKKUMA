@@ -1,6 +1,7 @@
 /* The front page: the ring that colours the paper, then the price list, the PC builder, combos and repairs. */
 import { html, useState, useEffect, useRef, useSub, useTitle, Icon, cx, calm } from '../shop-core/ui.js';
 import { onSale } from '../shop-core/shop.js';
+import { monthly, waysOf } from '../shop-core/store.js';
 import { openState, hoursLines, num } from '../shop-core/format.js';
 import { paper, today, nameOf } from './paper.js';
 import { shop, view, look, Copy, Fig } from './kit.js';
@@ -48,8 +49,9 @@ export const JOBS = [['Clean out dust, new thermal paste', '3,500', 'Same day'],
 const Bench = () => html`<section class="bench"><div class="bn-p"><img class="copy" src="assets/bench.webp" srcset="assets/bench@s.webp 900w, assets/bench.webp 1700w" sizes="(max-width: 900px) 100vw, 45vw" alt="A technician repairing a desktop PC at a crowded bench" width="1700" height="1275" loading="lazy" decoding="async"/></div>
   <div class="bn-t"><h2>We fix them too</h2><table class="jobs" aria-label="Repair prices"><tbody>${JOBS.map(([a, b, c]) => html`<tr key=${a}><th scope="row">${a}<small>${c}</small></th><td>${b}</td></tr>`)}</tbody></table><p class="acts"><a class="btn main" href="#/repairs">Book a repair</a><a class="btn" href="#/track">Where is my repair?</a></p></div></section>`;
 
-const FAQ = [['Are the parts genuine?', 'Yes. New parts come sealed with the maker’s warranty, and we handle any claim at our counter.'], ['What does “used” mean here?', 'We open it, clean it and run it at full load for 24 hours. You get the test photos and a written warranty.'], ['Can I pay in parts?', 'Most bank cards let you spread the cost over 3 to 24 months. Three months has no extra charge.'], ['How long does delivery take?', 'One day in Colombo and Gampaha, up to three elsewhere. Cash on delivery works for orders under LKR 100,000.']];
-const Ask = () => html`<section class="ask"><h2>Good to know</h2><dl>${FAQ.map(([q, a]) => html`<div key=${q}><dt>${q}</dt><dd>${a}</dd></div>`)}</dl></section>`;
+const faq = st => [['Are the parts genuine?', 'Yes. New parts come sealed with the maker’s warranty, and we handle any claim at our counter.'], ['What does “used” mean here?', 'We open it, clean it and run it at full load for 24 hours. You get the test photos and a written warranty.'], monthly(30000, st) && ['Can I pay in parts?', 'Yes, from LKR 30,000. Most bank cards spread it over 3 to 24 months, and up to 6 months costs nothing extra.'],
+  ['How long does delivery take?', `One day in Colombo and Gampaha, up to three elsewhere.${waysOf(st).includes('cod') ? ` Cash on delivery works for orders up to LKR ${num(st.codLimit)}.` : ''}`]].filter(Boolean);
+const Ask = () => html`<section class="ask"><h2>Good to know</h2><dl>${faq(useSub(shop.store).settings).map(([q, a]) => html`<div key=${q}><dt>${q}</dt><dd>${a}</dd></div>`)}</dl></section>`;
 
 export function Visit({ full = false }) {
   const x = shop.cfg.stores[0], o = openState(x.hours), H = full ? 'h1' : 'h2';

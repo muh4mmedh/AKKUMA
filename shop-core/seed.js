@@ -25,7 +25,7 @@ export function seed(config, now = Date.now()) {
     version: config.version, seededAt: now, touched: false, currency: config.currency, codes: config.codes, counters: { ...config.counters },
     categories: structuredClone(config.categories), products: {}, collections: structuredClone(config.collections), discounts: [],
     orders: [], returns: [], grns: [], ledger: [], repairs: [], log: [], suppliers: [...config.suppliers],
-    users: structuredClone(config.users), roles: structuredClone(DEFAULT_ROLES), signedIn: config.users[0].id, settings: { ...SETTINGS, ...config.settings },
+    users: structuredClone(config.users), roles: structuredClone(DEFAULT_ROLES), signedIn: config.users[0].id, settings: { ...SETTINGS, bank: `Sample Bank, Colombo 03\n${config.name}\nAccount 000 123 4567`, ...config.settings },
   };
   const target = {};
   config.products.forEach((p, i) => {

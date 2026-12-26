@@ -1,7 +1,7 @@
 /* Cart, checkout, demo payment, order page and tracking. Each shop gives these their own look through CSS. */
 import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useSub, useTitle, useEvery, calm } from './ui.js';
 import { sum, deliveryFee, freeFor, vatInside, almostBundles } from './pricing.js';
-import { waysOf, monthly, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
+import { waysOf, monthly, due, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
 import { PLANS, instalment } from './catalogue.js';
 import { DISTRICTS } from './seed.js';
 import { when, date, DAY, openState, plural } from './format.js';
@@ -197,7 +197,7 @@ export function OrderPage({ shop, no, fresh }) {
   const store = cfg.stores[o.delivery.store || 0], first = o.customer.name.split(' ')[0];
   const next = o.status === 'cancelled' ? 'This order was cancelled.' : o.delivery.method === 'pickup' ? `Collect from ${store.name}, ${store.address}. We will message you when it is ready.` : `We deliver to ${o.delivery.address}, ${o.delivery.district}, in 1 to 3 days.`;
   return html`<main id="main" class="ord"><header><h1>${fresh ? `Thank you, ${first}` : `Order ${o.no}`}</h1><p>${fresh && html`Your order number is <b>${o.no}</b>. `}${next}</p>
-      ${o.pay === 'bank' && !o.paid && html`<p class="ord-bank">Transfer ${money(o.total)} to the account on your invoice and use <b>${o.no}</b> as the reference.</p>`}</header>
+      ${o.pay === 'bank' && due(o) > 0 && html`<div class="ord-bank"><p>Transfer <b>${money(due(o))}</b> within 24 hours and use <b>${o.no}</b> as the reference.</p><p>${s.settings.bank}</p></div>`}</header>
     <${Timeline} steps=${orderTimeline(o)}/>
     <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.src(s.products[l.id]?.img)} alt="" width="64" height="64"/><span><b>${l.name}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
       <dl class="tot">${o.saving > 0 && html`<div class="off"><dt>You saved</dt><dd>${money(o.saving)}</dd></div>`}<div><dt>${o.delivery.method === 'pickup' ? 'Collect in store' : 'Delivery'}</dt><dd>${o.fee ? money(o.fee) : 'Free'}</dd></div><div class="grand"><dt>Total</dt><dd>${money(o.total)}</dd></div><div class="tiny"><dt>${PAY[o.pay]}</dt><dd>${o.paid < o.total ? 'To pay' : o.pay === 'split' ? 'First payment made' : 'Paid'}</dd></div></dl></section>
