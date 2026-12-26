@@ -33,13 +33,14 @@ export const say = h => clock(Math.round(h * 4) * 15);
 
 /* How the photographed desk looks at a given hour. d: how dark, n: how blue the dark is, g: low sun, l: lamp, s: light from the laptop screen. */
 const KEYS = [
-  { h: 6, d: .62, n: .8, g: .35, l: .9, s: .5 }, { h: 6.6, d: .4, n: .55, g: .7, l: 0, s: .15 }, { h: 7.6, d: 0, n: .4, g: .12, l: 0, s: 0 }, { h: 9, d: 0, n: 0, g: 0, l: 0, s: 0 },
-  { h: 16, d: 0, n: 0, g: 0, l: 0, s: 0 }, { h: 17.6, d: .3, n: 0, g: .85, l: 0, s: .06 }, { h: 18.2, d: .5, n: .3, g: .7, l: 0, s: .25 }, { h: 18.5, d: .72, n: .7, g: .3, l: .95, s: .6 }, { h: 19.3, d: .92, n: 1, g: 0, l: 1, s: 1 }, { h: 22, d: .95, n: 1, g: 0, l: 1, s: 1 },
+  { h: 6, d: .88, n: .85, g: .2, l: .95, s: .6 }, { h: 6.25, d: .8, n: .74, g: .35, l: .6, s: .4 }, { h: 6.5, d: .32, n: .3, g: .7, l: 0, s: .1 }, { h: 7.6, d: 0, n: .2, g: .12, l: 0, s: 0 }, { h: 9, d: 0, n: 0, g: 0, l: 0, s: 0 },
+  { h: 16, d: 0, n: 0, g: 0, l: 0, s: 0 }, { h: 17.6, d: .28, n: 0, g: .85, l: 0, s: .06 }, { h: 18.25, d: .42, n: .16, g: .75, l: 0, s: .15 }, { h: 18.5, d: .88, n: .86, g: .25, l: .95, s: .7 }, { h: 19.3, d: .94, n: 1, g: 0, l: 1, s: 1 }, { h: 22, d: .95, n: 1, g: 0, l: 1, s: 1 },
 ];
 export function scene(h) {
   h = between(h, KEYS[0].h, KEYS[KEYS.length - 1].h);
-  const i = Math.max(0, KEYS.findIndex(k => k.h >= h) - 1), a = KEYS[i], b = KEYS[i + 1], t = (h - a.h) / (b.h - a.h), v = k => +(a[k] + (b[k] - a[k]) * t).toFixed(3);
-  return { d: v('d'), n: v('n'), g: v('g'), l: v('l'), s: v('s'), dark: v('d') > .52 };
+  const i = Math.max(0, KEYS.findIndex(k => k.h >= h) - 1), a = KEYS[i], b = KEYS[i + 1], t = (h - a.h) / (b.h - a.h), v = k => +(a[k] + (b[k] - a[k]) * t).toFixed(3), d = v('d'), n = v('n');
+  const wall = 1 - d * (1 - (.78 - .63 * n));          // how much of its brightness the wall keeps: text over it turns white below about a half
+  return { d, n, g: v('g'), l: v('l'), s: v('s'), dark: wall < .52 };
 }
 /* Outside 6 am to 10 pm the desk simply stays in lamplight. */
 export const deskHour = h => h < DAWN || h > DUSK ? DUSK : h;

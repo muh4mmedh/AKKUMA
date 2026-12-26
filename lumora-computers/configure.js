@@ -27,7 +27,7 @@ export function onePrice(s, b) {
 export function suits(b) {
   const out = [b.gpu === 'one-gpu-5080' ? '4K gaming' : b.gpu ? '1440p gaming' : '1080p gaming'], ram = b.ram === 'one-ram-64' ? 64 : b.ram ? 32 : 16;
   if (b.cpu && ram > 16) out.push('streaming while you play');
-  if (b.cpu === 'one-cpu-9900x' && ram > 16) out.push('4K video editing'); else if (ram > 16) out.push('photo and video editing'); else out.push('schoolwork and office work');
+  if (b.cpu === 'one-cpu-9900x' && ram > 16) out.push('4K video editing'); else if (ram > 16) out.push('photo and video editing'); else out.push('everyday work');
   if (b.gpu === 'one-gpu-5080' && ram === 64) out.push('3D work');
   if (b.ssd) out.push(b.ssd === 'one-ssd-4' ? 'years of video and photos' : 'a big game library');
   return out.length > 1 ? `${out.slice(0, -1).join(', ')} and ${out[out.length - 1]}` : out[0];

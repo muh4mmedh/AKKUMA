@@ -46,9 +46,9 @@ function Finder() {
       <ul>${order.map(v => html`<li key=${v}><button type="button" onClick=${() => set(x => ({ ...x, [key]: v }))}><b>${options[v][0]}</b><small>${options[v][1]}</small></button></li>`)}</ul>
       <footer><span class="steps" aria-hidden="true">${ASK.map((_, i) => html`<i key=${i} class=${i <= step ? 'on' : ''}/>`)}</span>${step > 0 && html`<button type="button" class="textbtn" onClick=${() => set(x => { const n = { ...x }; delete n[ASK[step - 1][0]]; return n; })}>Go back</button>`}</footer></div></div>`;
   }
-  const { best, first, why, notes } = rank(s, a);
+  const { list, best, first, why, notes } = rank(s, a);
   return html`<div class="ui" ref=${box}><div class="res" data-p=${best.id}><a class="rp" href=${linkTo(best)} tabindex="-1" aria-hidden="true"><${Photo} img=${best.img} ar=${shape(best)} w=${420} eager data-morph/></a>
-    <div><h2 tabindex="-1"><small>${first ? 'We would pick the' : 'The closest we have is the'}</small> ${best.name}</h2><p>${first ? why : `${notes[best.id]}. ${why}`}</p><${Price} p=${best}/>
+    <div><h2 tabindex="-1"><small>${first ? 'We would pick the' : 'The closest we have is the'}</small> ${best.name}</h2><p>${first ? why : `${notes[best.id]}. ${why}`}</p><${Price} p=${best}/><button type="button" class="textbtn all" onClick=${() => document.getElementById('laptops').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })}>See how all ${list.length} compare</button>
       <footer><a class="btn main" href=${linkTo(best)}>Look at it</a><button type="button" class="textbtn" onClick=${() => set({})}>Start again</button></footer></div></div></div>`;
 }
 

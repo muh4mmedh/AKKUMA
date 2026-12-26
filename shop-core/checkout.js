@@ -129,7 +129,7 @@ export function CheckoutPage({ shop }) {
         <${Field} label="Note for us (optional)">${input('note', { autocomplete: 'off' })}<//></fieldset>
       <fieldset><legend>Payment</legend><div class="picks tall">
         <${Pick} f=${f} set=${set} k="pay" v="card" icon="card" title="Card" text="Visa, Mastercard or Amex"/>
-        <${Pick} f=${f} set=${set} k="pay" v="split" icon="split" title="Pay in 3, no interest" text=${`${money(Math.ceil(total / 3))} today, the rest over two months`}/>
+        <${Pick} f=${f} set=${set} k="pay" v="split" icon="split" title="Pay in 3, no interest" text=${`${money(total - 2 * Math.floor(total / 3))} today, the rest over two months`}/>
         <${Pick} f=${f} set=${set} k="pay" v="cod" icon="cash" title=${f.method === 'pickup' ? 'Pay when you collect' : 'Cash on delivery'} text="Pay in cash when you get it" off=${codOff && `For orders up to ${money(st.codLimit)}`}/>
         <${Pick} f=${f} set=${set} k="pay" v="bank" icon="bank" title="Bank transfer" text="We hold your items for 24 hours"/></div></fieldset>
       ${(err.form || err.pay) && html`<p class="formerr" role="alert" tabindex="-1">${err.form || err.pay}</p>`}
