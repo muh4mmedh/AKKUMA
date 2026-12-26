@@ -1,7 +1,8 @@
 /* Catalogue, product, saved, care, business and the small pages. */
 import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Field, Qty, Switch, cx, go, toast, attempt, canBuy, hush } from '../shop-core/ui.js';
-import { bundleOffer, isLive, offer } from '../shop-core/pricing.js';
+import { bundleOffer, isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
+import { monthly } from '../shop-core/store.js';
 import { filter, sort, count, nextDelivery, span, PLANS, instalment } from '../shop-core/catalogue.js';
 import { num, plural, longDate, fromDateInput, DAY } from '../shop-core/format.js';
 import { TrackPage } from '../shop-core/checkout.js';
@@ -56,9 +57,9 @@ export function ProductPage({ id }) {
       <div class="pp"><${Price} p=${p}/>${o.by && html`<span class="save">${o.by.name}, save LKR ${num(o.saving)}</span>`}</div>
       <div class="buyrow">${ok && html`<${Qty} value=${Math.min(n, max)} max=${max} onChange=${setN}/>`}<button type="button" class="btn main" disabled=${!ok} onClick=${() => addToCart(p, Math.min(n, max))}>${ok ? 'Add to cart' : 'Sold out'}</button><button type="button" class=${cx('iconbtn heart', saved && 'on')} aria-pressed=${saved ? 'true' : 'false'} aria-label="Save for later" onClick=${() => toggleSaved(p)}><${Icon} name=${saved ? 'hearted' : 'heart'} size=${26}/></button></div>
       <ul class="know"><li><${Stock} p=${p}/><span>${p.stock > 0 ? `${p.stock} ready to go` : 'Ask us when it is back'}</span></li>
-        ${ok && html`<li><${Icon} name="truck" size=${24}/><span>${go2.left ? html`Order in the next <b>${span(go2.left)}</b> and it reaches Colombo <b>${go2.day}</b>` : html`Order now and it reaches Colombo <b>${go2.day}</b>`}.${o.price >= s.settings.freeOver ? ' Free delivery.' : ''}</span></li>`}
+        ${ok && html`<li><${Icon} name="truck" size=${24}/><span>${go2.left ? html`Order in the next <b>${span(go2.left)}</b> and it reaches Colombo <b>${go2.day}</b>` : html`Order now and it reaches Colombo <b>${go2.day}</b>`}.${freeFor(o.price, s.settings) ? ' Free delivery.' : ''}</span></li>`}
         <li><${Icon} name="shield" size=${24}/><span>${p.warranty} warranty, repaired in our own workshop</span></li>
-        ${o.price >= 30000 && html`<li><${Icon} name="card" size=${24}/><label>Or LKR <b>${num(instalment(o.price, PLANS[plan]))}</b> a month for <${Say} label="Number of months" value=${plan} options=${PLANS.map(([m], i) => [i, `${m} months`])} onChange=${v => setPlan(+v)}/>${PLANS[plan][1] ? `, with a bank charge of ${PLANS[plan][1]}%` : ', no interest'}</label></li>`}</ul>
+        ${monthly(o.price, s.settings) && html`<li><${Icon} name="card" size=${24}/><label>Or LKR <b>${num(instalment(o.price, PLANS[plan]))}</b> a month for <${Say} label="Number of months" value=${plan} options=${PLANS.map(([m], i) => [i, `${m} months`])} onChange=${v => setPlan(+v)}/>${PLANS[plan][1] ? `, with a bank charge of ${PLANS[plan][1]}%` : ', no interest'}</label></li>`}</ul>
       <dl class="spec">${p.specs.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Item code</dt><dd>${p.sku}</dd></div></dl>
       <a class="textlink" href=${shop.whatsapp(`Hi Lumora, I have a question about the ${p.name} (LKR ${num(o.price)}).`)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${22}/>Ask about it on WhatsApp</a></section></div>
     ${sets.map(({ b, o }) => html`<section class="pset" key=${b.id}><h2>${b.name}, and save LKR ${num(o.saving)}</h2><ul>${o.items.map(i => html`<li key=${i.id} data-p=${i.id} style=${`--ar:${shape(i.p)}`}><a href=${linkTo(i.p)}><${Photo} img=${i.p.img} ar=${shape(i.p)} w=${340} data-morph/><b>${i.p.name}</b></a><${Price} p=${i.p}/></li>`)}</ul><div><p>LKR ${num(o.price)} together</p><button type="button" class="btn main" onClick=${() => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name.toLowerCase()}`, { action: 'Open cart', onAction: () => bus.cart() }); }}>Add them together</button></div></section>`)}
@@ -97,7 +98,7 @@ export function BusinessPage() {
     <div class="bgrid"><section class="bform"><div class="field"><label for="desks">How many desks? <b>${f.n}</b></label><input id="desks" class="slide" type="range" min="2" max="60" value=${f.n} aria-valuetext=${`${f.n} desks`} style=${`--v:${(f.n - 2) / 58}`} onInput=${e => set({ n: +e.target.value })}/><p class="hint" aria-live="polite">${off ? `${off}% off at this size.` : 'Five desks or more get a lower price.'}${next ? ` ${next[1]}% off from ${next[0]} desks.` : ''}</p></div>
         <${Field} label="Which laptop?">${a => html`<select ...${a} onChange=${e => set({ pc: e.target.value })}>${pcs.map(p => html`<option key=${p.id} value=${p.id} selected=${p.id === pc.id}>${p.name}, LKR ${num(offer(p, s).price)}</option>`)}</select>`}<//>
         ${extras.map(x => html`<label class="each" key=${x.k}><span><b>${x.t}</b><small>${x.p.name}, LKR ${num(offer(x.p, s).price)}</small></span><${Switch} on=${f[x.k]} label=${x.t} onChange=${v => set({ [x.k]: v })}/></label>`)}</section>
-      <section class="bsum" aria-live="polite"><div class="bpics">${[pc, ...extras.filter(x => f[x.k]).map(x => x.p)].map(p => html`<${Photo} key=${p.id} img=${p.img} ar=${shape(p)} w=${300} style=${`--ar:${shape(p)}`}/>`)}</div><p class="big">LKR ${num(total)}</p><p>${plural(f.n, 'desk')} at LKR ${num(total / f.n)} each${off ? `, LKR ${num(full - total)} less than buying one by one` : ''}. VAT included.</p>
+      <section class="bsum" aria-live="polite"><div class="bpics">${[pc, ...extras.filter(x => f[x.k]).map(x => x.p)].map(p => html`<${Photo} key=${p.id} img=${p.img} ar=${shape(p)} w=${300} style=${`--ar:${shape(p)}`}/>`)}</div><p class="big">LKR ${num(total)}</p><p>${plural(f.n, 'desk')} at LKR ${num(total / f.n)} each${off ? `, LKR ${num(full - total)} less than buying one by one` : ''}.${s.settings.vat > 0 ? ' VAT included.' : ''}</p>
         <a class="btn main" href=${shop.whatsapp(text)} target="_blank" rel="noopener"><${Icon} name="whatsapp"/>Send this on WhatsApp</a></section></div></main>`;
 }
 

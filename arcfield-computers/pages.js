@@ -1,10 +1,10 @@
 /* Catalogue, product, compare, saved, offers, repairs and the small pages. */
 import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Dialog, Field, Qty, Switch, cx, go, toast, attempt, canBuy } from '../shop-core/ui.js';
-import { offer, bundleOffer, isLive } from '../shop-core/pricing.js';
+import { offer, bundleOffer, isLive, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { filter, sort, count, SORTS, nextDelivery, span, PLANS, instalment } from '../shop-core/catalogue.js';
 import { num, plural } from '../shop-core/format.js';
-import { createList } from '../shop-core/store.js';
+import { createList, monthly } from '../shop-core/store.js';
 import { TrackPage } from '../shop-core/checkout.js';
 import { shop, addToCart, toggleSaved, toggleCompare, Price, Rs, Stock, Card, Grid } from './kit.js';
 
@@ -62,9 +62,9 @@ export function ProductPage({ id }) {
         <div class="buyrow">${ok && html`<${Qty} value=${Math.min(n, max)} max=${max} onChange=${setN}/>`}<button type="button" class="btn main" disabled=${!ok} onClick=${() => addToCart(p, Math.min(n, max))}>${ok ? 'Add to cart' : 'Sold out'}</button>
           <button type="button" class=${cx('iconbtn like', saved && 'on')} aria-pressed=${saved ? 'true' : 'false'} aria-label="Save for later" onClick=${() => toggleSaved(p)}><${Icon} name=${saved ? 'hearted' : 'heart'} size=${24}/></button></div>
         <ul class="know"><li><${Stock} p=${p}/><span>${p.toOrder ? 'Made for you. We send photos as we go.' : p.stock > 0 ? `${p.stock} in our Colombo stockroom` : 'Ask us when it is back'}</span></li>
-          ${ok && !p.toOrder && html`<li><${Icon} name="truck" size=${22}/><span>${go2.left ? html`Order in the next <b>${span(go2.left)}</b> and it reaches Colombo <b>${go2.day}</b>` : html`Order now and it reaches Colombo <b>${go2.day}</b>`}. ${o.price >= s.settings.freeOver ? 'Free delivery.' : ''}</span></li>`}
+          ${ok && !p.toOrder && html`<li><${Icon} name="truck" size=${22}/><span>${go2.left ? html`Order in the next <b>${span(go2.left)}</b> and it reaches Colombo <b>${go2.day}</b>` : html`Order now and it reaches Colombo <b>${go2.day}</b>`}. ${freeFor(o.price, s.settings) ? 'Free delivery.' : ''}</span></li>`}
           <li><${Icon} name="shield" size=${22}/><span>${p.warranty ? `${p.warranty} warranty, handled in our own shops` : 'Warranty handled in our own shops'}</span></li>
-          ${o.price >= 30000 && html`<li><${Icon} name="card" size=${22}/><label>Or <b>Rs ${num(instalment(o.price, PLANS[plan]))}</b> a month for <select aria-label="Number of months" onChange=${e => setPlan(+e.target.value)}>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months</option>`)}</select>${PLANS[plan][1] ? `, bank charge ${PLANS[plan][1]}% included` : ', no interest'}</label></li>`}</ul>
+          ${monthly(o.price, s.settings) && html`<li><${Icon} name="card" size=${22}/><label>Or <b>Rs ${num(instalment(o.price, PLANS[plan]))}</b> a month for <select aria-label="Number of months" onChange=${e => setPlan(+e.target.value)}>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months</option>`)}</select>${PLANS[plan][1] ? `, bank charge ${PLANS[plan][1]}% included` : ', no interest'}</label></li>`}</ul>
         <div class="more"><a class="btn" href=${shop.whatsapp(`Hi Arcfield, is the ${p.name} (Rs ${num(o.price)}) available?`)} target="_blank" rel="noopener"><${Icon} name="whatsapp"/>Ask on WhatsApp</a><button type="button" class="btn" aria-pressed=${comparing ? 'true' : 'false'} onClick=${() => toggleCompare(p)}><${Icon} name="scales"/>${comparing ? 'In your comparison' : 'Compare'}</button>${p.fit && html`<a class="btn" href=${`#/build?with=${id}`}><${Icon} name="wrench"/>Build a PC around it</a>`}</div></section></div>
     <div class="pmid"><section><h2>About it</h2><p>${p.desc}</p></section><section><h2>Details</h2><dl class="spec">${p.specs.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Item code</dt><dd>${p.sku}</dd></div></dl></section></div>
     ${sets.length > 0 && html`<section class="sets"><h2>Cheaper as a set</h2><ul>${sets.map(({ b, o }) => html`<li key=${b.id}><div>${o.items.map(i => html`<a key=${i.id} href=${`#/p/${i.id}`} aria-label=${i.p.name}><img class=${i.p.photo ? 'photo' : ''} src=${shop.src(i.p.img, '@s')} alt="" loading="lazy"/></a>`)}</div><h3>${b.name}</h3><p>${o.items.map(i => i.p.name).join(', ')}</p><div class="row"><span><${Rs} n=${o.price}/><span class="sv">You save Rs ${num(o.saving)}</span></span><button type="button" class="btn main" onClick=${() => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name.toLowerCase()}`); }}>Add the set</button></div></li>`)}</ul></section>`}

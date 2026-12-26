@@ -123,9 +123,10 @@ export function priceCart(lines, db, { now = Date.now(), fee = 0, manual = null 
 export const vatInside = (total, rate) => rate > 0 ? Math.round(total * rate / (100 + rate)) : 0;
 
 /* Delivery charge for a basket. Collecting is free; so is delivery over the shop's limit. */
+export const freeFor = (subtotal, settings) => settings.freeOver > 0 && subtotal >= settings.freeOver;
 export function deliveryFee(subtotal, { method, district }, settings) {
   if (method === 'pickup' || !subtotal) return 0;
-  if (settings.freeOver && subtotal >= settings.freeOver) return 0;
+  if (freeFor(subtotal, settings)) return 0;
   return settings.nearDistricts.includes(district) ? settings.feeNear : settings.feeFar;
 }
 

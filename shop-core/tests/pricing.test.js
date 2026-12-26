@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { offer, bundleOffer, priceCart, share, vatInside, deliveryFee, almostBundles, isLive, sum } from '../pricing.js';
+import { offer, bundleOffer, priceCart, share, vatInside, deliveryFee, freeFor, almostBundles, isLive, sum } from '../pricing.js';
 
 const now = Date.parse('2026-12-26T06:00:00Z');
 const db = (discounts = []) => ({
@@ -120,6 +120,9 @@ test('delivery: near, far, free over the limit, free to collect', () => {
   assert.equal(deliveryFee(50000, { method: 'courier', district: 'Jaffna' }, s), 0);
   assert.equal(deliveryFee(9000, { method: 'pickup' }, s), 0);
   assert.equal(deliveryFee(0, { method: 'courier', district: 'Jaffna' }, s), 0);
+  const always = { ...s, freeOver: 0 };                                              // 0 means the shop always charges
+  assert.equal(deliveryFee(900000, { method: 'courier', district: 'Jaffna' }, always), 850);
+  assert.equal(freeFor(900000, always), false); assert.equal(freeFor(50000, s), true); assert.equal(freeFor(49999, s), false);
 });
 
 test('the cart hints when one more item completes a bundle', () => {

@@ -1,7 +1,8 @@
 /* Cart, checkout, demo payment, order page and tracking. Each shop gives these their own look through CSS. */
 import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useSub, useTitle, useEvery, calm } from './ui.js';
-import { sum, deliveryFee, vatInside, almostBundles } from './pricing.js';
-import { waysOf, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
+import { sum, deliveryFee, freeFor, vatInside, almostBundles } from './pricing.js';
+import { waysOf, monthly, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
+import { PLANS, instalment } from './catalogue.js';
 import { DISTRICTS } from './seed.js';
 import { when, date, DAY, openState, plural } from './format.js';
 
@@ -58,7 +59,7 @@ export function CartPanel({ shop, onClose, title = 'Your cart', empty, opening =
   return html`<div class="cartp"><header><h2 id="cart-title">${title}</h2><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${onClose}><${Icon} name="x" size=${22}/></button></header>
     ${quote.count ? html`<div class="cartp-b"><${FreeDelivery} shop=${shop} quote=${quote}/><${CartLines} shop=${shop} quote=${quote}/><${BundleHints} shop=${shop} quote=${quote}/></div>
     <footer>${quote.saving > 0 && html`<p class="saveline"><span>You save</span><span>${money(quote.saving)}</span></p>`}
-      <p class="totline"><span>Total</span><b>${money(quote.subtotal)}</b></p><small>${[set.vat > 0 && 'VAT included.', !(set.freeOver && quote.subtotal >= set.freeOver) && 'Delivery is added at checkout.'].filter(Boolean).join(' ')}</small>
+      <p class="totline"><span>Total</span><b>${money(quote.subtotal)}</b></p><small>${[set.vat > 0 && 'VAT included.', !freeFor(quote.subtotal, set) && 'Delivery is added at checkout.'].filter(Boolean).join(' ')}</small>
       <a class=${cx('btn main', blocked && 'off')} href="#/checkout" aria-disabled=${blocked ? 'true' : undefined} onClick=${e => { if (blocked) { e.preventDefault(); toast('Something in your cart is out of stock. Change it first.', { bad: true }); } else onClose(); }}>Check out</a>
       <a class="btn ghost" href=${shop.whatsapp(cartText(shop, quote, opening))} target="_blank" rel="noopener"><${Icon} name="whatsapp"/>Order on WhatsApp</a></footer>`
     : html`<div class="cartp-e">${empty || html`<p>Your cart is empty.</p>`}<button type="button" class="btn main" onClick=${onClose}>Keep looking</button></div>`}</div>`;
@@ -124,7 +125,7 @@ export function CheckoutPage({ shop }) {
         <${Pick} f=${f} set=${set} k="method" v="courier" icon="truck" title="Deliver to me" text=${fee || f.method === 'pickup' ? `Island-wide, 1 to 3 days` : 'Island-wide, 1 to 3 days, free'}/>
         <${Pick} f=${f} set=${set} k="method" v="pickup" icon="store" title="Collect in store" text="Free, usually ready in 2 hours"/></div>
         ${f.method === 'courier' ? html`<${Field} label="Address" error=${err.address}>${a => html`<textarea ...${a} name="address" rows="2" autocomplete="street-address" required value=${f.address} onInput=${set('address')}></textarea>`}<//>
-        <${Field} label="District" hint=${st.freeOver && quote.subtotal >= st.freeOver ? '' : `${money(st.feeNear)} in ${st.nearDistricts.join(' and ')}, ${money(st.feeFar)} elsewhere`}>${a => html`<select ...${a} name="district" autocomplete="address-level1" value=${f.district} onChange=${set('district')}>${DISTRICTS.map(d => html`<option key=${d} value=${d} selected=${d === f.district}>${d}</option>`)}</select>`}<//>`
+        <${Field} label="District" hint=${freeFor(quote.subtotal, st) ? '' : `${money(st.feeNear)} in ${st.nearDistricts.join(' and ')}, ${money(st.feeFar)} elsewhere`}>${a => html`<select ...${a} name="district" autocomplete="address-level1" value=${f.district} onChange=${set('district')}>${DISTRICTS.map(d => html`<option key=${d} value=${d} selected=${d === f.district}>${d}</option>`)}</select>`}<//>`
       : html`<div class="picks">${cfg.stores.map((x, i) => html`<label key=${i} class=${cx('pick', f.store === i && 'on')}><input type="radio" name="store" checked=${f.store === i} onChange=${() => set('store')(i)}/><${Icon} name="pin" size=${24}/><span><b>${x.name}</b><small>${x.address}. ${openState(x.hours).text}.</small></span></label>`)}</div>`}
         <${Field} label="Note for us (optional)">${input('note', { autocomplete: 'off' })}<//></fieldset>
       <fieldset><legend>Payment</legend><div class="picks tall">
@@ -150,18 +151,19 @@ function finish(shop, order, bad) {
    This stands in for the shop's real payment gateway. The card is a fixed test number that cannot be edited,
    and nothing is sent anywhere. */
 export function PayPage({ shop }) {
-  const { cfg, money } = shop, [step, setStep] = useState('ready'), box = useRef(), p = pending;
+  const { cfg, money } = shop, [step, setStep] = useState('ready'), [plan, setPlan] = useState(-1), box = useRef(), p = pending;
   useTitle(`Demo payment, ${cfg.name}`);
   useEffect(() => { if (!p) go('checkout', { replace: true }); }, []);
   useEffect(() => { if (step === 'declined') box.current?.focus(); }, [step]);
   if (!p) return html`<main id="main" class="pay"><h1>Payment</h1></main>`;
+  const months = plan >= 0 && PLANS[plan][0], charge = plan >= 0 && PLANS[plan][1], each = plan >= 0 && instalment(p.total, PLANS[plan]);
   const third = Math.floor(p.total / 3), today = p.order.pay.method === 'split' ? p.total - 2 * third : p.total;
   const pay = ok => {
     setStep('working');
     setTimeout(() => {
       if (!ok) { setStep('declined'); return; }
       setStep('done');
-      setTimeout(() => { if (!finish(shop, { ...p.order, pay: { ...p.order.pay, ref: 'Visa ending 4242' } }, e => { toast(e.message, { bad: true }); go('checkout', { replace: true }); })) setStep('ready'); }, calm() ? 200 : 800);
+      setTimeout(() => { if (!finish(shop, { ...p.order, pay: { ...p.order.pay, ref: `Visa ending 4242${months ? `, over ${months} months` : ''}` } }, e => { toast(e.message, { bad: true }); go('checkout', { replace: true }); })) setStep('ready'); }, calm() ? 200 : 800);
     }, calm() ? 400 : 1500);
   };
   const busy = step === 'working' || step === 'done';
@@ -169,10 +171,11 @@ export function PayPage({ shop }) {
     <p class="pay-demo"><${Icon} name="info"/><span><b>This is a demo payment.</b> In your real shop, your bank’s payment page opens here. No card is charged and nothing leaves this browser.</span></p>
     <h1>Pay ${cfg.name}</h1><p class="pay-amt">${money(today)}</p>
     ${p.order.pay.method === 'split' && html`<ol class="pay-3"><li><b>${money(today)}</b>today</li><li><b>${money(third)}</b>${date(Date.now() + 30 * DAY)}</li><li><b>${money(third)}</b>${date(Date.now() + 60 * DAY)}</li></ol>`}
+    ${p.order.pay.method === 'card' && monthly(p.total, shop.store.get().settings) && html`<${Field} label="How to pay it" hint=${months ? `Your bank pays us today and puts ${money(each)} on your card statement each month. ${charge ? `That includes its ${charge}% charge.` : 'It adds no interest.'}` : ''}>${a => html`<select ...${a} disabled=${step === 'working' || step === 'done'} onChange=${e => setPlan(+e.target.value)}><option value="-1">All at once</option>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months, ${money(instalment(p.total, PLANS[i]))} a month</option>`)}</select>`}<//>`}
     ${step === 'declined' && html`<p class="formerr" role="alert" tabindex="-1" ref=${box}>The bank declined the card. Nothing was charged and your cart is safe. Try again, or go back and choose another way to pay.</p>`}
     <div class="pay-card" role="group" aria-label="Test card, already filled in"><${Field} label="Card number">${a => html`<input ...${a} readonly value="4242 4242 4242 4242"/>`}<//>
       <div class="two"><${Field} label="Expiry">${a => html`<input ...${a} readonly value="12 / 30"/>`}<//><${Field} label="Security code">${a => html`<input ...${a} readonly value="123"/>`}<//></div><small><${Icon} name="lock" size=${15}/>Test card, filled in for you</small></div>
-    <button type="button" class=${cx('btn main wide', step)} disabled=${busy} onClick=${() => pay(true)}>${step === 'working' ? 'Checking with the bank' : step === 'done' ? 'Payment approved' : `Pay ${money(today)}`}</button>
+    <button type="button" class=${cx('btn main wide', step)} disabled=${busy} onClick=${() => pay(true)}>${step === 'working' ? 'Checking with the bank' : step === 'done' ? 'Payment approved' : months ? `Pay over ${months} months` : `Pay ${money(today)}`}</button>
     <button type="button" class="btn ghost wide" disabled=${busy} onClick=${() => pay(false)}>See what a declined card looks like</button>
     <a class="textbtn" href="#/checkout">Back to checkout</a></div></main>`;
 }

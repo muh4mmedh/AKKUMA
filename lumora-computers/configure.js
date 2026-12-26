@@ -2,7 +2,7 @@
 import { html, useSub, useTitle, Icon, Switch, cx, toast } from '../shop-core/ui.js';
 import { sum } from '../shop-core/pricing.js';
 import { num } from '../shop-core/format.js';
-import { createList } from '../shop-core/store.js';
+import { createList, monthly } from '../shop-core/store.js';
 import { PLANS, instalment } from '../shop-core/catalogue.js';
 import { shop, bus, toggleSaved } from './kit.js';
 
@@ -47,6 +47,6 @@ export function Configure() {
       <fieldset><legend>Finish</legend><div class="choices two2">${finish.map(x => html`<${Choice} key=${x.id} slot="finish" id=${x.id} name=${x.name} line=${x.line} price=${x.price} now=${price(b.finish)} on=${(b.finish || '') === x.id}/>`)}</div></fieldset>
       <fieldset><legend>Have it ready to use</legend><ul class="extras">${options(s, 'extra').map(x => { const on = (b.extras || []).includes(x.id); return html`<li key=${x.id}><span><b>${x.name}</b><small>${x.line || 'Sign in and start'}</small></span><em>LKR ${num(x.price)}</em><${Switch} on=${on} label=${x.name} onChange=${() => extra(x.id)}/></li>`; })}</ul></fieldset>
       <p class="promise"><${Icon} name="wrench" size=${24}/><span>Built and tested in our Colombo workshop in about three days, with a ${p.warranty} warranty. We send you a photo before it leaves.</span></p></section>
-    <aside class="total" aria-label="Your total"><p aria-live="polite"><b>LKR ${num(r.total)}</b><span>or LKR ${num(instalment(r.total, PLANS[2]))} a month for 12 months</span></p>
+    <aside class="total" aria-label="Your total"><p aria-live="polite"><b>LKR ${num(r.total)}</b>${monthly(r.total, s.settings) && html`<span>or LKR ${num(instalment(r.total, PLANS[2]))} a month for 12 months</span>`}</p>
       <div><button type="button" class="btn main" onClick=${add}>Add to cart</button><a class="btn" href=${shop.whatsapp(`Hi Lumora, I would like a Lumora One: ${r.note}. LKR ${num(r.total)}.`)} target="_blank" rel="noopener" aria-label="Send on WhatsApp"><${Icon} name="whatsapp"/><span>Send on WhatsApp</span></a><button type="button" class=${cx('iconbtn heart', saved && 'on')} aria-pressed=${saved ? 'true' : 'false'} aria-label="Save Lumora One" onClick=${() => toggleSaved(p)}><${Icon} name=${saved ? 'hearted' : 'heart'} size=${24}/></button></div></aside></main>`;
 }

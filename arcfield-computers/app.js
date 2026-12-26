@@ -3,6 +3,7 @@ import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
 import { search, count } from '../shop-core/catalogue.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
+import { waysOf } from '../shop-core/store.js';
 import { num, plural } from '../shop-core/format.js';
 import { shop, bus, Price } from './kit.js';
 import { Home, Stores } from './home.js';
@@ -51,7 +52,7 @@ function Footer() {
   const s = useSub(shop.store);
   return html`<footer class="foot"><div class="fcols"><div><h2>Shop</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${c.name}</a></li>`)}</ul></div>
       <div><h2>Help</h2><ul>${[['track', 'Track an order or repair'], ['repairs', 'Book a repair'], ['build', 'Build a PC'], ['compare', 'Compare products'], ['saved', 'Saved products'], ['stores', 'Our shops']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}</ul></div>
-      <div><h2>Talk to us</h2><ul>${shop.cfg.stores.map(x => html`<li key=${x.name}>${x.name}, <a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`)}<li><a href=${shop.whatsapp('Hi Arcfield, I have a question.')} target="_blank" rel="noopener">Message us on WhatsApp</a></li></ul><p>We take cash, Visa, Mastercard, Amex and bank transfer. Prices include VAT.</p></div>
+      <div><h2>Talk to us</h2><ul>${shop.cfg.stores.map(x => html`<li key=${x.name}>${x.name}, <a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`)}<li><a href=${shop.whatsapp('Hi Arcfield, I have a question.')} target="_blank" rel="noopener">Message us on WhatsApp</a></li></ul><p>We take cash, Visa, Mastercard${waysOf(s.settings).includes('bank') ? ', Amex and bank transfer' : ' and Amex'}.${s.settings.vat > 0 ? ' Prices include VAT.' : ''}</p></div>
       <div><h2>About this demo</h2><p>Arcfield is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><p><a href="manage/">Open the back office</a></p><p><a href="CREDITS.md">Photo credits</a></p></div></div>
     <a class="giant" href="#/" aria-label="Arcfield, back to the front page"><span aria-hidden="true">Arcfield</span></a></footer>`;
 }

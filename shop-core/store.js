@@ -37,6 +37,7 @@ export const ORDER_STEPS = {
 export const PAY = { card: 'Card', cod: 'Cash on delivery', bank: 'Bank transfer', split: 'Pay in 3', cash: 'Cash', account: 'On account' };
 export const WAYS = ['card', 'split', 'cod', 'bank'];           // ways to pay on the website
 export const waysOf = settings => settings.ways || WAYS;
+export const monthly = (amount, settings) => amount >= 30000 && waysOf(settings).includes('card');   // banks split card payments from this size
 export const REPAIR_STEPS = ['Received', 'Diagnosed', 'Waiting for parts', 'Repairing', 'Ready to collect'];
 export const ADJUST_REASONS = ['Stock count', 'Damaged', 'Used in a repair', 'Lost or stolen', 'Shop display', 'Found', 'Returned to supplier'];
 

@@ -1,7 +1,7 @@
 /* Rules the back office relies on. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, stockMismatch, due } from '../store.js';
+import { createStore, stockMismatch, due, monthly } from '../store.js';
 import { seed } from '../seed.js';
 
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } }; };
@@ -91,6 +91,8 @@ test('a way to pay that is switched off cannot be used, and one always stays on'
   st.act('saveSettings', { ways: ['card'] }); assert.throws(() => st.act('placeOrder', order), e => e.field === 'pay');
   assert.throws(() => st.act('saveSettings', { ways: [] }), /at least one/i);
   st.act('saveSettings', { ways: ['card', 'cod'] }); assert.equal(st.act('placeOrder', order).pay, 'cod');
+  assert.equal(monthly(30000, st.get().settings), true); assert.equal(monthly(29999, st.get().settings), false);
+  st.act('saveSettings', { ways: ['cod'] }); assert.equal(monthly(500000, st.get().settings), false);   // no card, no monthly payments
 });
 test('settings refuse numbers that make no sense', () => {
   const st = shop(); assert.throws(() => st.act('saveSettings', { vat: 80 }), e => e.field === 'vat'); assert.throws(() => st.act('saveSettings', { feeNear: -1 }), e => e.field === 'feeNear');

@@ -1,7 +1,8 @@
 /* Departments, product, combos, repairs and the small pages. */
 import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, useTitle, Icon, Field, Qty, cx, toast, attempt, canBuy } from '../shop-core/ui.js';
-import { isLive, offer } from '../shop-core/pricing.js';
+import { isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
+import { monthly } from '../shop-core/store.js';
 import { nextDelivery, span, PLANS, instalment } from '../shop-core/catalogue.js';
 import { num, plural } from '../shop-core/format.js';
 import { TrackPage } from '../shop-core/checkout.js';
@@ -35,9 +36,9 @@ export function ProductPage({ id }) {
         <div class="buyrow">${ok && html`<${Qty} value=${Math.min(n, max)} max=${max} onChange=${setN}/>`}<button type="button" class="btn main" disabled=${!ok} onClick=${() => addToCart(p, Math.min(n, max))}>${ok ? 'Add to cart' : 'Sold out'}</button>
           <a class="btn" href=${shop.whatsapp(`Hi Orbyte, is the ${p.name} (LKR ${num(o.price)}) available?`)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${22}/>Ask about it</a></div>
         <ul class="know"><li><${Icon} name="box" size=${22}/><span>${p.toOrder && p.stock <= 0 ? 'Made for you in 3 to 5 days' : p.stock > 0 ? html`<b>${p.stock}</b> in stock at the counter` : 'Sold out. Ask us when more arrive.'}</span></li>
-          ${ok && html`<li><${Icon} name="truck" size=${22}/><span>${p.toOrder ? 'Delivered once it passes a 24-hour test.' : next.left ? html`Order in the next <b>${span(next.left)}</b> and Colombo gets it <b>${next.day}</b>.` : html`Order now and Colombo gets it <b>${next.day}</b>.`} ${o.price >= s.settings.freeOver ? 'Free delivery.' : ''}</span></li>`}
+          ${ok && html`<li><${Icon} name="truck" size=${22}/><span>${p.toOrder ? 'Delivered once it passes a 24-hour test.' : next.left ? html`Order in the next <b>${span(next.left)}</b> and Colombo gets it <b>${next.day}</b>.` : html`Order now and Colombo gets it <b>${next.day}</b>.`} ${freeFor(o.price, s.settings) ? 'Free delivery.' : ''}</span></li>`}
           <li><${Icon} name="shield" size=${22}/><span>${p.warranty === 'None' ? 'No warranty on this one' : `${p.warranty} warranty, claimed at our counter`}</span></li>
-          ${o.price >= 30000 && html`<li><${Icon} name="card" size=${22}/><label>Or <b>LKR ${num(instalment(o.price, PLANS[plan]))}</b> a month for <select aria-label="Number of months" onChange=${e => setPlan(+e.target.value)}>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months</option>`)}</select>${PLANS[plan][1] ? `, with the bank’s ${PLANS[plan][1]}% charge` : ', no charge'}</label></li>`}</ul></section></div>
+          ${monthly(o.price, s.settings) && html`<li><${Icon} name="card" size=${22}/><label>Or <b>LKR ${num(instalment(o.price, PLANS[plan]))}</b> a month for <select aria-label="Number of months" onChange=${e => setPlan(+e.target.value)}>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months</option>`)}</select>${PLANS[plan][1] ? `, with the bank’s ${PLANS[plan][1]}% charge` : ', no charge'}</label></li>`}</ul></section></div>
     <div class="pmid"><section><h2>What we think</h2><p>${p.desc}</p>${p.fit && html`<a class="btn" href=${`#/build?with=${id}`}><${Icon} name="wrench" size=${20}/>Build a PC around it</a>`}</section><section><h2>Spec sheet</h2><dl class="spec">${(p.specs || []).map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Condition</dt><dd>${p.sub === 'Used' ? 'Used, tested' : 'New'}</dd></div><div><dt>Item code</dt><dd>${p.sku}</dd></div></dl></section></div>
     ${sets.length > 0 && html`<section class="combos"><header><h2>Cheaper in a combo</h2></header><ul>${sets.map(b => html`<${Coupon} key=${b.id} b=${b}/>`)}</ul></section>`}
     ${mates.map(([t, l]) => html`<section class="more" key=${t}><h2>${t}</h2><${Rows} list=${l} label=${t}/></section>`)}
