@@ -48,6 +48,13 @@ export const hoursLines = hours => {
   return out.map(x => [x.a === x.b ? DAYS[x.a] : `${DAYS[x.a]} to ${DAYS[x.b]}`, x.t]);
 };
 
+/* “3 years” as it reads in front of a noun: a 3-year warranty. */
+export const lasting = t => t.replace(/^(\d+) (year|month|week|day)s?$/i, '$1-$2');
+/* Today and yesterday inside a sentence. */
+export const midway = t => t.replace(/^(Today|Yesterday)\b/, w => w.toLowerCase());
+/* An address with its district, unless the address already ends with it: “Hospital Road, Jaffna”, “Galle Road, Colombo 03”. */
+export const whereTo = ({ address = '', district = '' }) => !district || new RegExp(`(^|[\\s,])${district}(\\s+\\d+)?[\\s.,]*$`, 'i').test(address) ? address : `${address}, ${district}`;
+
 /* Forgiving search: every word must appear somewhere. */
 export const matches = (text, q) => { const t = text.toLowerCase(); return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.includes(w)); };
 export const plural = (n, one, many = one + 's') => `${num(n)} ${n === 1 ? one : many}`;

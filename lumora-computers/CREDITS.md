@@ -2,7 +2,7 @@
 
 Every picture on this site is a real stock photo from [Pexels](https://www.pexels.com/license/). Their licences allow free use, for business too, without asking. Thank you to the people who took them.
 
-Some are cropped or straightened, and the front page changes the light on its photo in your browser. Each `name.webp` has a smaller copy, `name@s.webp`.
+Some are cropped, straightened or cut out of their background, and the front page changes the light on its photo in your browser. Each `name.webp` has a smaller copy, `name@s.webp`.
 
 | File | Photographer | Page |
 |---|---|---|
@@ -43,6 +43,14 @@ Some are cropped or straightened, and the front page changes the light on its ph
 | `one-graphite.webp` | [Muhammad Faheem Hayat](https://www.pexels.com/@muhammad-faheem-hayat-2157171429/) | https://www.pexels.com/photo/38181602/ |
 | `onear.webp` | [@sound-on](https://www.pexels.com/@sound-on/) | https://www.pexels.com/photo/3394650/ |
 | `onear-2.webp` | [@sound-on](https://www.pexels.com/@sound-on/) | https://www.pexels.com/photo/3394666/ |
+| `part-2tb.webp` | [@lesior](https://www.pexels.com/@lesior/) | https://www.pexels.com/photo/35984425/ |
+| `part-32gb.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/31993524/ |
+| `part-4tb.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/5222605/ |
+| `part-5070.webp` | [@planka](https://www.pexels.com/@planka/) | https://www.pexels.com/photo/35569903/ |
+| `part-5080.webp` | [@planka](https://www.pexels.com/@planka/) | https://www.pexels.com/photo/35569900/ |
+| `part-64gb.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/16872622/ |
+| `part-9700x.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/32300577/ |
+| `part-9950x.webp` | [@atahandemir](https://www.pexels.com/@atahandemir/) | https://www.pexels.com/photo/30083229/ |
 | `printer.webp` | [@george-milton](https://www.pexels.com/@george-milton/) | https://www.pexels.com/photo/7014416/ |
 | `router-4.webp` | [Jakub Zerdzicki](https://www.pexels.com/@jakubzerdzicki/) | https://www.pexels.com/photo/29711663/ |
 | `router-ax.webp` | [@userpascal](https://www.pexels.com/@userpascal/) | https://www.pexels.com/photo/32698507/ |

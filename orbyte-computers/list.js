@@ -18,7 +18,7 @@ export function SearchBox({ big = false }) {
 /* What the search understood, in words. */
 export function said(v, n) {
   const f = read(v.q), sub = f.sub || v.sub, bits = [];
-  if (f.words) bits.push(`matching “${f.words}”`); if (f.min) bits.push(`from LKR ${num(f.min)}`); if (f.max) bits.push(`up to LKR ${num(f.max)}`);
+  if (f.words) bits.push(`matching “${f.words}”`); if (f.min) bits.push(`from LKR\u00a0${num(f.min)}`); if (f.max) bits.push(`up to LKR\u00a0${num(f.max)}`);
   if (f.stock || v.stock) bits.push('in stock'); if (f.sale || v.sale) bits.push('on offer');
   return `${num(n)} ${sub ? sub.toLowerCase() + ' ' : ''}${n === 1 ? 'line' : 'lines'}${bits.length ? ' ' + bits.join(', ') : ''}`;
 }

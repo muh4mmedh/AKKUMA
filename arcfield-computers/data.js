@@ -182,7 +182,7 @@ const products = [
 export default {
   id: 'arcfield', version: 1, name: 'Arcfield Computers', short: 'Arcfield', currency: 'Rs',
   codes: { order: 'A', grn: 'GRN', credit: 'CN', adjust: 'ADJ', repair: 'ARC', sku: 'AF' },
-  counters: { order: 10200, grn: 310, credit: 88, adjust: 140, repair: 2041 },
+  counters: { order: 10200, grn: 310, credit: 88, adjust: 140, repair: 2044 },
   categories: [
     { id: 'laptops', name: 'Laptops', img: 'zephyrus' }, { id: 'desktops', name: 'Gaming and office PCs', img: 'forge-x3d' }, { id: 'parts', name: 'PC parts', img: 'rtx3070' }, { id: 'monitors', name: 'Monitors', img: 'uw34' },
     { id: 'desk', name: 'Keyboards and mice', img: 'keyboard-75' }, { id: 'audio', name: 'Headsets and audio', img: 'headset-stand' }, { id: 'network', name: 'Wi-Fi and cameras', img: 'camera' }, { id: 'more', name: 'Printers and power', img: 'printer' },
@@ -207,9 +207,9 @@ export default {
   users: [{ id: 'u1', name: 'Ishara', role: 'owner', active: true }, { id: 'u2', name: 'Nadeesha', role: 'manager', active: true }, { id: 'u3', name: 'Kasun', role: 'cashier', active: true }, { id: 'u4', name: 'Ravi', role: 'stock', active: true }],
   repairs: [
     { no: 'ARC-2041', customer: 'Tharushi Fernando', item: 'HP laptop, cracked screen', fault: 'Dropped at work. The screen has a crack across the left side.', step: 4, quote: 24500, days: 3, notes: [[.1, 'Ready to collect from Colombo 03'], [.9, 'New screen fitted and tested overnight'], [1.8, 'Screen arrived'], [3, 'Booked in']] },
-    { no: 'ARC-1988', customer: 'Dinesh Kumaran', item: 'Desktop PC, will not switch on', fault: 'No lights or fans. It stopped after a power cut.', step: 2, quote: 28900, days: 2, notes: [[.3, 'New power supply arrives tomorrow'], [1.2, 'The power supply has failed. Everything else is fine.'], [2, 'Booked in']] },
-    { no: 'ARC-2038', customer: 'Yusuf Hameed', item: 'MacBook Air, battery drains fast', fault: 'Lasts about an hour.', step: 1, quote: 0, days: 1, notes: [[.4, 'Battery is at 61%. We have sent a price for a new one.'], [1, 'Booked in']] },
-    { no: 'ARC-2040', customer: 'Sanduni Wickrama', item: 'Gaming PC, very loud fans', fault: 'Sounds like a hair dryer in every game.', step: 3, quote: 9500, days: 2, notes: [[.2, 'Cleaning the cooler and changing the paste'], [2, 'Booked in']] },
+    { no: 'ARC-1988', customer: 'Dinesh Kumaran', item: 'Desktop PC, will not switch on', fault: 'No lights or fans. It stopped after a power cut.', step: 2, quote: 28900, days: 8, notes: [[.3, 'New power supply arrives tomorrow'], [6.2, 'The power supply has failed. Everything else is fine.'], [8, 'Booked in']] },
+    { no: 'ARC-2044', customer: 'Yusuf Hameed', item: 'MacBook Air, battery drains fast', fault: 'Lasts about an hour.', step: 1, quote: 0, days: 1, notes: [[.4, 'Battery is at 61%. We have sent a price for a new one.'], [1, 'Booked in']] },
+    { no: 'ARC-2043', customer: 'Sanduni Wickrama', item: 'Gaming PC, very loud fans', fault: 'Sounds like a hair dryer in every game.', step: 3, quote: 9500, days: 2, notes: [[.2, 'Cleaning the cooler and changing the paste'], [2, 'Booked in']] },
   ],
   stores: [
     { name: 'Colombo 03', address: 'Galle Road, Kollupitiya', phone: '011 000 0001', hours: [[at(10), at(18)], ...Array(6).fill([at(9, 30), at(20)])] },

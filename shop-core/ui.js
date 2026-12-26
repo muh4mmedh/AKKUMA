@@ -33,7 +33,7 @@ function parse() {
   return { raw, path: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(q) };
 }
 let route = parse(), draw = () => {}, here = 0;
-const spots = new Map(), watchers = new Set();
+const spots = new Map(), watchers = new Set(), stamp = () => Date.now() + Math.random();   // spots: how far down each page in the history was left
 export const getRoute = () => route;
 export const onLeave = f => { watchers.add(f); return () => watchers.delete(f); };
 
@@ -60,18 +60,23 @@ export function go(to, { replace = false, stay = false, from } = {}) {
   if (next === (location.hash || '#/') && !replace) { if (!stay) scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); watchers.forEach(f => f(route)); return; }
   const old = route;
   spots.set(here, scrollY);
-  if (replace) history.replaceState({ k: here }, '', next); else { here = Date.now() + Math.random(); history.pushState({ k: here }, '', next); }
+  if (replace) history.replaceState({ k: here }, '', next); else { here = stamp(); history.pushState({ k: here }, '', next); }
   const change = () => { route = parse(); watchers.forEach(f => f(route, old)); draw(); if (!stay) { scrollTo(0, 0); hush(); } };
   if (stay) change(); else show(change, { from });
 }
 export function mount(App, root) {
   history.scrollRestoration = 'manual';
-  here = history.state?.k || 0;
+  /* An address typed by hand comes without a stamp: it gets one, and starts at the top like any new page. */
+  const arrive = k => { here = k || stamp(); if (!k) history.replaceState({ k: here }, ''); }, KEEP = 'shop-demo:spots';
+  try { JSON.parse(sessionStorage.getItem(KEEP) || '[]').forEach(([k, y]) => spots.set(k, y)); } catch { /* private window: every page starts at the top */ }
+  arrive(history.state?.k);
   draw = () => render(html`<${App} route=${route}/>`, root);
   root.textContent = '';
   draw();
+  if (spots.get(here)) scrollTo(0, spots.get(here));
+  if (parent === window) addEventListener('pagehide', () => { spots.set(here, scrollY); try { sessionStorage.setItem(KEEP, JSON.stringify([...spots].slice(-60))); } catch { /* as above */ } });
   addEventListener('popstate', e => {
-    spots.set(here, scrollY); here = e.state?.k || 0;
+    spots.set(here, scrollY); arrive(e.state?.k);
     const back = route.path[0] === 'p' ? route.path[1] : null, old = route;
     show(() => { route = parse(); watchers.forEach(f => f(route, old)); draw(); scrollTo(0, spots.get(here) || 0); }, { back });
   });

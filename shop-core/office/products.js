@@ -1,6 +1,6 @@
 /* The catalogue: products, prices, labels and categories. */
 import { html, useState, useEffect, useRef, useMedia, useTitle, Icon, Field, Switch, Qty, cx, go, toast, calm } from '../ui.js';
-import { num, plural, when, matches, date } from '../format.js';
+import { num, plural, when, lasting } from '../format.js';
 import { newPrice } from '../store.js';
 import { sum } from '../pricing.js';
 import { office, useShop, can, act, money, Page, Seg, Seek, Status, Pic, Item, Table, Num, Picker, Ask, Nothing, number, look, tick, useDigits } from './parts.js';
@@ -23,7 +23,7 @@ export function Products({ route }) {
       <select aria-label="Category" onChange=${e => query(route, { cat: e.target.value })}><option value="">Every category</option>${s.categories.map(c => html`<option key=${c.id} value=${c.id} selected=${c.id === cat}>${c.name}</option>`)}</select><${Seek} value=${q} onInput=${setQ} label="Find a product" hint="Name, brand or code"/></div>
     <${Table} label=${`Products ${show} ${cat}`} rows=${list} to=${p => `products/${p.id}`} empty="No products match." cols=${[{ h: 'Product', v: p => html`<${Item} p=${p} sub=${p.sku}/>`, c: 'wide' }, { h: 'Category', v: p => s.categories.find(c => c.id === p.cat)?.name, c: 'soft' },
       { h: `Price, ${office.shop.cfg.currency}`, n: true, v: p => html`${prices ? html`<${Num} value=${p.price} label=${`Price of ${p.name}`} onSave=${v => save(p, { price: v }, `${p.name} is now ${money(v)}`)}/>` : num(p.price)}` }, { h: 'On offer', n: true, v: p => { const o = offer(p); return o.by ? html`<b class="offp" title=${o.by.name}>${num(o.price)}</b>` : ''; } },
-      ...(cost ? [{ h: 'Profit', n: true, c: 'soft', v: p => { const e = offer(p).price; return e ? `${Math.round((e - (p.cost || 0)) / e * 100)}%` : ''; } }] : []), { h: 'Stock', n: true, v: p => html`<${Stock} p=${p}/>` }, { h: 'On the website', v: p => html`<${Switch} small on=${!p.hidden} label=${`${p.name} on the website`} onChange=${v => save(p, { hidden: !v }, v ? `${p.name} is on the website` : `${p.name} is off the website`)}/>` }]}/><//>`;
+      ...(cost ? [{ h: 'Profit', n: true, c: 'soft', v: p => { const e = offer(p).price; return e ? `${Math.round((e - (p.cost || 0)) / e * 100)}%` : ''; } }] : []), { h: 'Stock', n: true, v: p => html`<${Stock} p=${p}/>` }, { h: 'On the website', s: 'Website', c: 'sw', v: p => html`<${Switch} small on=${!p.hidden} label=${`${p.name} on the website`} onChange=${v => save(p, { hidden: !v }, v ? `${p.name} is on the website` : `${p.name} is off the website`)}/>` }]}/><//>`;
 }
 
 /* ---------- one product, with the shop beside it ---------- */
@@ -79,7 +79,7 @@ function ShopView({ id, draft, seek }) {
   const ref = useRef(), ready = useRef(false), send = () => { const { ...p } = draft; ref.current?.contentWindow?.postMessage({ draft: { ...p, id, hidden: false, price: p.price || 0, specs: (p.specs || []).filter(([k, v]) => k && v) } }, location.origin); };
   useEffect(() => { if (ready.current) send(); }, [JSON.stringify(draft)]);
   seek.current = what => {
-    const w = ref.current?.contentWindow, main = w?.document.querySelector('main'); if (!main) return; const words = { desc: draft.desc?.slice(0, 30), specs: draft.specs?.[0]?.[0], price: num(office.shop.offer({ ...draft, id }).price), warranty: draft.warranty, stock: '' }[what]; let y = 0;
+    const w = ref.current?.contentWindow, main = w?.document.querySelector('main'); if (!main) return; const words = { desc: draft.desc?.slice(0, 30), specs: draft.specs?.[0]?.[0], price: num(office.shop.offer({ ...draft, id }).price), warranty: lasting(draft.warranty || ''), stock: '' }[what]; let y = 0;
     if (words) { const walk = w.document.createTreeWalker(main, 4); let n; while ((n = walk.nextNode())) if (n.data.includes(words)) { const r = n.parentElement.getBoundingClientRect(); if (r.height) { y = r.top + w.scrollY - w.innerHeight * .35; break; } } }
     w.scrollTo({ top: Math.max(0, y), behavior: calm() ? 'auto' : 'smooth' });
   };

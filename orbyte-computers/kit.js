@@ -22,7 +22,7 @@ export function addToCart(p, qty = 1) {
 }
 
 /* Digits that all take the same width, so a column of prices lines up. Screen readers get the plain number. */
-export const Fig = ({ n }) => html`<span class="fig" aria-hidden="true">${[...num(n)].map((c, i) => c === ',' ? ',' : html`<i key=${i}>${c}</i>`)}</span><span class="sr">LKR ${num(n)}</span>`;
+export const Fig = ({ n }) => html`<span class="fig" aria-hidden="true">${[...num(n)].map((c, i) => c === ',' ? ',' : html`<i key=${i}>${c}</i>`)}</span><span class="sr">LKR\u00a0${num(n)}</span>`;
 export function Price({ p, big = false }) {
   const o = shop.offer(p);
   return html`<span class=${cx('price', big && 'big')}>${o.saving > 0 && html`<s><span class="sr">Normal price </span>${num(p.price)}</s>`}<b>${big && html`<small aria-hidden="true">LKR</small>`}<${Fig} n=${o.price}/></b></span>`;

@@ -54,7 +54,7 @@ function Finder() {
 }
 
 /* ---------- every laptop, hung in order of how well it fits ---------- */
-const WORDS = { use: [['', 'anything'], ['study', 'study and office work'], ['design', 'design and video'], ['gaming', 'games']], max: [['', 'at any price'], ['250000', 'up to LKR 250,000'], ['400000', 'up to LKR 400,000'], ['0', 'with no limit']], carry: [['', 'to use anywhere'], ['1', 'light enough to carry'], ['0', 'that stay on a desk']] };
+const WORDS = { use: [['', 'anything'], ['study', 'study and office work'], ['design', 'design and video'], ['gaming', 'games']], max: [['', 'at any price'], ['250000', 'up to LKR\u00a0250,000'], ['400000', 'up to LKR\u00a0400,000'], ['0', 'with no limit']], carry: [['', 'to use anywhere'], ['1', 'light enough to carry'], ['0', 'that stay on a desk']] };
 function Laptops() {
   const s = useSub(shop.store), a = useSub(answers), r = rank(s, a), set = k => v => glide(() => answers.set(x => { const n = { ...x }; if (v === '') delete n[k]; else n[k] = k === 'use' ? v : +v; return n; }));
   const pick = (k, label) => html`<${Say} label=${label} value=${a[k] ?? ''} options=${WORDS[k]} onChange=${set(k)}/>`;
@@ -76,9 +76,9 @@ function Desks() {
   const add = () => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name.toLowerCase()}`, { action: 'Open cart', onAction: () => bus.cart() }); };
   return html`<section class="desks" aria-labelledby="dk-h"><header><h2 id="dk-h">Three desks, ready to work at</h2><div class="words" role="group" aria-label="Choose a desk">${DESKS.map((x, i) => html`<button type="button" key=${x.id} aria-pressed=${i === at ? 'true' : 'false'} onClick=${() => show(i)}>${x.name}</button>`)}</div></header>
     <div class="slices">${DESKS.map((x, i) => html`<div key=${x.id} class=${cx('slice', i === at && 'on')} style=${`--ar:${x.ar};--f:${x.f}`} onClick=${i === at ? undefined : () => show(i)}><div class="sc"><img src=${`assets/${x.id}.webp`} srcset=${`assets/${x.id}@s.webp 900w, assets/${x.id}.webp 2400w`} sizes="(max-width: 820px) 760px, 90vw" alt=${x.alt} loading="lazy" decoding="async"/>
-      ${i === at && Object.entries(x.spots).map(([id, [l, t]]) => { const p = s.products[id]; return p && !p.hidden && html`<a key=${id} class=${cx('spot', hot === id && 'hot')} style=${`left:${l}%;top:${t}%`} href=${linkTo(p)} onMouseEnter=${() => setHot(id)} onMouseLeave=${() => setHot(null)}><i/><span>${p.name}<b>LKR ${num(shop.offer(p).price)}</b></span></a>`; })}</div></div>`)}</div>
+      ${i === at && Object.entries(x.spots).map(([id, [l, t]]) => { const p = s.products[id]; return p && !p.hidden && html`<a key=${id} class=${cx('spot', hot === id && 'hot')} style=${`left:${l}%;top:${t}%`} href=${linkTo(p)} onMouseEnter=${() => setHot(id)} onMouseLeave=${() => setHot(null)}><i/><span>${p.name}<b>LKR\u00a0${num(shop.offer(p).price)}</b></span></a>`; })}</div></div>`)}</div>
     <div class="set" aria-live="polite"><ul>${items.map(p => html`<li key=${p.id} data-p=${p.id} onMouseEnter=${() => setHot(p.id)} onMouseLeave=${() => setHot(null)}><a href=${linkTo(p)}><b>${p.name}</b><span>${p.line}</span></a><${Price} p=${p}/></li>`)}</ul>
-      ${o && html`<div class="sum"><p><span>Together</span><b>LKR ${num(o.price)}</b>${o.saving > 0 && html`<span class="save">Save ${num(o.saving)}</span>`}</p><button type="button" class="btn main" disabled=${short} onClick=${add}>${short ? 'Sold out for now' : 'Add this desk'}</button></div>`}</div></section>`;
+      ${o && html`<div class="sum"><p><span>Together</span><b>LKR\u00a0${num(o.price)}</b>${o.saving > 0 && html`<span class="save">Save ${num(o.saving)}</span>`}</p><button type="button" class="btn main" disabled=${short} onClick=${add}>${short ? 'Sold out for now' : 'Add this desk'}</button></div>`}</div></section>`;
 }
 
 /* ---------- Lumora One ---------- */
@@ -86,15 +86,15 @@ function One() {
   const s = useSub(shop.store), b = useSub(build), chalk = b.finish === 'one-chalk', p = s.products['lumora-one'], c = s.products['one-chalk']; if (!p || p.hidden) return null;
   return html`<section class=${cx('one', chalk && 'chalk')} aria-labelledby="on-h"><div class="pcs"><img class=${chalk ? '' : 'on'} src=${shop.src('one-graphite')} alt=${chalk ? '' : 'Lumora One in graphite, with glass sides and white fans'} loading="lazy" decoding="async" width="851" height="1200"/><img class=${chalk ? 'on' : ''} src=${shop.src('one-chalk')} alt=${chalk ? 'Lumora One in chalk, with a white front and blue light inside' : ''} loading="lazy" decoding="async" width="915" height="1200"/></div>
     <div class="ot"><h2 id="on-h">Lumora One, built for you in three days</h2><p>One quiet desktop. You choose the four parts you will notice, and we choose the rest properly.</p>
-      <div class="fin" role="group" aria-label="Finish">${[['', 'Graphite', 'Included'], ['one-chalk', 'Chalk', c ? `Add LKR ${num(c.price)}` : '']].map(([v, t, x]) => html`<button type="button" key=${v} aria-pressed=${(b.finish || '') === v ? 'true' : 'false'} onClick=${() => setBuild({ finish: v })}><b>${t}</b><span>${x}</span></button>`)}</div>
-      <p class="big">LKR ${num(onePrice(s, b).total)}</p><a class="btn main" href="#/configure">Choose the parts</a></div></section>`;
+      <div class="fin" role="group" aria-label="Finish">${[['', 'Graphite', 'Included'], ['one-chalk', 'Chalk', c ? `Add LKR\u00a0${num(c.price)}` : '']].map(([v, t, x]) => html`<button type="button" key=${v} aria-pressed=${(b.finish || '') === v ? 'true' : 'false'} onClick=${() => setBuild({ finish: v })}><b>${t}</b><span>${x}</span></button>`)}</div>
+      <p class="big">LKR\u00a0${num(onePrice(s, b).total)}</p><a class="btn main" href="#/configure">Choose the parts</a></div></section>`;
 }
 
 /* ---------- the rest of the shop ---------- */
 function White() {
   const s = useSub(shop.store), c = s.collections.find(x => x.id === 'white-desk') || s.collections[0]; if (!c) return null;
   const d = s.discounts.find(x => x.kind === 'collection' && x.collection === c.id && isLive(x)), list = c.ids.map(i => s.products[i]).filter(p => p && !p.hidden).slice(0, 7);
-  return html`<section class="white" aria-labelledby="wh-h"><header><img src=${shop.src(c.img)} alt="" loading="lazy" decoding="async" width="2200" height="1466"/><div><h2 id="wh-h">${c.name}</h2><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR ${num(d.value)} off`} everything in it.` : ''}</p><a class="btn" href=${`#/c/${c.id}`}>See them all</a></div></header>
+  return html`<section class="white" aria-labelledby="wh-h"><header><img src=${shop.src(c.img)} alt="" loading="lazy" decoding="async" width="2200" height="1466"/><div><h2 id="wh-h">${c.name}</h2><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR\u00a0${num(d.value)} off`} everything in it.` : ''}</p><a class="btn" href=${`#/c/${c.id}`}>See them all</a></div></header>
     <${Wall} list=${list} tall=${280} label=${c.name}/></section>`;
 }
 function Work() {
@@ -113,6 +113,6 @@ export function Stores({ full }) {
 export function Home() {
   const s = useSub(shop.store), open = openState(shop.cfg.stores[0].hours); useTitle('Lumora Computers, laptops and desktops in good light');
   return html`<main id="main" class="home"><section class="hero" aria-label="Laptop finder"><${Desk}><div class="lead"><h1>Find the laptop that suits your day</h1></div><${Finder}/><//><${SunBar}/></section>
-    <p class="facts"><span>${s.settings.freeOver ? `Free delivery over LKR ${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay over 3 months with no interest</span>`}<span>Colombo 03: ${open.text.replace(/^./, c => c.toLowerCase())}</span></p>
+    <p class="facts"><span>${s.settings.freeOver ? `Free delivery over LKR\u00a0${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay over 3 months with no interest</span>`}<span>Colombo 03: ${open.text.replace(/^./, c => c.toLowerCase())}</span></p>
     <${Laptops}/><${Desks}/><${One}/><${White}/><${Work}/><${Care}/><${Stores}/></main>`;
 }

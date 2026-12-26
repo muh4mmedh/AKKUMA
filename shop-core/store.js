@@ -90,7 +90,7 @@ export const actions = {
     checkStock(s, quote.lines);
     const fee = deliveryFee(quote.subtotal, delivery, s.settings), total = quote.subtotal + fee;
     need(waysOf(s.settings).includes(pay.method), 'Choose another way to pay.', 'pay');
-    if (pay.method === 'cod') need(total <= s.settings.codLimit, `Cash on delivery is for orders up to ${s.currency} ${s.settings.codLimit.toLocaleString('en-US')}.`, 'pay');
+    if (pay.method === 'cod') need(total <= s.settings.codLimit, `Cash on delivery is for orders up to ${s.currency}\u00a0${s.settings.codLimit.toLocaleString('en-US')}.`, 'pay');
     const paid = pay.method === 'card' || pay.method === 'split';
     const no = nextNo(s, 'order');
     const o = {
@@ -216,7 +216,7 @@ export const actions = {
     need(!p.sku || !Object.values(s.products).some(x => x.id !== id && x.sku.toLowerCase() === p.sku.toLowerCase()), 'Another product already uses that item code.', 'sku');
     if (old) {
       const stock = patch.stock; p.stock = old.stock;
-      if (old.price !== p.price) note(s, by, `Changed ${p.name} from ${s.currency} ${old.price.toLocaleString('en-US')} to ${s.currency} ${p.price.toLocaleString('en-US')}`, at);
+      if (old.price !== p.price) note(s, by, `Changed ${p.name} from ${s.currency}\u00a0${old.price.toLocaleString('en-US')} to ${s.currency}\u00a0${p.price.toLocaleString('en-US')}`, at);
       else note(s, by, `Edited ${p.name}`, at);
       s.products[id] = p;
       if (Number.isInteger(stock) && stock !== old.stock) { need(stock >= 0, 'Stock cannot be below zero.', 'stock'); move(s, id, stock - old.stock, 'adjust', nextNo(s, 'adjust'), by, 'Stock count', at); }

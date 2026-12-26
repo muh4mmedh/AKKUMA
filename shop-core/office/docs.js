@@ -1,7 +1,7 @@
 /* Things that get printed: the till receipt, the A4 invoice, credit notes, goods received notes and shelf labels. */
 import { html } from '../ui.js';
 import { sum, vatInside } from '../pricing.js';
-import { num, date, longDate, time, DAY } from '../format.js';
+import { num, date, time, whereTo, DAY } from '../format.js';
 import { PAY, due } from '../store.js';
 import { office, printOut } from './parts.js';
 import { Barcode } from './barcode.js';
@@ -28,7 +28,7 @@ const Foot = ({ code, text }) => html`<footer><div><p>${text}</p><p class="demo"
 
 export function Invoice({ o }) {
   const s = office.shop.store.get(), { cfg, money } = office.shop, owed = due(o), d = o.delivery;
-  return html`<${Sheet} kind="Invoice" no=${o.inv} rows=${[['Date', date(o.at, true)], o.channel === 'web' ? ['Online order', o.no] : ['Served by', o.by || ''], owed > 0 && o.pay === 'account' ? ['Pay before', date(o.due || o.at + 30 * DAY, true)] : [owed > 0 ? 'Pay by' : 'Paid by', PAY[o.pay]]]} who=${html`<div class="doc-2"><section class="doc-w"><h2>Sold to</h2><p><b>${o.customer.name}</b>${o.customer.phone && html`<br/>${o.customer.phone}`}${d.method === 'courier' && html`<br/>${d.address}, ${d.district}`}</p></section>${owed > 0 && ['bank', 'account'].includes(o.pay) && s.settings.bank && html`<section class="doc-w pay-to"><h2>Pay by transfer to</h2><p>${s.settings.bank}</p><p>Reference <b>${o.channel === 'web' ? o.no : o.inv}</b></p></section>`}</div>`}>
+  return html`<${Sheet} kind="Invoice" no=${o.inv} rows=${[['Date', date(o.at, true)], o.channel === 'web' ? ['Online order', o.no] : ['Served by', o.by || ''], owed > 0 && o.pay === 'account' ? ['Pay before', date(o.due || o.at + 30 * DAY, true)] : [owed > 0 ? 'Pay by' : 'Paid by', PAY[o.pay]]]} who=${html`<div class="doc-2"><section class="doc-w"><h2>Sold to</h2><p><b>${o.customer.name}</b>${o.customer.phone && html`<br/>${o.customer.phone}`}${d.method === 'courier' && html`<br/>${whereTo(d)}`}</p></section>${owed > 0 && ['bank', 'account'].includes(o.pay) && s.settings.bank && html`<section class="doc-w pay-to"><h2>Pay by transfer to</h2><p>${s.settings.bank}</p><p>Reference <b>${o.channel === 'web' ? o.no : o.inv}</b></p></section>`}</div>`}>
     <${Lines} head=${[['Code'], ['Item'], ['Qty', 1], ['Price', 1], ['Amount', 1]]} rows=${o.lines.map(l => [l.sku, html`${l.name}${(l.note || l.offers?.length > 0) && html`<small>${[l.note, ...(l.offers || [])].filter(Boolean).join(', ')}</small>`}`, num(l.qty), num(l.list), num(l.amount)])}/>
     <dl class="doc-t">${o.saving > 0 && html`<div><dt>Normal price</dt><dd>${num(o.gross)}</dd></div><div><dt>Discounts</dt><dd>−${num(o.saving)}</dd></div>`}${(o.fee > 0 || d.method === 'courier') && html`<div><dt>Delivery</dt><dd>${o.fee ? num(o.fee) : 'Free'}</dd></div>`}<div class="g"><dt>Total</dt><dd>${money(o.total)}</dd></div>${o.vat > 0 && html`<div><dt>Includes ${s.settings.vat}% VAT</dt><dd>${num(o.vat)}</dd></div>`}${o.returned > 0 && html`<div><dt>Returned</dt><dd>−${num(o.returned)}</dd></div>`}<div><dt>${owed > 0 ? 'To pay' : 'Paid'}</dt><dd>${num(owed > 0 ? owed : o.paid)}</dd></div></dl>
     <${Foot} code=${o.inv} text=${s.settings.footer}/><//>`;

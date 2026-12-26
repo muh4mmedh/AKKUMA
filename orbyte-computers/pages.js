@@ -4,7 +4,7 @@ import { isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly } from '../shop-core/store.js';
 import { nextDelivery, span, PLANS, instalment } from '../shop-core/catalogue.js';
-import { num, plural } from '../shop-core/format.js';
+import { num, plural, lasting } from '../shop-core/format.js';
 import { TrackPage } from '../shop-core/checkout.js';
 import { shop, addToCart, active, view, look, find, partners, Price, Rows, Copy } from './kit.js';
 import { PriceList, Peek, Coupon, combos } from './list.js';
@@ -31,15 +31,15 @@ export function ProductPage({ id }) {
   const o = shop.offer(p), ok = canBuy(p), next = nextDelivery(), c = s.categories.find(x => x.id === p.cat), max = p.toOrder ? 5 : Math.max(1, Math.min(p.stock, 10));
   const sets = combos(s).filter(b => b.items.some(i => i.id === id)), mates = partners(p, s), near = onSale(s).filter(x => x.id !== id && x.cat === p.cat).sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price)).slice(0, 4);
   return html`<main id="main" class="prod"><div class="ptop"><figure class="shot" data-p=${id}><img style="view-transition-name:product-photo" src=${shop.src(p.img)} alt=${p.name} width="1200" height="900" fetchpriority="high" decoding="async"/></figure>
-      <section class="info"><nav aria-label="You are here"><a href="#/shop">Price list</a><a href=${`#/shop/${p.cat}`}>${c?.name}</a></nav><h1>${p.name}</h1><p class="lead">${p.line}</p>
+      <section class="info"><nav aria-label="You are here"><a href="#/shop">Price list</a><a href=${`#/shop/${p.cat}`}>${c?.name}</a></nav><h1>${p.name}</h1>${p.line && html`<p class="lead">${p.line}</p>`}
         <div class="pp"><${Price} p=${p} big/>${o.by && html`<span class="flag">${o.by.name}, ${num(o.saving)} off</span>`}</div>
         <div class="buyrow">${ok && html`<${Qty} value=${Math.min(n, max)} max=${max} onChange=${setN}/>`}<button type="button" class="btn main" disabled=${!ok} onClick=${() => addToCart(p, Math.min(n, max))}>${ok ? 'Add to cart' : 'Sold out'}</button>
-          <a class="btn" href=${shop.whatsapp(`Hi Orbyte, is the ${p.name} (LKR ${num(o.price)}) available?`)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${22}/>Ask about it</a></div>
+          <a class="btn" href=${shop.whatsapp(`Hi Orbyte, is the ${p.name} (LKR\u00a0${num(o.price)}) available?`)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${22}/>Ask about it</a></div>
         <ul class="know"><li><${Icon} name="box" size=${22}/><span>${p.toOrder && p.stock <= 0 ? 'Made for you in 3 to 5 days' : p.stock > 0 ? html`<b>${p.stock}</b> in stock at the counter` : 'Sold out. Ask us when more arrive.'}</span></li>
           ${ok && html`<li><${Icon} name="truck" size=${22}/><span>${p.toOrder ? 'Delivered once it passes a 24-hour test.' : next.left ? html`Order in the next <b>${span(next.left)}</b> and Colombo gets it <b>${next.day}</b>.` : html`Order now and Colombo gets it <b>${next.day}</b>.`} ${freeFor(o.price, s.settings) ? 'Free delivery.' : ''}</span></li>`}
-          <li><${Icon} name="shield" size=${22}/><span>${p.warranty === 'None' ? 'No warranty on this one' : `${p.warranty} warranty, claimed at our counter`}</span></li>
-          ${monthly(o.price, s.settings) && html`<li><${Icon} name="card" size=${22}/><label>Or <b>LKR ${num(instalment(o.price, PLANS[plan]))}</b> a month for <select aria-label="Number of months" onChange=${e => setPlan(+e.target.value)}>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months</option>`)}</select>${PLANS[plan][1] ? `, with the bank’s ${PLANS[plan][1]}% charge` : ', no charge'}</label></li>`}</ul></section></div>
-    <div class="pmid"><section><h2>What we think</h2><p>${p.desc}</p>${p.fit && html`<a class="btn" href=${`#/build?with=${id}`}><${Icon} name="wrench" size=${20}/>Build a PC around it</a>`}</section><section><h2>Spec sheet</h2><dl class="spec">${(p.specs || []).map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Condition</dt><dd>${p.sub === 'Used' ? 'Used, tested' : 'New'}</dd></div><div><dt>Item code</dt><dd>${p.sku}</dd></div></dl></section></div>
+          <li><${Icon} name="shield" size=${22}/><span>${!p.warranty || p.warranty === 'None' ? 'No warranty on this one' : `${lasting(p.warranty)} warranty, claimed at our counter`}</span></li>
+          ${monthly(o.price, s.settings) && html`<li><${Icon} name="card" size=${22}/><label>Or <b>LKR\u00a0${num(instalment(o.price, PLANS[plan]))}</b> a month for <select aria-label="Number of months" onChange=${e => setPlan(+e.target.value)}>${PLANS.map(([m], i) => html`<option key=${m} value=${i} selected=${i === plan}>${m} months</option>`)}</select>${PLANS[plan][1] ? ` with the bank’s ${PLANS[plan][1]}% charge` : ' with no charge'}</label></li>`}</ul></section></div>
+    <div class="pmid">${(p.desc || p.fit) && html`<section>${p.desc && html`<h2>What we think</h2><p>${p.desc}</p>`}${p.fit && html`<a class="btn" href=${`#/build?with=${id}`}><${Icon} name="wrench" size=${20}/>Build a PC around it</a>`}</section>`}<section><h2>Spec sheet</h2><dl class="spec">${(p.specs || []).map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Condition</dt><dd>${p.sub === 'Used' ? 'Used, tested' : 'New'}</dd></div><div><dt>Item code</dt><dd>${p.sku}</dd></div></dl></section></div>
     ${sets.length > 0 && html`<section class="combos"><header><h2>Cheaper in a combo</h2></header><ul>${sets.map(b => html`<${Coupon} key=${b.id} b=${b}/>`)}</ul></section>`}
     ${mates.map(([t, l]) => html`<section class="more" key=${t}><h2>${t}</h2><${Rows} list=${l} label=${t}/></section>`)}
     ${near.length > 0 && html`<section class="more"><h2>Close to it in price</h2><${Rows} list=${near} label="Close in price"/></section>`}</main>`;
@@ -57,7 +57,7 @@ export function CollectionPage({ id }) {
   const s = useSub(shop.store), c = s.collections.find(x => x.id === id), wide = useMedia('(min-width: 1180px)'); useTitle(`${c?.name || 'Not found'}, Orbyte Computers`);
   if (!c) return html`<${NotFound} title="That list has ended"/>`;
   const list = c.ids.map(i => s.products[i]).filter(p => p && !p.hidden), d = s.discounts.find(x => x.kind === 'collection' && x.collection === id && isLive(x));
-  return html`<main id="main" class="shop"><section class="list solo"><header class="l-h"><div><h1>${c.name}</h1><p class="l-d">${c.blurb}</p></div>${d && html`<p class="flag">${d.type === 'percent' ? `${d.value}% off everything here` : `LKR ${num(d.value)} off each`}</p>`}</header><h2 class="sr">Parts</h2><div class="l-g"><div class="depts"><${Rows} list=${list} label=${c.name} eager/></div>${wide && list[0] && html`<${Peek} first=${list[0].id}/>`}</div></section></main>`;
+  return html`<main id="main" class="shop"><section class="list solo"><header class="l-h"><div><h1>${c.name}</h1><p class="l-d">${c.blurb}</p></div>${d && html`<p class="flag">${d.type === 'percent' ? `${d.value}% off everything here` : `LKR\u00a0${num(d.value)} off each`}</p>`}</header><h2 class="sr">Parts</h2><div class="l-g"><div class="depts"><${Rows} list=${list} label=${c.name} eager/></div>${wide && list[0] && html`<${Peek} first=${list[0].id}/>`}</div></section></main>`;
 }
 
 /* ---------- repairs ---------- */

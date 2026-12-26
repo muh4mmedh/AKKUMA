@@ -137,7 +137,7 @@ const products = [
 export default {
   id: 'orbyte', version: 1, name: 'Orbyte Computers', short: 'Orbyte', currency: 'LKR',
   codes: { order: 'O', grn: 'GRN', credit: 'CN', adjust: 'ADJ', repair: 'ORB', sku: 'OB' },
-  counters: { order: 5400, grn: 180, credit: 52, adjust: 96, repair: 2041 },
+  counters: { order: 5400, grn: 180, credit: 52, adjust: 96, repair: 2043 },
   categories: [
     { id: 'gpu', name: 'Graphics cards', short: 'Graphics', cols: ['Memory', 'Power', 'Warranty'], img: 'rtx-2080s' }, { id: 'cpu', name: 'Processors', short: 'Processors', cols: ['Cores', 'Socket', 'Warranty'], img: 'i5-12600k' },
     { id: 'board', name: 'Motherboards', short: 'Boards', cols: ['Socket', 'Memory', 'Size'], img: 'proart-z490' }, { id: 'ram', name: 'Memory', short: 'Memory', cols: ['Size', 'Type', 'Warranty'], img: 'tforce-delta' },
@@ -167,9 +167,9 @@ export default {
   users: [{ id: 'u1', name: 'Tharindu', role: 'owner', active: true }, { id: 'u2', name: 'Fathima', role: 'manager', active: true }, { id: 'u3', name: 'Nuwan', role: 'cashier', active: true }, { id: 'u4', name: 'Pradeep', role: 'stock', active: true }],
   repairs: [
     { no: 'ORB-2041', customer: 'Ashan Peiris', item: 'Laptop, cracked screen', fault: 'Fell off a desk. Lines down the right side.', step: 3, quote: 26500, days: 2, notes: [[.1, 'The new panel arrived this morning and is being fitted'], [1.1, 'Price agreed by phone'], [2, 'Booked in']] },
-    { no: 'ORB-1988', customer: 'Dilini Rathnayake', item: 'Desktop PC, no picture', fault: 'Fans spin but the screen stays black.', step: 4, quote: 8500, days: 4, notes: [[.2, 'Fixed and ready to collect. Please bring your receipt.'], [1.4, 'One memory stick has failed. Swapped and tested.'], [4, 'Booked in']] },
-    { no: 'ORB-2039', customer: 'Imran Nazeer', item: 'Gaming PC, switches off in games', fault: 'Turns off after ten minutes, every time.', step: 1, quote: 0, days: 1, notes: [[.3, 'It overheats. We have sent a price for a new cooler.'], [1, 'Booked in']] },
-    { no: 'ORB-2040', customer: 'Kavindi Silva', item: 'Hard drive, not found', fault: 'Three years of photos on it.', step: 2, quote: 18000, days: 2, notes: [[.4, 'Most files are readable. Copying them to a new drive now.'], [2, 'Booked in']] },
+    { no: 'ORB-1988', customer: 'Dilini Rathnayake', item: 'Desktop PC, no picture', fault: 'Fans spin but the screen stays black.', step: 4, quote: 8500, days: 8, notes: [[5.2, 'Fixed and ready to collect. Please bring your receipt.'], [6.4, 'One memory stick has failed. Swapped and tested.'], [8, 'Booked in']] },
+    { no: 'ORB-2043', customer: 'Imran Nazeer', item: 'Gaming PC, switches off in games', fault: 'Turns off after ten minutes, every time.', step: 1, quote: 0, days: 1, notes: [[.3, 'It overheats. We have sent a price for a new cooler.'], [1, 'Booked in']] },
+    { no: 'ORB-2040', customer: 'Kavindi Silva', item: 'Hard drive, not found', fault: 'Three years of photos on it.', step: 2, quote: 18000, days: 2.3, notes: [[.4, 'Most files are readable. Copying them to a new drive now.'], [2.3, 'Booked in']] },
   ],
   stores: [{ name: 'Colombo 03', address: '214 Galle Road, Kollupitiya', phone: '011 000 0003', hours: [[at(10), at(14)], ...Array(6).fill([at(9, 30), at(19)])] }],
   settings: { freeOver: 75000 },

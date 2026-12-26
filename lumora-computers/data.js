@@ -114,14 +114,14 @@ const products = [
 /* The Lumora One parts. They are priced as the difference from the standard build, and can be edited in the back office like any product. */
 const option = (id, slot, name, line, price, more = {}) => ({ id, cat: 'desktops', sub: 'Lumora One parts', name, line, price, stock: 0, service: true, photo: false, img: '', opt: slot, uses: [], pop: 0, ...more });
 products.push(
-  option('one-cpu-7800x3d', 'cpu', 'Ryzen 7 7800X3D', '8 cores, the favourite for games', 65500),
-  option('one-cpu-9900x', 'cpu', 'Ryzen 9 9900X', '12 cores, for heavy creative work', 96500),
-  option('one-gpu-5070', 'gpu', 'GeForce RTX 5070 12GB', 'Smooth 1440p games, faster exports', 77000),
-  option('one-gpu-5080', 'gpu', 'GeForce RTX 5080 16GB', '4K games and 3D work', 283000),
-  option('one-ram-32', 'ram', '32GB DDR5', 'Editing, streaming, many tabs', 17400),
-  option('one-ram-64', 'ram', '64GB DDR5', 'Large projects', 50500),
-  option('one-ssd-2', 'ssd', '2TB NVMe SSD', 'A full game library', 19600),
-  option('one-ssd-4', 'ssd', '4TB NVMe SSD', 'Video and photo archives', 56000),
+  option('one-cpu-9700x', 'cpu', 'Ryzen 7 9700X', '8 cores, quicker in games and at work', 54500, { img: 'part-9700x' }),
+  option('one-cpu-9950x', 'cpu', 'Ryzen 9 9950X', '16 cores, for heavy creative work', 164000, { img: 'part-9950x', photo: true }),
+  option('one-gpu-5070', 'gpu', 'GeForce RTX 5070 12GB', 'Smooth 1440p games, faster exports', 77000, { img: 'part-5070', photo: true }),
+  option('one-gpu-5080', 'gpu', 'GeForce RTX 5080 16GB', '4K games and 3D work', 283000, { img: 'part-5080', photo: true }),
+  option('one-ram-32', 'ram', '32GB DDR5', 'Editing, streaming, many tabs', 17400, { img: 'part-32gb' }),
+  option('one-ram-64', 'ram', '64GB DDR5', 'Large projects', 50500, { img: 'part-64gb', photo: true }),
+  option('one-ssd-2', 'ssd', '2TB NVMe SSD', 'A full game library', 19600, { img: 'part-2tb', photo: true }),
+  option('one-ssd-4', 'ssd', '4TB NVMe SSD', 'Video and photo archives', 56000, { img: 'part-4tb' }),
   option('one-chalk', 'finish', 'Chalk finish', 'White case, white fans', 4500, { img: 'one-chalk', fit: { slot: 'case' } }),
   option('one-windows', 'extra', 'Windows 11 Home, set up and updated', '', 38000),
   option('one-onsite', 'extra', 'On-site care for 3 years', 'We come to you', 14900),
@@ -150,7 +150,7 @@ export default {
   users: [{ id: 'u1', name: 'Amaya', role: 'owner', active: true }, { id: 'u2', name: 'Dilan', role: 'manager', active: true }, { id: 'u3', name: 'Shehani', role: 'cashier', active: true }, { id: 'u4', name: 'Roshan', role: 'stock', active: true }],
   repairs: [
     { no: 'LC-3107', customer: 'Priya Sivakumar', item: 'MacBook Air, will not charge', fault: 'The cable has to be held at an angle.', step: 3, quote: 16500, days: 3, notes: [[.2, 'Fitting the new charging port'], [1.1, 'You approved the price'], [2, 'The charging port is worn. The battery is healthy.'], [3, 'Booked in']] },
-    { no: 'LC-3102', customer: 'Hashan de Mel', item: 'Lumora One, extra storage', fault: 'Add a second 2TB drive.', step: 4, quote: 44500, days: 2, notes: [[.1, 'Ready to collect from Colombo 03'], [.6, 'Drive fitted and tested'], [2, 'Booked in']] },
+    { no: 'LC-3102', customer: 'Hashan de Mel', item: 'Lumora One, extra storage', fault: 'Add a second 2TB drive.', step: 4, quote: 44500, days: 4, notes: [[1.1, 'Ready to collect from Colombo 03'], [1.6, 'Drive fitted and tested'], [4, 'Booked in']] },
     { no: 'LC-3109', customer: 'Ayesha Nazeer', item: 'HP Envy, cracked screen', fault: 'Closed on a pen.', step: 1, quote: 0, days: 1, notes: [[.3, 'Waiting for the price of a touch screen'], [1, 'Booked in']] },
   ],
   stores: [

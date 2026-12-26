@@ -4,7 +4,7 @@ import { sum, deliveryFee, freeFor, vatInside, almostBundles } from './pricing.j
 import { waysOf, monthly, due, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
 import { PLANS, instalment } from './catalogue.js';
 import { DISTRICTS } from './seed.js';
-import { when, date, DAY, openState, plural } from './format.js';
+import { when, date, whereTo, DAY, openState, plural } from './format.js';
 
 /* ---------- the lines of a cart, with PC builds kept together ---------- */
 export function groupLines(lines) {
@@ -18,19 +18,19 @@ export function groupLines(lines) {
 }
 
 export function CartLines({ shop, quote, edit = true }) {
-  const { money, cart, src } = shop;
+  const { money, cart, pic } = shop;
   return html`<ul class="cl">${groupLines(quote.lines).map(x => x.line ? html`<${CartLine} key=${x.line.key} l=${x.line} shop=${shop} edit=${edit}/>` : html`
     <li class="cl-build" key=${x.group}>
-      <details><summary><span class="cl-pic"><img src=${src((x.lines.find(l => l.p.fit?.slot === 'case') || x.lines[0]).p.img)} alt="" width="72" height="72"/></span>
+      <details><summary><span class="cl-pic"><img src=${pic((x.lines.find(l => l.p.fit?.slot === 'case') || x.lines[0]).p)} alt="" width="72" height="72"/></span>
         <span class="cl-t"><b>${x.name || 'Your PC build'}</b><small>${plural(x.lines.filter(l => !l.p.service).length, 'part')}, show the list</small></span>
         <span class="cl-p"><b>${money(sum(x.lines, l => l.amount))}</b></span></summary>
         <ul>${x.lines.map(l => html`<li key=${l.key}><span>${l.p.name}${l.qty > 1 ? ` × ${l.qty}` : ''}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul></details>
       ${edit && html`<button type="button" class="textbtn" onClick=${() => cart.removeGroup(x.group)}>Remove this build</button>`}</li>`)}</ul>`;
 }
 function CartLine({ l, shop, edit }) {
-  const { money, cart, src } = shop, max = l.p.toOrder || l.p.service ? 99 : Math.max(l.p.stock, l.qty), short = !l.p.toOrder && !l.p.service && l.qty > l.p.stock;
+  const { money, cart, pic } = shop, max = l.p.toOrder || l.p.service ? 99 : Math.max(l.p.stock, l.qty), short = !l.p.toOrder && !l.p.service && l.qty > l.p.stock;
   return html`<li class="cl-row">
-    <a class="cl-pic" href=${`#/p/${l.id}`} tabindex="-1" aria-hidden="true"><img src=${src(l.p.img)} alt="" width="72" height="72"/></a>
+    <a class="cl-pic" href=${`#/p/${l.id}`} tabindex="-1" aria-hidden="true"><img src=${pic(l.p)} alt="" width="72" height="72"/></a>
     <span class="cl-t"><a href=${`#/p/${l.id}`}><b>${l.p.name}</b></a>${l.note && html`<small>${l.note}</small>`}
       ${l.tags.map(t => html`<small class="offer" key=${t.id}>${t.name}</small>`)}
       ${short && html`<small class="warn">${l.p.stock > 0 ? `Only ${l.p.stock} left. Lower the quantity to order.` : 'Sold out. Remove it to order.'}</small>`}</span>
@@ -43,7 +43,7 @@ export const cartText = (shop, quote, opening) => `${opening}\n${quote.lines.map
 
 export function BundleHints({ shop, quote, max = 1 }) {
   const s = useSub(shop.store), hints = almostBundles(shop.cart.get(), s).filter(h => h.missing.stock > 0).sort((a, b) => b.saving - a.saving).slice(0, max);
-  return hints.map(h => html`<div class="hintbox" key=${h.bundle.id}><img src=${shop.src(h.missing.img)} alt="" width="56" height="56"/><p>Add the <b>${h.missing.name}</b> and the ${h.bundle.name.toLowerCase()} saves you <b>${shop.money(h.saving)}</b>.</p>
+  return hints.map(h => html`<div class="hintbox" key=${h.bundle.id}><img src=${shop.pic(h.missing)} alt="" width="56" height="56"/><p>Add the <b>${h.missing.name}</b> and the ${h.bundle.name.toLowerCase()} saves you <b>${shop.money(h.saving)}</b>.</p>
     <button type="button" class="btn small" onClick=${() => shop.cart.add({ id: h.missing.id })}>Add</button></div>`);
 }
 
@@ -136,7 +136,7 @@ export function CheckoutPage({ shop }) {
       ${(err.form || err.pay) && html`<p class="formerr" role="alert" tabindex="-1">${err.form || err.pay}</p>`}
       <button class="btn main wide" type="submit">${f.pay === 'card' || f.pay === 'split' ? 'Continue to payment' : `Place order for ${money(total)}`}</button>
     </form>
-    <aside class="co-sum" aria-label="Order summary"><h2>${plural(quote.count, 'item')}</h2><${CartLines} shop=${shop} quote=${quote} edit=${false}/><${BundleHints} shop=${shop} quote=${quote}/><${Totals} shop=${shop} quote=${quote} fee=${fee} total=${total} vat=${vat} delivery=${delivery}/></aside></main>`;
+    <aside class="co-sum" aria-label="Order summary"><h2>${plural(shop.cart.count(), 'item')}</h2><${CartLines} shop=${shop} quote=${quote} edit=${false}/><${BundleHints} shop=${shop} quote=${quote}/><${Totals} shop=${shop} quote=${quote} fee=${fee} total=${total} vat=${vat} delivery=${delivery}/></aside></main>`;
 }
 
 function finish(shop, order, bad) {
@@ -195,11 +195,11 @@ export function OrderPage({ shop, no, fresh }) {
   useTitle(o ? `Order ${no}, ${cfg.name}` : `Order not found, ${cfg.name}`);
   if (!o) return html`<main id="main" class="co-empty"><h1>We cannot find order ${no}</h1><p>Check the number on your message or receipt.</p><a class="btn main" href="#/track">Track an order</a></main>`;
   const store = cfg.stores[o.delivery.store || 0], first = o.customer.name.split(' ')[0];
-  const next = o.status === 'cancelled' ? 'This order was cancelled.' : o.delivery.method === 'pickup' ? `Collect from ${store.name}, ${store.address}. We will message you when it is ready.` : `We deliver to ${o.delivery.address}, ${o.delivery.district}, in 1 to 3 days.`;
+  const next = o.status === 'cancelled' ? 'This order was cancelled.' : o.delivery.method === 'pickup' ? `Collect from ${store.name}, ${store.address}. We will message you when it is ready.` : `We deliver to ${whereTo(o.delivery)}, in 1 to 3 days.`;
   return html`<main id="main" class="ord"><header><h1>${fresh ? `Thank you, ${first}` : `Order ${o.no}`}</h1><p>${fresh && html`Your order number is <b>${o.no}</b>. `}${next}</p>
       ${o.pay === 'bank' && due(o) > 0 && html`<div class="ord-bank"><p>Transfer <b>${money(due(o))}</b> within 24 hours and use <b>${o.no}</b> as the reference.</p><p>${s.settings.bank}</p></div>`}</header>
     <${Timeline} steps=${orderTimeline(o)}/>
-    <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.src(s.products[l.id]?.img)} alt="" width="64" height="64"/><span><b>${l.name}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
+    <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.pic(s.products[l.id])} alt="" width="64" height="64"/><span><b>${l.name}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
       <dl class="tot">${o.saving > 0 && html`<div class="off"><dt>You saved</dt><dd>${money(o.saving)}</dd></div>`}<div><dt>${o.delivery.method === 'pickup' ? 'Collect in store' : 'Delivery'}</dt><dd>${o.fee ? money(o.fee) : 'Free'}</dd></div><div class="grand"><dt>Total</dt><dd>${money(o.total)}</dd></div><div class="tiny"><dt>${PAY[o.pay]}</dt><dd>${o.paid < o.total ? 'To pay' : o.pay === 'split' ? 'First payment made' : 'Paid'}</dd></div></dl></section>
     <aside class="ord-demo"><h2>Now see it from the shop’s side</h2><p>This order is already waiting in the back office, and the stock has gone down.</p><a class="btn" href=${`manage/#/orders/${o.no}`}>Open ${o.no} in the back office</a></aside></main>`;
 }

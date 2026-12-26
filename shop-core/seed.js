@@ -74,15 +74,15 @@ export function seed(config, now = Date.now()) {
 
   /* ---- a few returns ---- */
   const past = s.orders.filter(o => o.status === 'done' && now - o.at > 4 * DAY && now - o.at < 24 * DAY && o.lines[0].list < 90000);
-  [['Changed their mind', true], ['Faulty', false], ['Wrong item bought', true]].forEach(([reason, restock], i) => {
-    const o = past[Math.floor(past.length * (i + .5) / 3)]; if (!o || o.returned) return;
-    actions.takeReturn(s, { no: o.no, items: [{ line: 0, qty: 1, restock }], refund: o.pay === 'cash' ? 'cash' : 'card', reason, by: boss, at: o.at + (2 + i) * DAY });
-  });
+  [['Changed their mind', true], ['Faulty', false], ['Wrong item bought', true]].map(([reason, restock], i) => ({ reason, restock, o: past[Math.floor(past.length * (i + .5) / 3)], days: 2 + i })).filter(x => x.o)
+    .map(x => ({ ...x, at: x.o.at + x.days * DAY })).sort((a, b) => a.at - b.at).forEach(({ o, reason, restock, at }) => {
+      if (!o.returned) actions.takeReturn(s, { no: o.no, items: [{ line: 0, qty: 1, restock }], refund: o.pay === 'cash' ? 'cash' : 'card', reason, by: boss, at });
+    });
   s.returns.sort((a, b) => b.at - a.at);
 
   /* ---- goods received, sized so that every balance works out ---- */
   const soldAfter = (id, at) => -sum(s.ledger.filter(e => e.id === id && e.at > at), e => e.qty);
-  config.suppliers.slice(0, 5).forEach((supplier, i) => {
+  config.suppliers.slice(0, 5).map((supplier, i) => [supplier, i]).reverse().forEach(([supplier, i]) => {
     const at = today - (3 + i * 5) * DAY + (10 * 60 + r.int(0, 200)) * 6e4, lines = [];
     for (const p of goods.filter((_, k) => k % 5 === i)) {
       const max = target[p.id] + soldAfter(p.id, at), qty = Math.min(max, r.int(2, 10));
@@ -93,6 +93,7 @@ export function seed(config, now = Date.now()) {
     s.grns.push({ no, at, supplier, ref: `${supplier.slice(0, 2).toUpperCase()}${r.int(1000, 9999)}`, lines, total: sum(lines, l => l.qty * l.cost), by: s.users.find(u => u.role === 'stock')?.name || boss });
     lines.forEach(l => s.ledger.push({ at, id: l.id, qty: l.qty, type: 'grn', ref: no, by: s.users.find(u => u.role === 'stock')?.name || boss, note: supplier }));
   });
+  s.grns.sort((a, b) => b.at - a.at);
 
   /* ---- opening stock, then running balances ---- */
   const first = today - 31 * DAY;

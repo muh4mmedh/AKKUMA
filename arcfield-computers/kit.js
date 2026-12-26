@@ -33,7 +33,7 @@ export function toggleCompare(p) {
 export const Rs = ({ n }) => html`<b class="rs"><sup>Rs</sup>${num(n)}</b>`;
 export function Price({ p, extra = 0 }) {
   const o = shop.offer(p);
-  return html`<span class=${cx('price', o.saving > 0 && 'cut')}><${Rs} n=${o.price + extra}/>${o.saving > 0 && html` <s><span class="sr">Normal price </span>Rs ${num(p.price + extra)}</s>`}</span>`;
+  return html`<span class=${cx('price', o.saving > 0 && 'cut')}><${Rs} n=${o.price + extra}/>${o.saving > 0 && html` <s><span class="sr">Normal price </span>Rs\u00a0${num(p.price + extra)}</s>`}</span>`;
 }
 export const Stock = ({ p }) => html`<span class=${cx('st', stockClass(p))}><i/>${stockText(p)}</span>`;
 /* Digits that keep their width, for the countdown. */
@@ -43,7 +43,7 @@ export function Card({ p, eager = false }) {
   const liked = useSub(shop.wish).includes(p.id), comparing = useSub(shop.compare).includes(p.id), o = shop.offer(p), to = `#/p/${p.id}`;
   return html`<article class=${cx('card', p.photo && 'photo', !canBuy(p) && 'gone')} data-p=${p.id}>
     <a class="pic" href=${to} tabindex="-1" aria-hidden="true"><img data-morph src=${shop.src(p.img, '@s')} alt="" width="320" height="320" loading=${eager ? 'eager' : 'lazy'} decoding="async"/></a>
-    ${o.saving > 0 && html`<span class="flag">Save Rs ${num(o.saving)}</span>`}
+    ${o.saving > 0 && html`<span class="flag">Save <span>Rs\u00a0</span>${num(o.saving)}</span>`}
     <button type="button" class=${cx('iconbtn like', liked && 'on')} aria-pressed=${liked ? 'true' : 'false'} aria-label=${`Save ${p.name}`} onClick=${() => toggleSaved(p)}><${Icon} name=${liked ? 'hearted' : 'heart'} size=${22}/></button>
     <h3><a href=${to}>${p.name}</a></h3><p class="line">${p.line}</p>
     <div class="row"><div><${Price} p=${p}/><${Stock} p=${p}/></div>

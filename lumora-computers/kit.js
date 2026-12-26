@@ -29,13 +29,13 @@ export function toggleSaved(p) {
 
 export function Price({ p, extra = 0, from = false }) {
   const o = shop.offer(p);
-  return html`<span class=${cx('price', o.saving > 0 && 'cut')}>${from && html`<small>from </small>`}<b>LKR ${num(o.price + extra)}</b>${o.saving > 0 && html` <s><span class="sr">Normal price </span>${num(p.price + extra)}</s>`}</span>`;
+  return html`<span class=${cx('price', o.saving > 0 && 'cut')}>${from && html`<small>from </small>`}<b>LKR\u00a0${num(o.price + extra)}</b>${o.saving > 0 && html` <s><span class="sr">Normal price </span>${num(p.price + extra)}</s>`}</span>`;
 }
 export const Stock = ({ p }) => html`<span class=${cx('st', stockClass(p))}><i/>${stockText(p)}</span>`;
 
 /* A photo at its natural shape. `w` is roughly how wide it is shown, so the browser can pick a file. */
 export function Photo({ img, ar = 1, w = 480, alt = '', eager = false, ...rest }) {
-  const file = !/^(data:|blob:|https?:)/.test(img), wide = n => Math.round(ar >= 1 ? n : n * ar);
+  const file = img && !/^(data:|blob:|https?:)/.test(img), wide = n => Math.round(ar >= 1 ? n : n * ar);
   return html`<img src=${shop.src(img, file && w < 700 ? '@s' : '')} srcset=${file ? `${shop.src(img, '@s')} ${wide(760)}w, ${shop.src(img)} ${wide(1600)}w` : undefined} sizes=${file ? `${w}px` : undefined}
     alt=${alt} width=${Math.round(ar * 400)} height="400" loading=${eager ? 'eager' : 'lazy'} decoding="async" ...${rest}/>`;
 }
@@ -66,7 +66,7 @@ export function glide(change) {
 
 /* ---------- the laptop finder ---------- */
 export const USE = { study: ['Study and office work', 'Documents, browsing, video calls'], design: ['Design and video editing', 'Photoshop, Premiere, AutoCAD'], gaming: ['Gaming', 'Modern games at good settings'] };
-export const LIMIT = { 250000: ['Up to LKR 250,000', 'Great value, nothing wasted'], 400000: ['Up to LKR 400,000', 'More power and a better screen'], 0: ['No limit', 'The best we have'] };
+export const LIMIT = { 250000: ['Up to LKR\u00a0250,000', 'Great value, nothing wasted'], 400000: ['Up to LKR\u00a0400,000', 'More power and a better screen'], 0: ['No limit', 'The best we have'] };
 export const CARRY = { 1: ['Yes, every day', 'Campus, office, travel'], 0: ['No, it stays on a desk', 'Weight does not matter'] };
 export const answers = createList('lumora:finder', (() => { try { return sessionStorage; } catch { return undefined; } })(), {});
 export const answered = a => a.use != null && a.max != null && a.carry != null;
@@ -79,7 +79,7 @@ export function rank(s, a) {
     const price = offer(p, s).price, uses = p.uses || [], over = a.max ? price - a.max : 0, kg = p.kg || 1.8, ok = a.use == null || uses.includes(a.use), sold = !canBuy(p);
     const score = (a.use == null ? p.pop / 4 : uses[0] === a.use ? 60 : ok ? 40 : 0) + (over > 0 ? -80 - over / 20000 : a.max ? 30 - (a.max - price) / 20000 : a.max === 0 ? Math.min(45, price / 14000) : p.pop / 8)
       + (a.carry == null ? 0 : a.carry ? (kg <= 1.4 ? 25 : kg <= 1.7 ? 8 : -12) : kg <= 1.4 ? -4 : 4) - (sold ? 200 : 0);
-    const not = sold ? 'Sold out for now' : over > 0 ? `LKR ${num(over)} over your limit` : !ok ? { gaming: 'Too gentle for new games', design: 'Not made for design work', study: 'More than study needs' }[a.use] : a.carry && kg > 1.7 ? `Heavy to carry, ${kg} kg` : '';
+    const not = sold ? 'Sold out for now' : over > 0 ? `LKR\u00a0${num(over)} over your limit` : !ok ? { gaming: 'Too gentle for new games', design: 'Not made for design work', study: 'More than study needs' }[a.use] : a.carry && kg > 1.7 ? `Heavy to carry, ${kg} kg` : '';
     return { p, score, not };
   }).sort((x, y) => y.score - x.score);
   let good = 0; const notes = {}, fits = asked === 3 ? 'Fits all three answers' : 'Fits so far';
@@ -89,7 +89,7 @@ export function rank(s, a) {
 function reason(p, a, s) {
   const left = a.max ? a.max - offer(p, s).price : 0, bits = [];
   if (a.carry && p.kg <= 1.7) bits.push(`only ${p.kg} kg to carry`);
-  if (left >= 5000) bits.push(`LKR ${num(left)} under your limit`);
+  if (left >= 5000) bits.push(`LKR\u00a0${num(left)} under your limit`);
   const spec = k => p.specs.find(x => x[0].toLowerCase().startsWith(k))?.[1];
   if (a.use === 'gaming' && spec('graphics')) bits.unshift(spec('graphics').replace('NVIDIA ', '').replace(/,.*/, '') + ' graphics');
   else if (a.use === 'design' && spec('screen')) bits.unshift(/oled/i.test(spec('screen')) ? 'an OLED screen' : /retina/i.test(spec('screen')) ? 'a Retina screen' : `a ${spec('screen').match(/[\d.]+"/)?.[0].replace('"', '-inch') || 'sharp'} screen`);

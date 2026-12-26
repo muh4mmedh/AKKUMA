@@ -26,12 +26,12 @@ export const Seg = ({ label, value, onChange, items }) => html`<div class="seg" 
 export const Seek = ({ value, onInput, label, id, hint = label, ...rest }) => html`<div class="seek"><${Icon} name="search" size=${20}/><input type="search" id=${id} aria-label=${label} placeholder=${hint} autocomplete="off" spellcheck="false" value=${value} onInput=${e => onInput(e.target.value)} ...${rest}/>${value && html`<button type="button" class="iconbtn" aria-label="Clear" onClick=${e => { onInput(''); e.currentTarget.parentNode.querySelector('input').focus(); }}><${Icon} name="x" size=${16}/></button>`}</div>`;
 const MARK = { good: 'ok', warn: 'clock', bad: 'warn', info: 'info', plain: null };
 export const Status = ({ kind = 'plain', icon = MARK[kind], children }) => html`<span class=${`stt ${kind}`}>${icon && html`<${Icon} name=${icon} size=${16}/>`}${children}</span>`;
-export const Pic = ({ p, img = p?.img, size = 48 }) => html`<span class=${cx('pic', p && p.photo !== true && !/^data:/.test(img || '') && 'cut')} style=${`--s:${size}px`}>${img ? html`<img src=${office.shop.src(img, '@s')} alt="" loading="lazy" decoding="async"/>` : html`<${Icon} name="image" size=${20}/>`}</span>`;
+export const Pic = ({ p, img = p?.img, size = 48 }) => html`<span class=${cx('pic', p && p.photo !== true && !/^data:/.test(img || '') && 'cut')} style=${`--s:${size}px`}>${img ? html`<img src=${office.shop.src(img, '@s')} alt="" loading="lazy" decoding="async"/>` : html`<${Icon} name=${p?.service ? 'wrench' : 'image'} size=${20}/>`}</span>`;
 export const Item = ({ p, sub }) => html`<span class="itm"><${Pic} p=${p}/><span><b>${p.name}</b>${sub && html`<small>${sub}</small>`}</span></span>`;
 export const Nothing = ({ children, title }) => html`<div class="nothing"><h2>${title}</h2><p>${children}</p></div>`;
 
 /* ---------- tables ----------
-   cols: { h: heading, v: row => cell, n: true for numbers, c: class }. The first column names the row.
+   cols: { h: heading, s: shorter heading for phones, v: row => cell, n: true for numbers, c: class }. The first column names the row.
    When the columns do not fit, each row folds into a small block, so nothing ever scrolls sideways. */
 export function Table({ label, cols, rows, keyOf = r => r.no || r.id, to, onRow, limit = 40, empty = 'Nothing here yet.', foot }) {
   const [show, setShow] = useState(limit), [fold, setFold] = useState(false), wrap = useRef(); useEffect(() => setShow(limit), [label]);
@@ -43,7 +43,7 @@ export function Table({ label, cols, rows, keyOf = r => r.no || r.id, to, onRow,
   if (!rows.length) return html`<p class="tb-0">${empty}</p>`;
   const open = r => e => { if (e.target.closest('a,button,input,select,label')) return; if (to) go(to(r)); else onRow?.(r); };
   return html`<div class="tb-w" ref=${wrap}><table role="table" class=${cx('tb', (to || onRow) && 'go', fold && 'fold')}><caption class="sr">${label}</caption><thead role="rowgroup"><tr role="row">${cols.map((c, i) => html`<th key=${i} role="columnheader" scope="col" class=${cx(c.n && 'n', c.c)}>${c.h}</th>`)}</tr></thead>
-    <tbody role="rowgroup">${rows.slice(0, show).map(r => html`<tr role="row" key=${keyOf(r)} onClick=${to || onRow ? open(r) : undefined}>${cols.map((c, i) => i === 0 ? html`<th key=${i} role="rowheader" scope="row" class=${cx(c.c)}>${to ? html`<a href=${`#/${to(r)}`}>${c.v(r)}</a>` : onRow ? html`<button type="button" class="tb-b" onClick=${() => onRow(r)}>${c.v(r)}</button>` : c.v(r)}</th>` : html`<td key=${i} role="cell" class=${cx(c.n && 'n', c.c)} data-h=${c.h}>${c.v(r)}</td>`)}</tr>`)}</tbody>${foot && html`<tfoot>${foot}</tfoot>`}</table></div>
+    <tbody role="rowgroup">${rows.slice(0, show).map(r => html`<tr role="row" key=${keyOf(r)} onClick=${to || onRow ? open(r) : undefined}>${cols.map((c, i) => i === 0 ? html`<th key=${i} role="rowheader" scope="row" class=${cx(c.c)}>${to ? html`<a href=${`#/${to(r)}`}>${c.v(r)}</a>` : onRow ? html`<button type="button" class="tb-b" onClick=${() => onRow(r)}>${c.v(r)}</button>` : c.v(r)}</th>` : html`<td key=${i} role="cell" class=${cx(c.n && 'n', c.c)} data-h=${c.s || c.h}>${c.v(r)}</td>`)}</tr>`)}</tbody>${foot && html`<tfoot>${foot}</tfoot>`}</table></div>
     ${rows.length > show && html`<p class="tb-more"><button type="button" class="btn small" onClick=${() => setShow(n => n + 60)}>Show more</button><span>${num(show)} of ${num(rows.length)}</span></p>`}`;
 }
 
