@@ -1,5 +1,5 @@
 /* The counter: scan or tap, take the money, print the receipt. The sale is written on the same paper roll. */
-import { html, useState, useEffect, useRef, useSub, useTitle, Icon, Qty, cx, go, toast, calm } from '../ui.js';
+import { html, useState, useEffect, useRef, useSub, useMedia, useTitle, Icon, Qty, cx, go, toast, calm } from '../ui.js';
 import { createList } from '../store.js';
 import { priceCart, sum } from '../pricing.js';
 import { num, plural } from '../format.js';
@@ -12,7 +12,7 @@ const EMPTY = { lines: [], name: '', phone: '', off: null };
 
 export function Counter() {
   if (!sale) sale = createList(`shop-demo:${office.shop.cfg.id}:sale`, mem, EMPTY);
-  const s = useShop(), v = useSub(sale), [q, setQ] = useState(''), [cat, setCat] = useState(''), [done, setDone] = useState(null), [step, setStep] = useState(''), [open, setOpen] = useState(false), [more, setMore] = useState(false), scan = useRef(); useTitle(`Counter, ${office.shop.cfg.name} back office`);
+  const s = useShop(), v = useSub(sale), [q, setQ] = useState(''), [cat, setCat] = useState(''), [done, setDone] = useState(null), [step, setStep] = useState(''), [open, setOpen] = useState(false), [more, setMore] = useState(false), scan = useRef(), added = useRef(0), keys = useMedia('(pointer: fine)'); useTitle(`Counter, ${office.shop.cfg.name} back office`);
   const quote = priceCart(v.lines, s, { manual: v.off }), goods = Object.values(s.products).filter(p => !p.hidden && (!p.service || p.price > 0)), list = q.trim() ? look(s, q, goods) : goods.filter(p => cat === 'svc' ? p.service : !p.service && (!cat || p.cat === cat)).sort((a, b) => (b.stock > 0) - (a.stock > 0) || b.pop - a.pop);
   const put = patch => sale.set(x => ({ ...x, ...patch })), have = id => sum(v.lines.filter(l => l.id === id), l => l.qty);
   const add = p => {
@@ -20,7 +20,13 @@ export function Counter() {
     setDone(null); setStep(''); sale.set(x => ({ ...x, lines: x.lines.some(l => l.id === p.id) ? x.lines.map(l => l.id === p.id ? { ...l, qty: l.qty + 1 } : l) : [...x.lines, { id: p.id, qty: 1 }] }));
   };
   const qty = (id, n) => put({ lines: n > 0 ? v.lines.map(l => l.id === id ? { ...l, qty: n } : l) : v.lines.filter(l => l.id !== id) });
-  const enter = e => { if (e.key !== 'Enter') return; e.preventDefault(); const p = look(s, q, goods)[0]; if (p) { add(p); setQ(''); } else if (q.trim()) toast(`Nothing has the code ${q.trim()}`, { bad: true }); };
+  /* Enter adds the best match. With nothing typed it moves on to the money, so a sale is scan, Enter, Enter, amount, Enter.
+     Some scanners send Enter twice, so one that follows a scan straight away does not count. */
+  const enter = e => {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    if (!q.trim()) { if (v.lines.length && !e.repeat && e.timeStamp - added.current > 300) { setOpen(true); requestAnimationFrame(() => document.querySelector('.pays .btn, #cash-got')?.focus()); } return; }
+    const p = look(s, q, goods)[0]; if (p) { add(p); setQ(''); added.current = e.timeStamp; } else toast(`Nothing has the code ${q.trim()}`, { bad: true });
+  };
   /* A scanner types like a very fast keyboard. Whatever has the focus, its letters belong in the search box. */
   useEffect(() => {
     const f = e => { if (e.key.length === 1 && e.key !== ' ' && e.key !== '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.target.closest?.('input,textarea,select,dialog')) scan.current?.querySelector('input').focus(); };
@@ -30,7 +36,7 @@ export function Counter() {
   const finish = (pay, tendered = 0) => { const o = act('sell', { lines: v.lines, pay, tendered, manual: v.off, customer: { name: v.name, phone: v.phone } }); if (!o) return; sale.set(EMPTY); setMore(false); setStep(''); setDone(o); requestAnimationFrame(() => document.querySelector('.till .again')?.focus()); };
   const fresh = () => { setDone(null); setOpen(false); scan.current?.querySelector('input')?.focus(); };
   const cats = s.categories.filter(c => goods.some(p => p.cat === c.id && !p.service));
-  return html`<main id="main" class="counter"><section class="shelf"><header><h1 class="sr">Counter</h1><div ref=${scan} class="scan"><${Seek} value=${q} onInput=${setQ} label="Scan or search" hint="Scan a barcode, or type a name" autofocus onKeyDown=${enter}/></div>
+  return html`<main id="main" class="counter"><section class="shelf"><header><h1 class="sr">Counter</h1><div ref=${scan} class="scan"><${Seek} value=${q} onInput=${setQ} label="Scan or search" hint=${v.lines.length && keys ? 'Scan the next one, or press Enter to pay' : 'Scan a barcode, or type a name'} autofocus onKeyDown=${enter}/></div>
       <div class="chips" role="group" aria-label="Category">${[['', 'Everything'], ...cats.map(c => [c.id, c.short || c.name]), ...(goods.some(p => p.service) ? [['svc', 'Services']] : [])].map(([k, t]) => html`<button type="button" key=${k} aria-pressed=${cat === k && !q.trim() ? 'true' : 'false'} onClick=${() => { setCat(k); setQ(''); }}>${t}</button>`)}</div></header>
     ${list.length ? html`<ul class="tiles">${list.slice(0, 60).map(p => { const o = office.shop.offer(p), out = !p.service && !p.toOrder && p.stock <= have(p.id), n = have(p.id); return html`<li key=${p.id}><button type="button" class=${cx('tile', out && 'out')} onClick=${() => add(p)}><${Pic} p=${p} size=${140}/><b>${p.name}</b><span><em>${num(o.price)}</em><small>${p.service ? 'Service' : p.toOrder && p.stock <= 0 ? 'To order' : p.stock > 0 ? `${p.stock - n} left` : 'Sold out'}</small></span>${n > 0 && html`<i>${n}</i>`}</button></li>`; })}</ul>` : html`<p class="tb-0">Nothing matches “${q.trim()}”.</p>`}</section>
     <aside class=${cx('till', open && 'open')} aria-label="This sale">${done ? html`<div class="till-d"><div class="till-c" role="status">${done.pay === 'cash' ? html`<span>Give back</span><b>${money(done.tendered - done.total)}</b>` : html`<span>${done.pay === 'account' ? 'On account' : 'Paid by card'}</span><b>${money(done.total)}</b>`}</div>

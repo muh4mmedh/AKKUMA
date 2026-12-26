@@ -81,6 +81,10 @@ export function mount(App, root) {
     e.preventDefault(); go(a.getAttribute('href'), { from: a.closest('[data-p]') });
   });
 }
+
+/* The keyboard's first stop: past the menus, straight to the page. */
+export const SkipLink = () => html`<a class="skip" href="#main" onClick=${e => { e.preventDefault(); const m = document.getElementById('main'); m.tabIndex = -1; m.focus(); }}>Skip to the page</a>`;
+
 export function useTitle(title) { useEffect(() => { document.title = title; }, [title]); }
 
 /* ---------- dialogs: the browser's own <dialog>, so focus, Escape and screen readers just work ---------- */

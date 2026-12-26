@@ -1,5 +1,5 @@
 /* The back office, shared by the three shops. A shop's manage/index.html calls openOffice() with its own data. */
-import { html, render, useState, useEffect, useRef, useSub, useMedia, Icon, Dialog, Toasts, cx, go, toast, setIcons, mount, useTitle } from '../ui.js';
+import { html, render, useState, useEffect, useRef, useSub, useMedia, Icon, Dialog, Toasts, SkipLink, cx, go, toast, setIcons, mount, useTitle } from '../ui.js';
 import ICONS from '../icons/regular.js';
 import { openShop } from '../shop.js';
 import { RIGHTS } from '../store.js';
@@ -70,7 +70,7 @@ function App({ route }) {
   let body; if (!item) body = html`<${Page} title="There is nothing here"><${Nothing} title="This address does not lead anywhere">Choose something from the menu.<//><//>`;
   else if (!s.settings.erp && ERP.includes(here)) body = html`<${Off} name=${item[1]}/>`; else if (item[3] && !can(item[3])) body = html`<${Locked} right=${item[3]} name=${item[1]}/>`; else { const Screen = SCREENS[here](route.path); body = html`<${Screen} key=${here === 'returns' || !route.path[1] ? route.path.join('/') : `${route.path.join('/')}${here === 'offers' ? route.q.get('kind') || '' : ''}`} route=${route} id=${route.path[1]} no=${route.path[1]}/>`; }
   const tabs = [['', 'Today', 'home'], ...(s.settings.erp && can('sell') ? [['counter', 'Counter', 'store']] : []), ...(can('orders') ? [['orders', 'Orders', 'bag']] : []), ...(can('products') ? [['products', 'Products', 'box']] : [])];
-  return html`<a class="skip" href="#main" onClick=${e => { e.preventDefault(); document.querySelector('main h1, main input')?.focus(); }}>Skip to the page</a><${DemoBar} shop=${office.shop} office/>
+  return html`<${SkipLink}/><${DemoBar} shop=${office.shop} office/>
     <div class=${cx('frame', here === 'counter' && 'wide')}>${small ? html`<header class="topm"><a class="logo" href="#/">${cfg.short}</a><button type="button" class="iconbtn" aria-label="Find anything" onClick=${() => setBox('find')}><${Icon} name="search" size=${24}/></button><${Who} onClick=${() => setBox('who')}/></header>`
       : html`<aside class="side-n" aria-label="Back office menu"><a class="logo" href="#/">${cfg.short}</a><button type="button" class="finder" onClick=${() => setBox('find')}><${Icon} name="search" size=${20}/>Find anything<kbd>/</kbd></button><${Menu} here=${here}/><${Who} onClick=${() => setBox('who')}/></aside>`}<div class="body">${body}</div></div>
     ${small && html`<nav class="tabs-b" aria-label="Main">${tabs.map(([to, t, i]) => html`<a key=${to} href=${`#/${to}`} aria-current=${here === to ? 'page' : undefined}><${Icon} name=${i} size=${24}/>${t}</a>`)}<button type="button" onClick=${() => setBox('menu')} aria-expanded=${box === 'menu' ? 'true' : 'false'}><${Icon} name="menu" size=${24}/>More</button></nav>`}

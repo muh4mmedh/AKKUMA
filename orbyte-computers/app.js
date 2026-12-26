@@ -1,5 +1,5 @@
 /* Orbyte Computers: the frame around every page, and which page to show. */
-import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, cx, go } from '../shop-core/ui.js';
+import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
 import { onSale } from '../shop-core/shop.js';
 import { num, plural } from '../shop-core/format.js';
@@ -73,7 +73,7 @@ function App({ route }) {
     const f = e => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); setPanel('search'); } };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, []);
-  return html`<a class="skip" href="#main" onClick=${e => { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); }}>Skip to the page</a><${DemoBar} shop=${shop}/><${Letterhead}/><${Header} route=${route}/><${Page} route=${route}/><${Footer}/>
+  return html`<${SkipLink}/><${DemoBar} shop=${shop}/><${Letterhead}/><${Header} route=${route}/><${Page} route=${route}/><${Footer}/>
     <${Dialog} open=${panel === 'cart'} onClose=${close} class="drawer" labelledby="cart-title"><${CartPanel} shop=${shop} onClose=${close} opening="Hi Orbyte, can you quote me for these?"/><//>
     <${Dialog} open=${panel === 'search'} onClose=${close} class="topsheet" label="Search"><${Search} close=${close}/><//>
     <${Dialog} open=${panel === 'menu'} onClose=${close} class="topsheet tall" label="Menu"><${Menu} close=${close}/><//><${Toasts}/>`;

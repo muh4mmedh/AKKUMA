@@ -1,5 +1,5 @@
 /* Arcfield Computers: the frame around every page, and which page to show. */
-import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, cx, go } from '../shop-core/ui.js';
+import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
 import { search, count } from '../shop-core/catalogue.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
@@ -86,7 +86,7 @@ function App({ route }) {
     const f = e => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); setPanel('search'); } };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, []);
-  return html`<a class="skip" href="#main" onClick=${e => { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); }}>Skip to the page</a><${DemoBar} shop=${shop}/><${Header} route=${route}/><${Page} route=${route}/><${Footer}/><${CompareBar} route=${route}/>
+  return html`<${SkipLink}/><${DemoBar} shop=${shop}/><${Header} route=${route}/><${Page} route=${route}/><${Footer}/><${CompareBar} route=${route}/>
     <${Dialog} open=${panel === 'cart'} onClose=${close} class="drawer" labelledby="cart-title"><${CartPanel} shop=${shop} onClose=${close}/><//>
     <${Dialog} open=${panel === 'search'} onClose=${close} class="topsheet" label="Search"><${Search} close=${close}/><//>
     <${Dialog} open=${panel === 'menu'} onClose=${close} class="topsheet menu" label="Menu"><${Menu} close=${close}/><//><${Toasts}/>`;
