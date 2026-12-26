@@ -29,7 +29,7 @@ function Dial() {
 
 function Hero() {
   const s = useSub(shop.store), n = onSale(s).length;
-  return html`<section class="hero"><${Dial}/><h1>Every part,<br/>every price</h1><p class="h-p">${n} lines on one list, with today’s stock. Pay online, or send us your list on WhatsApp.</p><${SearchBox} big/>
+  return html`<section class="hero"><${Dial}/><h1>Every part, <br/>every price</h1><p class="h-p">${n} lines on one list, with today’s stock. Pay online, or send us your list on WhatsApp.</p><${SearchBox} big/>
     <p class="h-try"><span>Or try</span>${['used under 50,000', 'DDR5', 'wireless mouse'].map(q => html`<button type="button" class="textbtn" key=${q} onClick=${() => { look({ q }); requestAnimationFrame(() => document.getElementById('list')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })); }}>${q}</button>`)}</p></section>`;
 }
 
