@@ -43,7 +43,7 @@ function show(change, { from, back } = {}) {
   const settle = () => {
     document.querySelectorAll('[data-morph][style*="view-transition-name"]').forEach(e => { e.style.viewTransitionName = ''; });
     const h = document.querySelector('[data-focus]') || document.querySelector('main h1');
-    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (h) { if (h.tabIndex < 0) h.tabIndex = -1; h.focus({ preventScroll: true }); }
   };
   if (!document.startViewTransition || calm() || document.visibilityState === 'hidden') { change(); settle(); return; }
   if (lead) lead.style.viewTransitionName = MORPH;

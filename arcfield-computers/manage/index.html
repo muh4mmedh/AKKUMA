@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arcfield Computers back office</title>
+<meta name="description" content="Prices, stock, discounts, orders and an optional mini ERP for Arcfield Computers. A concept by Ark Devs with sample data that stays in your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFE60A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFE60A'/%3E%3Ccircle cx='16' cy='30' r='17'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../../shop-core/fonts/special-gothic.woff2" crossorigin>
+<link rel="stylesheet" href="../../shop-core/core.css">
+<link rel="stylesheet" href="../../shop-core/office/office.css">
+<style>
+@font-face { font-family: SGX; src: url(../../shop-core/fonts/special-gothic-expanded-one.woff2) format('woff2'); font-display: swap; }
+:root { --tone: #ffe60a; --ink: #000; --soft: #595959; --logo: 400 27px/1 SGX, 'Arial Black', sans-serif; --logo-track: -.035em; }
+</style>
+<link rel="modulepreload" href="../data.js">
+<link rel="modulepreload" href="../../shop-core/vendor/preact.js">
+<link rel="modulepreload" href="../../shop-core/ui.js">
+<link rel="modulepreload" href="../../shop-core/store.js">
+<link rel="modulepreload" href="../../shop-core/seed.js">
+<link rel="modulepreload" href="../../shop-core/pricing.js">
+<link rel="modulepreload" href="../../shop-core/format.js">
+<link rel="modulepreload" href="../../shop-core/catalogue.js">
+<link rel="modulepreload" href="../../shop-core/checkout.js">
+<link rel="modulepreload" href="../../shop-core/shop.js">
+<link rel="modulepreload" href="../../shop-core/icons/regular.js">
+<link rel="modulepreload" href="../../shop-core/office/app.js">
+<link rel="modulepreload" href="../../shop-core/office/parts.js">
+<link rel="modulepreload" href="../../shop-core/office/today.js">
+<link rel="modulepreload" href="../../shop-core/office/sell.js">
+<link rel="modulepreload" href="../../shop-core/office/orders.js">
+<link rel="modulepreload" href="../../shop-core/office/repairs.js">
+<link rel="modulepreload" href="../../shop-core/office/products.js">
+<link rel="modulepreload" href="../../shop-core/office/photos.js">
+<link rel="modulepreload" href="../../shop-core/office/offers.js">
+<link rel="modulepreload" href="../../shop-core/office/stock.js">
+<link rel="modulepreload" href="../../shop-core/office/setup.js">
+<link rel="modulepreload" href="../../shop-core/office/docs.js">
+<link rel="modulepreload" href="../../shop-core/office/barcode.js">
+<script type="module">
+import shop from '../data.js';
+import { openOffice } from '../../shop-core/office/app.js';
+openOffice(shop);
+</script>
+</head>
+<body>
+<div id="app"><main class="pg"><h1>Arcfield Computers back office</h1><noscript><p>This demo needs JavaScript. Please turn it on to look around.</p></noscript></main></div>
+<div id="paper"></div>
+</body>
+</html>

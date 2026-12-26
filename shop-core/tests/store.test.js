@@ -139,7 +139,7 @@ test('editing a product changes price, stock and the ledger together', () => {
   const n = st.act('saveProduct', { name: 'USB hub', price: 4500, cat: 'acc', stock: 5 });
   assert.equal(n.id, 'usb-hub'); assert.equal(st.act('saveProduct', { name: 'USB hub', price: 4500, cat: 'acc' }).id, 'usb-hub-2');
   assert.throws(() => st.act('saveProduct', { name: 'x', price: 1, cat: 'none' }), /category/);
-  assert.throws(() => st.act('saveProduct', { name: 'x', price: 1, cat: 'acc', sku: n.sku }), /SKU/);
+  assert.throws(() => st.act('saveProduct', { name: 'x', price: 1, cat: 'acc', sku: n.sku }), /item code/);
   assert.deepEqual(stockMismatch(st.get()), []);
 });
 

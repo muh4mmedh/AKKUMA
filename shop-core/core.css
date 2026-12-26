@@ -113,5 +113,6 @@
     .tl { grid-auto-flow: row; margin: 32px 0; } .tl li { padding: 2px 0 26px 48px; } .tl li::before { left: 13px; right: auto; top: 0; bottom: 0; width: 4px; height: auto; }
     .ord-demo { grid-template-columns: 1fr; } .ord-demo .btn { grid-column: 1; grid-row: auto; margin-top: 10px; } .demobar p span { display: none; } .rep-notes li { flex-direction: column; gap: 2px; }
   }
+  html.embed .demobar { display: none; } html.embed { scrollbar-width: none; }
   @media print { .demobar, .toasts { display: none !important; } }
 }

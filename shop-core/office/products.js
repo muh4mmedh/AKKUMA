@@ -1,0 +1,120 @@
+/* The catalogue: products, prices, labels and categories. */
+import { html, useState, useEffect, useRef, useMedia, useTitle, Icon, Field, Switch, Qty, cx, go, toast, calm } from '../ui.js';
+import { num, plural, when, matches, date } from '../format.js';
+import { newPrice } from '../store.js';
+import { sum } from '../pricing.js';
+import { office, useShop, can, act, money, Page, Seg, Seek, Status, Pic, Item, Table, Num, Picker, Ask, Nothing, number, look, tick } from './parts.js';
+import { Photos, OnePhoto } from './photos.js';
+import { Barcode } from './barcode.js';
+import { Label, printLabels } from './docs.js';
+
+const query = (route, patch) => { const q = new URLSearchParams(route.q); for (const [k, v] of Object.entries(patch)) v ? q.set(k, v) : q.delete(k); const t = q.toString(); go(route.path.join('/') + (t ? `?${t}` : ''), { replace: true, stay: true }); };
+const low = p => !p.service && !p.toOrder && p.stock > 0 && p.stock <= (p.reorder ?? 2), out = p => !p.service && !p.toOrder && p.stock <= 0;
+export const Stock = ({ p }) => p.service ? html`<span class="soft">Service</span>` : out(p) ? html`<${Status} kind="bad">Sold out<//>` : low(p) ? html`<${Status} kind="warn" icon="warn">${num(p.stock)} left<//>` : p.stock <= 0 ? html`<span class="soft">Ordered in</span>` : html`<span>${num(p.stock)}</span>`;
+export const save = (p, patch, words) => { const old = Object.fromEntries(Object.keys(patch).map(k => [k, p[k]])); if (act('saveProduct', { id: p.id, ...patch })) toast(words, { action: 'Undo', onAction: () => act('saveProduct', { id: p.id, ...old }) }); };
+
+/* ---------- the list ---------- */
+export function Products({ route }) {
+  const s = useShop(), show = route.q.get('show') || 'all', cat = route.q.get('cat') || '', [q, setQ] = useState(''); useTitle(`Products, ${office.shop.cfg.name} back office`);
+  const all = Object.values(s.products), offer = office.shop.offer, is = { all: p => !p.hidden, low: p => !p.hidden && low(p), out: p => !p.hidden && out(p), offer: p => !p.hidden && offer(p).by, hidden: p => p.hidden }, n = k => all.filter(is[k]).length;
+  const list = (q ? look(s, q, all.filter(is[show])) : all.filter(is[show])).filter(p => !cat || p.cat === cat), prices = can('prices'), cost = can('cost') && s.settings.erp;
+  return html`<${Page} title="Products" sub=${`${plural(n('all'), 'product')} on the website.`} actions=${html`<a class="btn main" href=${`#/products/new${cat ? `?cat=${cat}` : ''}`}><${Icon} name="plus" size=${20}/>Add a product</a>${prices && html`<a class="btn" href="#/products/prices">Change many prices</a>`}<a class="btn" href="#/products/labels"><${Icon} name="barcode" size=${20}/>Print labels</a>`}>
+    <div class="bar"><${Seg} label="Which products" value=${show} onChange=${k => query(route, { show: k === 'all' ? '' : k })} items=${[['all', 'All'], ['low', 'Running low', n('low')], ['out', 'Sold out', n('out')], ['offer', 'On offer', n('offer')], ['hidden', 'Hidden', n('hidden')]]}/>
+      <select aria-label="Category" onChange=${e => query(route, { cat: e.target.value })}><option value="">Every category</option>${s.categories.map(c => html`<option key=${c.id} value=${c.id} selected=${c.id === cat}>${c.name}</option>`)}</select><${Seek} value=${q} onInput=${setQ} label="Find a product" hint="Name, brand or code"/></div>
+    <${Table} label=${`Products ${show} ${cat}`} rows=${list} to=${p => `products/${p.id}`} empty="No products match." cols=${[{ h: 'Product', v: p => html`<${Item} p=${p} sub=${p.sku}/>`, c: 'wide' }, { h: 'Category', v: p => s.categories.find(c => c.id === p.cat)?.name, c: 'soft' },
+      { h: `Price, ${office.shop.cfg.currency}`, n: true, v: p => html`${prices ? html`<${Num} value=${p.price} label=${`Price of ${p.name}`} onSave=${v => save(p, { price: v }, `${p.name} is now ${money(v)}`)}/>` : num(p.price)}` }, { h: 'On offer', n: true, v: p => { const o = offer(p); return o.by ? html`<b class="offp" title=${o.by.name}>${num(o.price)}</b>` : ''; } },
+      ...(cost ? [{ h: 'Profit', n: true, c: 'soft', v: p => { const e = offer(p).price; return e ? `${Math.round((e - (p.cost || 0)) / e * 100)}%` : ''; } }] : []), { h: 'Stock', n: true, v: p => html`<${Stock} p=${p}/>` }, { h: 'On the website', v: p => html`<${Switch} small on=${!p.hidden} label=${`${p.name} on the website`} onChange=${v => save(p, { hidden: !v }, v ? `${p.name} is on the website` : `${p.name} is off the website`)}/>` }]}/><//>`;
+}
+
+/* ---------- one product, with the shop beside it ---------- */
+const BLANK = { name: '', line: '', desc: '', brand: '', sku: '', price: 0, cost: 0, stock: 0, reorder: 2, warranty: '1 year', specs: [], uses: [], img: '', imgs: [], pop: 60 };
+const drafts = new Map();                               // typed but not saved: kept while you look at something else
+const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
+
+export function ProductEdit({ id, route }) {
+  const s = useShop(), fresh = id === 'new', p = fresh ? { ...BLANK, cat: route.q.get('cat') || s.categories[0].id } : s.products[id], [patch, setPatch] = useState(() => drafts.get(id) || {}), [err, setErr] = useState({}), [ask, setAsk] = useState(false), form = useRef(), seek = useRef(), wide = useMedia('(min-width: 1180px)');
+  const d = { ...p, ...patch }, dirty = Object.keys(patch).length > 0; useTitle(`${p?.name || 'New product'}, ${office.shop.cfg.name} back office`);
+  useEffect(() => { dirty ? drafts.set(id, patch) : drafts.delete(id); if (!dirty) return; const f = e => e.preventDefault(); addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, [patch]);
+  const put = more => { setErr({}); setPatch(x => { const n = { ...x, ...more }; for (const k of Object.keys(n)) if (same(n[k], p[k])) delete n[k]; return n; }); }, set = k => v => put({ [k]: v?.target ? v.target.value : v });
+  const keep = () => {
+    const bad = x => { setErr({ [x.field || 'form']: x.message }); requestAnimationFrame(() => form.current.querySelector('[aria-invalid], .formerr')?.focus()); };
+    if (patch.price === null || (fresh && !patch.price)) return bad({ field: 'price', message: 'Enter a price.' });
+    const r = act('saveProduct', { ...(fresh ? { ...p, sku: '' } : { id }), ...patch, ...(patch.specs && { specs: patch.specs.filter(([k, v]) => k.trim() && v.trim()) }) }, bad); if (!r) return;
+    drafts.delete(id); setPatch({}); toast(fresh ? `${r.name} is on the website` : 'Saved. The shop shows it already.'); if (fresh) go(`products/${r.id}`, { replace: true });
+  };
+  useEffect(() => { const f = e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) keep(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
+  if (!p) return html`<${Page} title="No such product" back=${['#/products', 'Products']}><${Nothing} title="We cannot find it">It may belong to an earlier demo.<//><//>`;
+  const text = (k, label, props = {}) => html`<${Field} label=${label} error=${err[k]} hint=${props.hint}>${a => html`<input ...${a} value=${d[k] ?? ''} autocomplete="off" disabled=${props.off} placeholder=${props.eg} onInput=${set(k)} onFocus=${() => seek.current?.(props.see || k)}/>`}<//>`;
+  const count = (k, label, props = {}) => html`<${Field} label=${label} error=${err[k]} hint=${props.hint}>${a => html`<${Amount} a=${a} value=${d[k]} disabled=${props.off} onChange=${set(k)} onFocus=${() => seek.current?.(k)}/>`}<//>`;
+  const prices = fresh || can('prices'), cost = can('cost') && s.settings.erp, live = office.shop.offer({ ...d, id: p.id || 'draft', price: d.price || 0 }), profit = live.price - (d.cost || 0), moves = fresh ? [] : s.ledger.filter(e => e.id === id).slice(-6).reverse();
+  return html`<${Page} class=${cx('edit', wide && 'beside')} title=${fresh ? 'New product' : p.name} back=${['#/products', 'Products']} sub=${fresh ? 'It goes on the website as soon as you save it.' : html`${p.sku}, ${p.hidden ? 'hidden from the website' : 'on the website'}`} actions=${!fresh && html`<a class="btn" href=${`../#/p/${id}`} target="_blank" rel="noopener"><${Icon} name="external" size=${20}/>See it in the shop</a><button type="button" class="btn" onClick=${() => p.hidden ? save(p, { hidden: false }, `${p.name} is back on the website`) : setAsk(true)}>${p.hidden ? 'Put it on the website' : 'Take it off the website'}</button>`}>
+    <div class="edit-g"><form ref=${form} onSubmit=${e => { e.preventDefault(); keep(); }} novalidate>
+      <fieldset><legend>Photos</legend><${Photos} img=${d.img} imgs=${d.imgs} onChange=${x => { seek.current?.('top'); put(x); }}/></fieldset>
+      <fieldset><legend>Words</legend>${text('name', 'Name', { see: 'top' })}${text('line', 'One line that says the most', { see: 'top', eg: 'Ryzen 5, 16GB, 15.6 inch' })}<${Field} label="Description">${a => html`<textarea ...${a} rows="4" value=${d.desc} onInput=${set('desc')} onFocus=${() => seek.current?.('desc')}/>`}<//></fieldset>
+      <fieldset><legend>Price and stock</legend><div class="two">${count('price', `Price (${office.shop.cfg.currency})`, { off: !prices, hint: prices ? '' : 'You do not have the right to change prices' })}${cost && count('cost', `What it costs you (${office.shop.cfg.currency})`)}</div>
+        ${live.by && html`<p class="aside"><${Icon} name="tag" size=${20}/><span>Customers pay <b>${money(live.price)}</b> now, because of <a href=${`#/offers/${live.by.id}`}>${live.by.name}</a>.</span></p>`}${cost && d.price > 0 && html`<p class=${cx('aside', profit < 0 && 'bad')}><${Icon} name=${profit < 0 ? 'warn' : 'chart'} size=${20}/><span>${profit < 0 ? html`This sells for <b>${money(-profit)}</b> less than it costs.` : html`Each one makes <b>${money(profit)}</b>, ${Math.round(profit / live.price * 100)}% of the price.`}</span></p>`}
+        ${!d.service && html`<div class="two">${count('stock', 'In stock', { off: !can('stock') && !fresh, hint: !can('stock') && !fresh ? 'You do not have the right to change stock' : fresh ? '' : 'A new number is booked as a stock count' })}${count('reorder', 'Warn me when it gets down to')}</div><label class="tick"><input type="checkbox" checked=${!!d.toOrder} onChange=${e => put({ toOrder: e.target.checked })}/>Customers can still order it when the shelf is empty</label>`}</fieldset>
+      <fieldset><legend>Where it belongs</legend><div class="two"><${Field} label="Category" error=${err.cat}>${a => html`<select ...${a} onChange=${set('cat')}>${s.categories.map(c => html`<option key=${c.id} value=${c.id} selected=${c.id === d.cat}>${c.name}</option>`)}</select>`}<//>${text('brand', 'Brand', { see: 'top' })}</div><div class="two">${text('sku', 'Item code (SKU)', { hint: fresh ? 'Leave it empty and we make one' : '' })}${text('warranty', 'Warranty')}</div>${d.sku && html`<div class="bc"><${Barcode} text=${d.sku} height=${44}/>${!fresh && html`<a class="textbtn" href=${`#/products/labels?ids=${id}`}>Print labels</a>`}</div>`}</fieldset>
+      <fieldset><legend>Details</legend><${Specs} list=${d.specs || []} onChange=${set('specs')} onFocus=${() => seek.current?.('specs')}/></fieldset>
+      ${err.form && html`<p class="formerr" tabindex="-1">${err.form}</p>`}${fresh && !dirty && html`<button type="submit" class="btn main">Save product</button>`}
+      ${dirty && html`<div class="savebar" role="region" aria-label="Changes"><span>${fresh ? 'Not saved yet' : 'Not saved yet. The shop still shows the old one.'}</span><button type="button" class="btn" onClick=${() => { drafts.delete(id); setPatch({}); setErr({}); }}>${fresh ? 'Start again' : 'Undo changes'}</button><button type="submit" class="btn main">${fresh ? 'Save product' : 'Save changes'}</button></div>`}</form>
+      ${wide && html`<${ShopView} key=${id} id=${fresh ? 'draft' : id} draft=${d} seek=${seek}/>`}</div>
+    ${moves.length > 0 && html`<section class="past"><h2>Stock so far</h2><${Table} label="Stock movements" keyOf=${e => e.at + e.type + e.qty} rows=${moves} cols=${[{ h: 'When', v: e => when(e.at) }, { h: 'What', v: e => WHAT[e.type] }, { h: 'By', v: e => e.by, c: 'soft' }, { h: 'Change', n: true, v: e => (e.qty > 0 ? '+' : '−') + num(Math.abs(e.qty)) }, { h: 'Left', n: true, v: e => num(e.bal) }]}/><a class="textbtn" href=${`#/stock?id=${id}`}>See every movement</a></section>`}
+    <${Ask} open=${ask} onClose=${() => setAsk(false)} title=${`Take ${p.name} off the website?`} yes="Take it off" onYes=${() => save(p, { hidden: true }, `${p.name} is off the website`)}><p>Customers will not see it any more. Old invoices keep it, and you can put it back at any time.</p><//><//>`;
+}
+export const WHAT = { sale: 'Sold', cancel: 'Order cancelled', return: 'Came back', grn: 'Received', adjust: 'Adjusted', opening: 'Opening stock' };
+
+/* A money or count box: shows commas, gives back a number, or null when it is empty. */
+export function Amount({ a, value, onChange, onFocus, disabled }) {
+  const [t, setT] = useState(null); return html`<input ...${a} inputmode="numeric" autocomplete="off" disabled=${disabled} value=${t ?? (value === null || value === undefined ? '' : num(value))} onFocus=${() => { setT(value ? String(value) : ''); onFocus?.(); }} onInput=${e => { setT(e.target.value); const v = number(e.target.value); onChange(v === null ? (e.target.value.trim() ? value : 0) : Math.max(0, Math.round(v))); }} onBlur=${() => setT(null)}/>`;
+}
+function Specs({ list, onChange, onFocus }) {
+  const put = (i, k, v) => onChange(list.map((r, n) => n === i ? (k ? [r[0], v] : [v, r[1]]) : r));
+  const paste = (e, i) => { const rows = e.clipboardData.getData('text').split(/\r?\n/).map(l => l.split(/\t|: ?/)).filter(r => r.length > 1 && r[0].trim()).map(([k, ...v]) => [k.trim(), v.join(': ').trim()]); if (rows.length < 2) return; e.preventDefault(); onChange([...list.slice(0, i), ...rows, ...list.slice(i + 1).filter(r => r[0])]); };
+  return html`<div class="specs" onFocusIn=${onFocus}>${list.map((r, i) => html`<div key=${i}><input aria-label=${`Detail ${i + 1}, name`} placeholder="Memory" value=${r[0]} onInput=${e => put(i, 0, e.target.value)} onPaste=${e => paste(e, i)}/><input aria-label=${`Detail ${i + 1}, value`} placeholder="16GB DDR5" value=${r[1]} onInput=${e => put(i, 1, e.target.value)}/><button type="button" class="iconbtn" aria-label=${`Remove ${r[0] || 'this line'}`} onClick=${() => onChange(list.filter((_, n) => n !== i))}><${Icon} name="x" size=${18}/></button></div>`)}<button type="button" class="btn small" onClick=${() => { onChange([...list, ['', '']]); requestAnimationFrame(() => document.querySelector('.specs > div:last-of-type input')?.focus()); }}><${Icon} name="plus" size=${18}/>Add a line</button><p class="hint">Paste a whole list from a supplier and each line finds its place.</p></div>`;
+}
+
+/* The real shop in a phone-sized window. It is told what is being typed and follows the field you are in. */
+function ShopView({ id, draft, seek }) {
+  const ref = useRef(), ready = useRef(false), send = () => { const { ...p } = draft; ref.current?.contentWindow?.postMessage({ draft: { ...p, id, hidden: false, price: p.price || 0, specs: (p.specs || []).filter(([k, v]) => k && v) } }, location.origin); };
+  useEffect(() => { if (ready.current) send(); }, [JSON.stringify(draft)]);
+  seek.current = what => {
+    const w = ref.current?.contentWindow, main = w?.document.querySelector('main'); if (!main) return; const words = { desc: draft.desc?.slice(0, 30), specs: draft.specs?.[0]?.[0], price: num(office.shop.offer({ ...draft, id }).price), warranty: draft.warranty, stock: '' }[what]; let y = 0;
+    if (words) { const walk = w.document.createTreeWalker(main, 4); let n; while ((n = walk.nextNode())) if (n.data.includes(words)) { const r = n.parentElement.getBoundingClientRect(); if (r.height) { y = r.top + w.scrollY - w.innerHeight * .35; break; } } }
+    w.scrollTo({ top: Math.max(0, y), behavior: calm() ? 'auto' : 'smooth' });
+  };
+  return html`<aside class="view-s" aria-label="How it looks in the shop"><h2>In the shop</h2><div><iframe ref=${ref} inert title="The product page in the shop" src=${`../#/p/${id}`} onLoad=${e => { e.target.contentDocument.documentElement.classList.add('embed'); ready.current = true; send(); }}/></div><p>It changes while you type. Nobody else sees it until you save.</p></aside>`;
+}
+
+/* ---------- many prices at once ---------- */
+export function Prices() {
+  const s = useShop(), [cat, setCat] = useState(''), [brand, setBrand] = useState(''), [pct, setPct] = useState('3'), [to, setTo] = useState(100), [skip, setSkip] = useState([]); useTitle(`Change many prices, ${office.shop.cfg.name} back office`);
+  const goods = Object.values(s.products).filter(p => !p.hidden && !p.service), brands = [...new Set(goods.filter(p => !cat || p.cat === cat).map(p => p.brand).filter(Boolean))].sort(), list = goods.filter(p => (!cat || p.cat === cat) && (!brand || p.brand === brand)), on = list.filter(p => !skip.includes(p.id)), n = number(pct) || 0, cost = can('cost') && s.settings.erp;
+  const run = () => { const r = act('changePrices', { ids: on.map(p => p.id), percent: n, to }); if (r) { tick('price'); setPct(''); toast(`Changed ${plural(r.length, 'price')}`, { ms: 9000, action: 'Undo', onAction: () => act('setPrices', { prices: Object.fromEntries(r.map(x => [x.id, x.was])) }) }); } };
+  return html`<${Page} title="Change many prices" back=${['#/products', 'Products']} sub="For when the dollar moves, or a supplier sends a new list."><div class="say"><label>Move<select onChange=${e => { setCat(e.target.value); setBrand(''); setSkip([]); }}><option value="">everything</option>${s.categories.map(c => html`<option key=${c.id} value=${c.id} selected=${c.id === cat}>${c.name.toLowerCase()}</option>`)}</select></label><label>from<select onChange=${e => { setBrand(e.target.value); setSkip([]); }}><option value="">every brand</option>${brands.map(b => html`<option key=${b} value=${b} selected=${b === brand}>${b}</option>`)}</select></label><label>by<input inputmode="decimal" value=${pct} aria-label="Percent, with a minus to go down" onInput=${e => setPct(e.target.value)}/>%</label><label>to the nearest<select onChange=${e => setTo(+e.target.value)}>${[10, 50, 100, 500, 1000].map(x => html`<option key=${x} value=${x} selected=${x === to}>${num(x)}</option>`)}</select></label></div>
+    <${Table} label=${`New prices ${cat} ${brand}`} rows=${list} limit=${80} cols=${[{ h: 'Product', c: 'wide', v: p => html`<label class="itm pickme"><input type="checkbox" checked=${!skip.includes(p.id)} onChange=${e => setSkip(x => e.target.checked ? x.filter(i => i !== p.id) : [...x, p.id])}/><${Pic} p=${p} size=${40}/><span><b>${p.name}</b></span></label>` }, { h: 'Now', n: true, v: p => num(p.price) }, { h: 'New', n: true, v: p => !n || skip.includes(p.id) ? html`<span class="soft">${num(p.price)}</span>` : html`<b>${num(newPrice(p.price, n, to))}</b>` }, { h: 'Change', n: true, c: 'soft', v: p => { const x = n && !skip.includes(p.id) ? newPrice(p.price, n, to) - p.price : 0; return x ? `${x > 0 ? '+' : '−'}${num(Math.abs(x))}` : ''; } }, ...(cost ? [{ h: 'Profit after', n: true, v: p => { const e = n && !skip.includes(p.id) ? newPrice(p.price, n, to) : p.price, m = Math.round((e - p.cost) / e * 100); return m < 0 ? html`<${Status} kind="bad">${m}%<//>` : `${m}%`; } }] : [])]}/>
+    <div class="savebar"><span>${n ? `${plural(on.length, 'price')} ${n > 0 ? 'up' : 'down'} ${Math.abs(n)}%` : 'Enter a percent to see the new prices'}</span><button type="button" class="btn main" disabled=${!n || !on.length} onClick=${run}>Change ${plural(on.length, 'price')}</button></div><//>`;
+}
+
+/* ---------- shelf and box labels ---------- */
+export function Labels({ route }) {
+  const s = useShop(), [list, setList] = useState(() => (route.q.get('ids') || '').split(',').filter(Boolean).map(x => x.split('.')).filter(([id]) => s.products[id]).map(([id, n]) => [id, Math.max(1, +n || 1)])), rows = list.map(([id, n]) => [s.products[id], n]).filter(x => x[0]), total = sum(rows, r => r[1]); useTitle(`Labels, ${office.shop.cfg.name} back office`);
+  const set = (id, n) => setList(x => n > 0 ? x.map(r => r[0] === id ? [id, n] : r) : x.filter(r => r[0] !== id));
+  return html`<${Page} title="Print labels" back=${['#/products', 'Products']} sub="24 to an A4 sheet of stickers. The counter scanner reads the barcode." actions=${html`<button type="button" class="btn main" disabled=${!total} onClick=${() => printLabels(rows)}><${Icon} name="printer" size=${20}/>${total ? `Print ${plural(total, 'label')}` : 'Print'}</button>`}><div class="split labs"><section><${Picker} label="Add a product" onPick=${p => setList(x => x.some(r => r[0] === p.id) ? x.map(r => r[0] === p.id ? [p.id, r[1] + 1] : r) : [...x, [p.id, 1]])}/>
+      <ul class="pack">${rows.map(([p, n]) => html`<li key=${p.id}><${Pic} p=${p} size=${56}/><span><b>${p.name}</b><small>${p.sku}</small></span><${Qty} min=${0} max=${240} value=${n} label=${`Labels for ${p.name}`} onChange=${v => set(p.id, v)}/></li>`)}</ul>${!rows.length && html`<p class="tb-0">Add the products that need a label.</p>`}</section><aside class="sheet-p" aria-label="Preview">${rows.flatMap(([p, n]) => Array.from({ length: n }, (_, i) => [p, i])).slice(0, 24).map(([p, i]) => html`<${Label} key=${p.id + i} p=${p}/>`)}</aside></div><//>`;
+}
+
+/* ---------- categories ---------- */
+export function Categories() {
+  const s = useShop(), [name, setName] = useState(''), [err, setErr] = useState(''), [kill, setKill] = useState(null); useTitle(`Categories, ${office.shop.cfg.name} back office`);
+  const many = id => Object.values(s.products).filter(p => p.cat === id && !p.hidden).length, add = e => { e.preventDefault(); const c = act('saveCategory', { name }, x => setErr(x.message)); if (c) { setName(''); toast(`Added ${c.name}`); } };
+  return html`<${Page} title="Categories" sub="The shop’s menu shows them in this order."><ol class="cats">${s.categories.map((c, i) => html`<li key=${c.id}><${OnePhoto} img=${c.img} label=${`Photo for ${c.name}`} onChange=${img => act('saveCategory', { id: c.id, name: c.name, img })}/><${Rename} value=${c.name} label="Category name" onSave=${v => act('saveCategory', { id: c.id, name: v }) && toast(`Renamed to ${v}`)}/><a href=${`#/products?cat=${c.id}`}>${plural(many(c.id), 'product')}</a>
+      <span class="cats-m"><button type="button" class="iconbtn" aria-label=${`Move ${c.name} up`} disabled=${i === 0} onClick=${() => act('moveCategory', { id: c.id, step: -1 })}><${Icon} name="up" size=${20}/></button><button type="button" class="iconbtn" aria-label=${`Move ${c.name} down`} disabled=${i === s.categories.length - 1} onClick=${() => act('moveCategory', { id: c.id, step: 1 })}><${Icon} name="down" size=${20}/></button><button type="button" class="iconbtn" aria-label=${`Remove ${c.name}`} onClick=${() => setKill(c)}><${Icon} name="trash" size=${20}/></button></span></li>`)}</ol>
+    <form class="addline" onSubmit=${add} novalidate><${Field} label="New category" error=${err}>${a => html`<input ...${a} value=${name} autocomplete="off" onInput=${e => { setName(e.target.value); setErr(''); }}/>`}<//><button type="submit" class="btn main">Add category</button></form>
+    <${Ask} open=${!!kill} onClose=${() => setKill(null)} title=${`Remove ${kill?.name}?`} yes="Remove it" bad onYes=${() => act('removeCategory', { id: kill.id }) && toast(`Removed ${kill.name}`)}><p>${kill && many(kill.id) ? `Move its ${plural(many(kill.id), 'product')} to another category first.` : 'It has no products, so nothing else changes.'}</p><//><//>`;
+}
+/* Text that turns into a box when you click it. */
+export function Rename({ value, label, onSave }) {
+  const [t, setT] = useState(null), keep = () => { const v = (t ?? '').trim(); setT(null); if (v && v !== value) onSave(v); };
+  return html`<input class="rename" aria-label=${label} value=${t ?? value} onFocus=${() => setT(value)} onInput=${e => setT(e.target.value)} onBlur=${keep} onKeyDown=${e => { if (e.key === 'Enter') e.target.blur(); if (e.key === 'Escape') { setT(null); requestAnimationFrame(() => e.target.blur()); } }}/>`;
+}

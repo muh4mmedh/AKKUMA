@@ -35,6 +35,8 @@ export const ORDER_STEPS = {
   pickup: [['new', 'Received'], ['packed', 'Ready to collect'], ['done', 'Collected']],
 };
 export const PAY = { card: 'Card', cod: 'Cash on delivery', bank: 'Bank transfer', split: 'Pay in 3', cash: 'Cash', account: 'On account' };
+export const WAYS = ['card', 'split', 'cod', 'bank'];           // ways to pay on the website
+export const waysOf = settings => settings.ways || WAYS;
 export const REPAIR_STEPS = ['Received', 'Diagnosed', 'Waiting for parts', 'Repairing', 'Ready to collect'];
 export const ADJUST_REASONS = ['Stock count', 'Damaged', 'Used in a repair', 'Lost or stolen', 'Shop display', 'Found', 'Returned to supplier'];
 
@@ -61,7 +63,7 @@ function note(s, by, text, at = Date.now()) { s.log.unshift({ at, by, text }); i
 /* Lines as they are kept on an order: plain data that never changes when the catalogue does. */
 export const freeze = lines => lines.map(l => ({
   id: l.id, sku: l.p.sku, name: l.p.name, note: l.note || '', group: l.group || '', qty: l.qty,
-  list: l.list, amount: l.amount, cost: (l.p.cost || 0) + Math.round((l.extra || 0) * .82), offers: l.tags.map(t => t.name), back: 0,
+  list: l.list, amount: l.amount, cost: (l.p.cost || 0) + Math.round((l.extra || 0) * .82), offers: l.tags.map(t => t.name), by: l.tags.map(t => t.id), back: 0,
 }));
 
 function checkStock(s, lines) {
@@ -86,6 +88,7 @@ export const actions = {
     need(quote.lines.length, 'Your cart is empty.');
     checkStock(s, quote.lines);
     const fee = deliveryFee(quote.subtotal, delivery, s.settings), total = quote.subtotal + fee;
+    need(waysOf(s.settings).includes(pay.method), 'Choose another way to pay.', 'pay');
     if (pay.method === 'cod') need(total <= s.settings.codLimit, `Cash on delivery is for orders up to ${s.currency} ${s.settings.codLimit.toLocaleString('en-US')}.`, 'pay');
     const paid = pay.method === 'card' || pay.method === 'split';
     const no = nextNo(s, 'order');
@@ -125,7 +128,7 @@ export const actions = {
     const o = s.orders.find(o => o.no === no); need(o, 'That order no longer exists.');
     need(o.status !== 'cancelled', 'This order was cancelled.');
     o.status = status; o.steps.push({ s: status, at, by });
-    if (status === 'done' && o.pay === 'cod') o.paid = o.total;
+    if (status === 'done' && o.pay === 'cod') o.paid = o.total - (o.returned || 0);
     note(s, by, `${o.no} marked ${(ORDER_STEPS[o.delivery.method].find(x => x[0] === status) || ['', status])[1].toLowerCase()}`, at);
     s.touched = true; return o;
   },
@@ -142,16 +145,18 @@ export const actions = {
 
   takePayment(s, { no, by, method = 'bank', at = Date.now() }) {
     const o = s.orders.find(o => o.no === no); need(o, 'That invoice no longer exists.');
-    need(o.paid < o.total, 'This invoice is already paid.');
-    o.paid = o.total; o.paidAt = at; o.paidBy = method;
+    need(due(o) > 0, 'This invoice is already paid.');
+    o.paid += due(o); o.paidAt = at; o.paidBy = method;
     note(s, by, `Payment received for ${o.inv}`, at);
     s.touched = true; return o;
   },
 
-  /* A sales return: refund what was really paid, and put good items back on the shelf. */
+  /* A sales return: refund what was really paid, and put good items back on the shelf.
+     On an invoice that is still open the return comes off the bill first, and only the rest is paid back. */
   takeReturn(s, { no, items, refund, reason, by, at = Date.now() }) {
     const o = s.orders.find(o => o.no === no); need(o, 'That invoice no longer exists.');
     need(o.status !== 'cancelled', 'This order was cancelled, so there is nothing to return.');
+    need(o.status === 'done', 'The customer does not have this order yet. Cancel it instead.');
     const chosen = items.filter(i => i.qty > 0); need(chosen.length, 'Choose at least one item to return.');
     const cn = nextNo(s, 'credit'), lines = [];
     for (const i of chosen) {
@@ -162,8 +167,9 @@ export const actions = {
       if (i.restock) move(s, l.id, i.qty, 'return', cn, by, reason, at);
       lines.push({ id: l.id, sku: l.sku, name: l.name, qty: i.qty, amount, restock: !!i.restock });
     }
-    const r = { no: cn, at, order: o.no, inv: o.inv, customer: o.customer.name, lines, total: sum(lines, l => l.amount), refund, reason, by };
-    o.returned = (o.returned || 0) + r.total;
+    const total = sum(lines, l => l.amount), offBill = Math.min(due(o), total);
+    const r = { no: cn, at, order: o.no, inv: o.inv, customer: o.customer.name, lines, total, offBill, paidBack: total - offBill, refund, reason, by };
+    o.returned = (o.returned || 0) + total;
     s.returns.unshift(r); s.touched = true;
     note(s, by, `Return ${cn} against ${o.inv}`, at);
     return r;
@@ -205,7 +211,8 @@ export const actions = {
     need(p.name?.trim(), 'Give the product a name.', 'name');
     need(Number.isFinite(p.price) && p.price >= 0, 'Enter a price.', 'price');
     need(s.categories.some(c => c.id === p.cat), 'Choose a category.', 'cat');
-    p.name = p.name.trim(); p.price = Math.round(p.price);
+    p.name = p.name.trim(); p.price = Math.round(p.price); p.sku = (p.sku || '').trim() || old?.sku || '';
+    need(!p.sku || !Object.values(s.products).some(x => x.id !== id && x.sku.toLowerCase() === p.sku.toLowerCase()), 'Another product already uses that item code.', 'sku');
     if (old) {
       const stock = patch.stock; p.stock = old.stock;
       if (old.price !== p.price) note(s, by, `Changed ${p.name} from ${s.currency} ${old.price.toLocaleString('en-US')} to ${s.currency} ${p.price.toLocaleString('en-US')}`, at);
@@ -215,7 +222,6 @@ export const actions = {
     } else {
       const base = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
       let key = base, n = 2; while (s.products[key]) key = `${base}-${n++}`;
-      need(!p.sku || !Object.values(s.products).some(x => x.sku === p.sku), 'Another product already uses that SKU.', 'sku');
       const open = Math.max(0, Math.round(p.stock || 0));
       s.products[key] = { specs: [], uses: [], desc: '', line: '', cost: 0, reorder: 2, pop: 50, imgs: [], ...p, id: key, sku: p.sku || nextNo(s, 'sku'), stock: 0, added: at };
       move(s, key, open, 'opening', '', by, 'New product', at);
@@ -223,6 +229,21 @@ export const actions = {
       s.touched = true; return s.products[key];
     }
     s.touched = true; return s.products[id];
+  },
+
+  /* The dollar moved: change many prices at once and land on tidy numbers. */
+  changePrices(s, { ids, percent, to = 100, by, at = Date.now() }) {
+    const list = (ids || []).map(id => s.products[id]).filter(Boolean); need(list.length, 'Choose at least one product.', 'ids');
+    need(percent && percent >= -50 && percent <= 100, 'Enter a percent between -50 and 100.', 'percent');
+    const out = list.map(p => { const was = p.price; p.price = newPrice(was, percent, to); return { id: p.id, was, price: p.price }; });
+    note(s, by, `${list.length} ${list.length === 1 ? 'price' : 'prices'} ${percent > 0 ? 'up' : 'down'} ${Math.abs(percent)}%`, at);
+    s.touched = true; return out;
+  },
+
+  /* Puts exact prices back, for the Undo button. */
+  setPrices(s, { prices, by, at = Date.now() }) {
+    const ids = Object.keys(prices).filter(id => s.products[id]); ids.forEach(id => { s.products[id].price = Math.round(prices[id]); });
+    note(s, by, `Put ${ids.length} ${ids.length === 1 ? 'price' : 'prices'} back`, at); s.touched = true; return ids.length;
   },
 
   removeProduct(s, { id, by }) {
@@ -251,8 +272,14 @@ export const actions = {
   saveCollection(s, { id, name, blurb = '', ids = [], img, by }) {
     need(name?.trim(), 'Give the collection a name.', 'name'); need(ids.length, 'Add at least one product.', 'ids');
     const old = s.collections.find(c => c.id === id);
-    if (old) { Object.assign(old, { name: name.trim(), blurb, ids }, img !== undefined && { img }); s.touched = true; return old; }
+    if (old) { Object.assign(old, { name: name.trim(), blurb, ids }, img !== undefined && { img }); note(s, by, `Edited the ${old.name} collection`); s.touched = true; return old; }
     const c = { id: `col-${Date.now().toString(36)}`, name: name.trim(), blurb, ids, img: img || '' }; s.collections.push(c); note(s, by, `Added the ${c.name} collection`); s.touched = true; return c;
+  },
+
+  removeCollection(s, { id, by }) {
+    const c = s.collections.find(c => c.id === id); need(c, 'That collection no longer exists.');
+    const d = s.discounts.find(d => d.kind === 'collection' && d.collection === id); need(!d, `The ${d?.name} discount uses this collection. Delete the discount first.`);
+    s.collections = s.collections.filter(x => x !== c); note(s, by, `Removed the ${c.name} collection`); s.touched = true; return true;
   },
 
   saveDiscount(s, { id, by, ...d }) {
@@ -293,18 +320,27 @@ export const actions = {
   saveUser(s, { id, name, role, active = true, by }) {
     need(name?.trim(), 'Enter a name.', 'name'); need(s.roles[role], 'Choose a role.', 'role');
     const u = s.users.find(u => u.id === id);
-    if (u) { need(!(u.role === 'owner' && role !== 'owner' && s.users.filter(x => x.role === 'owner').length === 1), 'Keep at least one owner.', 'role'); Object.assign(u, { name: name.trim(), role, active }); s.touched = true; return u; }
+    if (u) { need(!(u.role === 'owner' && (role !== 'owner' || !active) && s.users.filter(x => x.role === 'owner' && x.active).length === 1), 'Keep at least one owner.', 'role'); Object.assign(u, { name: name.trim(), role, active }); s.touched = true; return u; }
     const n = { id: `u-${Date.now().toString(36)}`, name: name.trim(), role, active: true }; s.users.push(n); note(s, by, `Added ${n.name} as ${s.roles[role].name.toLowerCase()}`); s.touched = true; return n;
   },
-  saveSettings(s, { by, ...patch }) { Object.assign(s.settings, patch); note(s, by, 'Changed the shop settings'); s.touched = true; return s.settings; },
+  saveSettings(s, { by, ...patch }) {
+    if (patch.vat !== undefined) need(patch.vat >= 0 && patch.vat <= 50, 'Enter a VAT rate between 0 and 50.', 'vat');
+    for (const k of ['freeOver', 'feeNear', 'feeFar', 'codLimit']) if (patch[k] !== undefined) need(Number.isFinite(patch[k]) && patch[k] >= 0, 'Enter an amount, or 0.', k);
+    if (patch.ways) need(patch.ways.length, 'Leave at least one way to pay switched on.', 'ways');
+    Object.assign(s.settings, patch); note(s, by, 'Changed the shop settings'); s.touched = true; return s.settings;
+  },
 };
 
 /* Which right each action needs. The website's own checkout needs none. */
 const GUARD = {
   sell: 'sell', setOrderStatus: 'orders', cancelOrder: 'orders', takePayment: 'invoices', takeReturn: 'returns', receive: 'stock', adjust: 'stock',
-  saveProduct: 'products', removeProduct: 'products', saveCategory: 'products', moveCategory: 'products', removeCategory: 'products', saveCollection: 'prices',
+  changePrices: 'prices', setPrices: 'prices', removeCollection: 'prices', saveProduct: 'products', removeProduct: 'products', saveCategory: 'products', moveCategory: 'products', removeCategory: 'products', saveCollection: 'prices',
   saveDiscount: 'prices', toggleDiscount: 'prices', removeDiscount: 'prices', addRepair: 'repairs', updateRepair: 'repairs', setRight: 'users', saveUser: 'users', saveSettings: 'users',
 };
+
+/* What a customer still has to pay. Things they returned no longer count. */
+export const due = o => o.status === 'cancelled' ? 0 : Math.max(0, o.total - (o.returned || 0) - o.paid);
+export const newPrice = (price, percent, to = 100) => Math.max(to, Math.round(price * (1 + percent / 100) / to) * to);
 
 /* What the first n units of a line cost, so that returning units one by one still adds up exactly. */
 export const paidFor = (l, n) => Math.round(l.amount * n / l.qty);
@@ -349,6 +385,8 @@ export function createStore(config, storage = store) {
       if (guard && !api.can(guard)) throw new Problem(`${u.name} is signed in as ${state.roles[u.role].name.toLowerCase()} and does not have the right to do this.`);
       if (name === 'saveProduct' && payload.id && payload.price !== undefined && payload.price !== state.products[payload.id]?.price && !api.can('prices'))
         throw new Problem(`${u.name} can edit products but not prices.`);
+      if (name === 'saveProduct' && payload.id && Number.isInteger(payload.stock) && payload.stock !== state.products[payload.id]?.stock && !api.can('stock'))
+        throw new Problem(`${u.name} can edit products but not the stock.`);
       if (name === 'sell' && payload.manual?.value > 0 && !api.can('discount')) throw new Problem(`${u.name} does not have the right to give a discount by hand.`);
       state = read() || state;                                   // another tab may have changed something since
       const draft = structuredClone(state), result = actions[name](draft, guard ? { by: u.name, ...payload } : payload);
@@ -365,6 +403,11 @@ export function createStore(config, storage = store) {
   if (typeof addEventListener === 'function') addEventListener('storage', e => {
     if (e.key !== KEY && e.key !== null) return;
     const s = read(); if (s) { state = s; tell(); }
+  });
+  /* The product editor shows this shop beside the form and sends what is being typed. It is drawn, never saved. */
+  if (typeof window === 'object' && window.parent !== window) addEventListener('message', e => {
+    const p = e.source === window.parent && e.origin === location.origin && e.data?.draft; if (!p) return;
+    state = { ...state, products: { ...state.products, [p.id]: { ...state.products[p.id], ...p } } }; tell();
   });
   return api;
 }

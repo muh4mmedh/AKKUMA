@@ -39,7 +39,8 @@ export function seed(config, now = Date.now()) {
   const goods = Object.values(s.products).filter(p => !p.service && !p.hidden && !p.toOrder);
   const weight = goods.map(p => p.pop * (p.price < 20000 ? 2.4 : p.price < 80000 ? 1.4 : p.price < 250000 ? .8 : .4)), totalW = sum(weight);
   const pickItem = () => { let x = r.next() * totalW; for (let i = 0; i < goods.length; i++) if ((x -= weight[i]) < 0) return goods[i]; return goods[0]; };
-  const basket = () => { const n = r.chance(.62) ? 1 : r.chance(.7) ? 2 : 3, m = new Map(); for (let i = 0; i < n; i++) { const p = pickItem(); m.set(p.id, p.price < 15000 && r.chance(.15) ? 2 : 1); } return [...m].map(([id, qty]) => ({ id, qty })); };
+  const sets = s.discounts.filter(d => d.kind === 'bundle');
+  const basket = () => { if (sets.length && r.chance(.08)) return r.pick(sets).items.map(i => ({ ...i })); const n = r.chance(.62) ? 1 : r.chance(.7) ? 2 : 3, m = new Map(); for (let i = 0; i < n; i++) { const p = pickItem(); m.set(p.id, p.price < 15000 && r.chance(.15) ? 2 : 1); } return [...m].map(([id, qty]) => ({ id, qty })); };
   const person = () => { const name = r.pick(PEOPLE); return { name, phone: `07${r.int(0, 8)} 000 ${String(r.int(0, 9999)).padStart(4, '0')}`, email: `${name.toLowerCase().split(' ')[0]}@example.com` }; };
   const till = s.users.find(u => u.role === 'cashier')?.name || s.users[0].name, boss = s.users.find(u => u.role === 'manager')?.name || s.users[0].name;
 

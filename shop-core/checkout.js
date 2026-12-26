@@ -1,7 +1,7 @@
 /* Cart, checkout, demo payment, order page and tracking. Each shop gives these their own look through CSS. */
 import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useSub, useTitle, useEvery, calm } from './ui.js';
 import { sum, deliveryFee, vatInside, almostBundles } from './pricing.js';
-import { ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
+import { waysOf, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
 import { DISTRICTS } from './seed.js';
 import { when, date, DAY, openState, plural } from './format.js';
 
@@ -89,8 +89,8 @@ export function CheckoutPage({ shop }) {
   useTitle(`Checkout, ${cfg.name}`);
   const set = k => e => { const v = e?.target ? e.target.value : e; setF(x => ({ ...x, [k]: v })); setErr(x => ({ ...x, [k]: null, form: null })); };
   const quote = shop.quote(), delivery = f.method === 'pickup' ? { method: 'pickup', store: f.store } : { method: 'courier', district: f.district, address: f.address };
-  const fee = deliveryFee(quote.subtotal, delivery, st), total = quote.subtotal + fee, vat = vatInside(total, st.vat), codOff = total > st.codLimit;
-  useEffect(() => { if (codOff && f.pay === 'cod') setF(x => ({ ...x, pay: 'card' })); }, [codOff]);
+  const fee = deliveryFee(quote.subtotal, delivery, st), total = quote.subtotal + fee, vat = vatInside(total, st.vat), codOff = total > st.codLimit, ways = waysOf(st), can = w => ways.includes(w) && !(w === 'cod' && codOff);
+  useEffect(() => { if (!can(f.pay)) setF(x => ({ ...x, pay: ways.find(can) || ways[0] })); }, [codOff, ways.join()]);
 
   if (!quote.count) return html`<main class="co-empty"><h1>Your cart is empty</h1><p>Add something and come back to check out.</p><a class="btn main" href="#/shop">See all products</a></main>`;
 
@@ -128,10 +128,10 @@ export function CheckoutPage({ shop }) {
       : html`<div class="picks">${cfg.stores.map((x, i) => html`<label key=${i} class=${cx('pick', f.store === i && 'on')}><input type="radio" name="store" checked=${f.store === i} onChange=${() => set('store')(i)}/><${Icon} name="pin" size=${24}/><span><b>${x.name}</b><small>${x.address}. ${openState(x.hours).text}.</small></span></label>`)}</div>`}
         <${Field} label="Note for us (optional)">${input('note', { autocomplete: 'off' })}<//></fieldset>
       <fieldset><legend>Payment</legend><div class="picks tall">
-        <${Pick} f=${f} set=${set} k="pay" v="card" icon="card" title="Card" text="Visa, Mastercard or Amex"/>
-        <${Pick} f=${f} set=${set} k="pay" v="split" icon="split" title="Pay in 3, no interest" text=${`${money(total - 2 * Math.floor(total / 3))} today, the rest over two months`}/>
-        <${Pick} f=${f} set=${set} k="pay" v="cod" icon="cash" title=${f.method === 'pickup' ? 'Pay when you collect' : 'Cash on delivery'} text="Pay in cash when you get it" off=${codOff && `For orders up to ${money(st.codLimit)}`}/>
-        <${Pick} f=${f} set=${set} k="pay" v="bank" icon="bank" title="Bank transfer" text="We hold your items for 24 hours"/></div></fieldset>
+        ${ways.includes('card') && html`<${Pick} f=${f} set=${set} k="pay" v="card" icon="card" title="Card" text="Visa, Mastercard or Amex"/>`}
+        ${ways.includes('split') && html`<${Pick} f=${f} set=${set} k="pay" v="split" icon="split" title="Pay in 3, no interest" text=${`${money(total - 2 * Math.floor(total / 3))} today, the rest over two months`}/>`}
+        ${ways.includes('cod') && html`<${Pick} f=${f} set=${set} k="pay" v="cod" icon="cash" title=${f.method === 'pickup' ? 'Pay when you collect' : 'Cash on delivery'} text="Pay in cash when you get it" off=${codOff && `For orders up to ${money(st.codLimit)}`}/>`}
+        ${ways.includes('bank') && html`<${Pick} f=${f} set=${set} k="pay" v="bank" icon="bank" title="Bank transfer" text="We hold your items for 24 hours"/>`}</div></fieldset>
       ${(err.form || err.pay) && html`<p class="formerr" role="alert" tabindex="-1">${err.form || err.pay}</p>`}
       <button class="btn main wide" type="submit">${f.pay === 'card' || f.pay === 'split' ? 'Continue to payment' : `Place order for ${money(total)}`}</button>
     </form>

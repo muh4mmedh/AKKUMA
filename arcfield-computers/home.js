@@ -1,4 +1,5 @@
 /* The front page. Everything stands on arcs: the wheel at the top, the department discs, the turning bundle table. */
+import { waysOf } from '../shop-core/store.js';
 import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm, toast } from '../shop-core/ui.js';
 import { offer, bundleOffer, isLive, sum } from '../shop-core/pricing.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
@@ -134,6 +135,6 @@ export function Stores({ full }) {
 export function Home() {
   const s = useSub(shop.store), store = openState(shop.cfg.stores[0].hours);
   useTitle('Arcfield Computers, the whole computer shop online');
-  return html`<main class="home"><section class="hero"><h1>The whole computer shop, online</h1><${Wheel}/><p class="facts"><span>Free delivery over Rs ${num(s.settings.freeOver)}</span><span>Pay in 3 with no interest</span><span class=${cx('open', store.open && 'yes')}><i/>Colombo 03: ${store.text.toLowerCase()}</span></p></section>
+  return html`<main class="home"><section class="hero"><h1>The whole computer shop, online</h1><${Wheel}/><p class="facts"><span>${s.settings.freeOver ? `Free delivery over Rs ${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay in 3 with no interest</span>`}<span class=${cx('open', store.open && 'yes')}><i/>Colombo 03: ${store.text.toLowerCase()}</span></p></section>
     <${Departments}/><${Deals}/><${Together}/><${BuildTeaser}/><${Collections}/><${Repairs}/><${Stores}/></main>`;
 }

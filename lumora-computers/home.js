@@ -1,4 +1,5 @@
 /* The front page: a desk that is lit by the time of day, with the laptop finder running on its screen. */
+import { waysOf } from '../shop-core/store.js';
 import { html, useState, useEffect, useLayoutEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, toast, calm } from '../shop-core/ui.js';
 import { bundleOffer, isLive } from '../shop-core/pricing.js';
 import { openState, hoursLines, num } from '../shop-core/format.js';
@@ -112,6 +113,6 @@ export function Stores({ full }) {
 export function Home() {
   const s = useSub(shop.store), open = openState(shop.cfg.stores[0].hours); useTitle('Lumora Computers, laptops and desktops in good light');
   return html`<main class="home"><section class="hero" aria-label="Laptop finder"><${Desk}><div class="lead"><h1>Find the laptop that suits your day</h1></div><${Finder}/><//><${SunBar}/></section>
-    <p class="facts"><span>Free delivery over LKR ${num(s.settings.freeOver)}</span><span>Pay over 3 months with no interest</span><span>Colombo 03: ${open.text.replace(/^./, c => c.toLowerCase())}</span></p>
+    <p class="facts"><span>${s.settings.freeOver ? `Free delivery over LKR ${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay over 3 months with no interest</span>`}<span>Colombo 03: ${open.text.replace(/^./, c => c.toLowerCase())}</span></p>
     <${Laptops}/><${Desks}/><${One}/><${White}/><${Work}/><${Care}/><${Stores}/></main>`;
 }

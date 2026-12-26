@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orbyte Computers back office</title>
+<meta name="description" content="Prices, stock, discounts, orders and an optional mini ERP for Orbyte Computers. A concept by Ark Devs with sample data that stays in your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#C6F459">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23C6F459'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23101408' stroke-width='6'/%3E%3C/svg%3E">
+<script>
+/* The colour of today's paper, before anything is drawn. paper.js takes over from here. Sunday first: hue, lightness, strength. */
+(function () { var t = [[352, .773, .152], [150, .904, .168], [235, .767, .136], [52, .767, .15], [190, .895, .15], [305, .768, .144], [124, .905, .185]][Math.floor((Date.now() + 198e5) / 864e5 + 4) % 7], r = document.documentElement.style; try { t = JSON.parse(sessionStorage.getItem('orbyte:paper')) || t; } catch (e) {} r.setProperty('--h', t[0]); r.setProperty('--pl', t[1]); r.setProperty('--pc', t[2]); })();
+</script>
+<link rel="preload" as="font" type="font/woff2" href="../../shop-core/fonts/special-gothic.woff2" crossorigin>
+<link rel="stylesheet" href="../../shop-core/core.css">
+<link rel="stylesheet" href="../../shop-core/office/office.css">
+<style>
+@font-face { font-family: Gemunu; src: url(../fonts/gemunu-libre.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
+:root { --h: 124; --pl: .905; --pc: .185; --tone: oklch(var(--pl) var(--pc) var(--h)); --ink: oklch(.18 .04 var(--h)); --soft: #555; --logo: 800 42px/1 Gemunu, 'Arial Narrow', sans-serif; --logo-track: -.02em; }
+</style>
+<link rel="modulepreload" href="../data.js">
+<link rel="modulepreload" href="../../shop-core/vendor/preact.js">
+<link rel="modulepreload" href="../../shop-core/ui.js">
+<link rel="modulepreload" href="../../shop-core/store.js">
+<link rel="modulepreload" href="../../shop-core/seed.js">
+<link rel="modulepreload" href="../../shop-core/pricing.js">
+<link rel="modulepreload" href="../../shop-core/format.js">
+<link rel="modulepreload" href="../../shop-core/catalogue.js">
+<link rel="modulepreload" href="../../shop-core/checkout.js">
+<link rel="modulepreload" href="../../shop-core/shop.js">
+<link rel="modulepreload" href="../../shop-core/icons/regular.js">
+<link rel="modulepreload" href="../../shop-core/office/app.js">
+<link rel="modulepreload" href="../../shop-core/office/parts.js">
+<link rel="modulepreload" href="../../shop-core/office/today.js">
+<link rel="modulepreload" href="../../shop-core/office/sell.js">
+<link rel="modulepreload" href="../../shop-core/office/orders.js">
+<link rel="modulepreload" href="../../shop-core/office/repairs.js">
+<link rel="modulepreload" href="../../shop-core/office/products.js">
+<link rel="modulepreload" href="../../shop-core/office/photos.js">
+<link rel="modulepreload" href="../../shop-core/office/offers.js">
+<link rel="modulepreload" href="../../shop-core/office/stock.js">
+<link rel="modulepreload" href="../../shop-core/office/setup.js">
+<link rel="modulepreload" href="../../shop-core/office/docs.js">
+<link rel="modulepreload" href="../../shop-core/office/barcode.js">
+<script type="module">
+import shop from '../data.js';
+import { openOffice } from '../../shop-core/office/app.js';
+openOffice(shop);
+</script>
+</head>
+<body>
+<div id="app"><main class="pg"><h1>Orbyte Computers back office</h1><noscript><p>This demo needs JavaScript. Please turn it on to look around.</p></noscript></main></div>
+<div id="paper"></div>
+</body>
+</html>
