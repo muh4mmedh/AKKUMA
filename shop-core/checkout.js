@@ -1,5 +1,5 @@
 /* Cart, checkout, demo payment, order page and tracking. Each shop gives these their own look through CSS. */
-import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useSub, useTitle, useEvery, calm } from './ui.js';
+import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useSub, useTitle, useEvery, calm, tied } from './ui.js';
 import { sum, deliveryFee, freeFor, vatInside, almostBundles } from './pricing.js';
 import { waysOf, monthly, due, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
 import { PLANS, instalment } from './catalogue.js';
@@ -31,8 +31,8 @@ function CartLine({ l, shop, edit }) {
   const { money, cart, pic } = shop, max = l.p.toOrder || l.p.service ? 99 : Math.max(l.p.stock, l.qty), short = !l.p.toOrder && !l.p.service && l.qty > l.p.stock;
   return html`<li class="cl-row">
     <a class="cl-pic" href=${`#/p/${l.id}`} tabindex="-1" aria-hidden="true"><img src=${pic(l.p)} alt="" width="72" height="72"/></a>
-    <span class="cl-t"><a href=${`#/p/${l.id}`}><b>${l.p.name}</b></a>${l.note && html`<small>${l.note}</small>`}
-      ${l.tags.map(t => html`<small class="offer" key=${t.id}>${t.name}</small>`)}
+    <span class="cl-t"><a href=${`#/p/${l.id}`}><b>${tied(l.p.name)}</b></a>${l.note && html`<small>${l.note}</small>`}
+      ${l.tags.map(t => html`<small class="offer" key=${t.id}>${tied(t.name)}</small>`)}
       ${short && html`<small class="warn">${l.p.stock > 0 ? `Only ${l.p.stock} left. Lower the quantity to order.` : 'Sold out. Remove it to order.'}</small>`}</span>
     <span class="cl-p">${l.saving > 0 && html`<s>${money(l.gross)}</s>`}<b>${money(l.amount)}</b></span>
     ${edit ? html`<span class="cl-e"><${Qty} value=${l.qty} max=${max} label=${`Quantity of ${l.p.name}`} onChange=${q => cart.qty(l.key, q)}/>
@@ -43,7 +43,7 @@ export const cartText = (shop, quote, opening) => `${opening}\n${quote.lines.map
 
 export function BundleHints({ shop, quote, max = 1 }) {
   const s = useSub(shop.store), hints = almostBundles(shop.cart.get(), s).filter(h => h.missing.stock > 0).sort((a, b) => b.saving - a.saving).slice(0, max);
-  return hints.map(h => html`<div class="hintbox" key=${h.bundle.id}><img src=${shop.pic(h.missing)} alt="" width="56" height="56"/><p>Add the <b>${h.missing.name}</b> and the ${h.bundle.name.toLowerCase()} saves you <b>${shop.money(h.saving)}</b>.</p>
+  return hints.map(h => html`<div class="hintbox" key=${h.bundle.id}><img src=${shop.pic(h.missing)} alt="" width="56" height="56"/><p>Add the <b>${tied(h.missing.name)}</b> and the ${h.bundle.name} saves you <b>${shop.money(h.saving)}</b>.</p>
     <button type="button" class="btn small" onClick=${() => shop.cart.add({ id: h.missing.id })}>Add</button></div>`);
 }
 
@@ -126,7 +126,7 @@ export function CheckoutPage({ shop }) {
         <${Pick} f=${f} set=${set} k="method" v="pickup" icon="store" title="Collect in store" text="Free, usually ready in 2 hours"/></div>
         ${f.method === 'courier' ? html`<${Field} label="Address" error=${err.address}>${a => html`<textarea ...${a} name="address" rows="2" autocomplete="street-address" required value=${f.address} onInput=${set('address')}></textarea>`}<//>
         <${Field} label="District" hint=${freeFor(quote.subtotal, st) ? '' : `${money(st.feeNear)} in ${st.nearDistricts.join(' and ')}, ${money(st.feeFar)} elsewhere`}>${a => html`<select ...${a} name="district" autocomplete="address-level1" value=${f.district} onChange=${set('district')}>${DISTRICTS.map(d => html`<option key=${d} value=${d} selected=${d === f.district}>${d}</option>`)}</select>`}<//>`
-      : html`<div class="picks">${cfg.stores.map((x, i) => html`<label key=${i} class=${cx('pick', f.store === i && 'on')}><input type="radio" name="store" checked=${f.store === i} onChange=${() => set('store')(i)}/><${Icon} name="pin" size=${24}/><span><b>${x.name}</b><small>${x.address}. ${openState(x.hours).text}.</small></span></label>`)}</div>`}
+      : html`<div class="picks">${cfg.stores.map((x, i) => html`<label key=${i} class=${cx('pick', f.store === i && 'on')}><input type="radio" name="store" checked=${f.store === i} onChange=${() => set('store')(i)}/><${Icon} name="pin" size=${24}/><span><b>${tied(x.name)}</b><small>${x.address}. ${openState(x.hours).text}.</small></span></label>`)}</div>`}
         <${Field} label="Note for us (optional)">${input('note', { autocomplete: 'off' })}<//></fieldset>
       <fieldset><legend>Payment</legend><div class="picks tall">
         ${ways.includes('card') && html`<${Pick} f=${f} set=${set} k="pay" v="card" icon="card" title="Card" text="Visa, Mastercard or Amex"/>`}
@@ -199,7 +199,7 @@ export function OrderPage({ shop, no, fresh }) {
   return html`<main id="main" class="ord"><header><h1>${fresh ? `Thank you, ${first}` : `Order ${o.no}`}</h1><p>${fresh && html`Your order number is <b>${o.no}</b>. `}${next}</p>
       ${o.pay === 'bank' && due(o) > 0 && html`<div class="ord-bank"><p>Transfer <b>${money(due(o))}</b> within 24 hours and use <b>${o.no}</b> as the reference.</p><p>${s.settings.bank}</p></div>`}</header>
     <${Timeline} steps=${orderTimeline(o)}/>
-    <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.pic(s.products[l.id])} alt="" width="64" height="64"/><span><b>${l.name}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
+    <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.pic(s.products[l.id])} alt="" width="64" height="64"/><span><b>${tied(l.name)}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
       <dl class="tot">${o.saving > 0 && html`<div class="off"><dt>You saved</dt><dd>${money(o.saving)}</dd></div>`}<div><dt>${o.delivery.method === 'pickup' ? 'Collect in store' : 'Delivery'}</dt><dd>${o.fee ? money(o.fee) : 'Free'}</dd></div><div class="grand"><dt>Total</dt><dd>${money(o.total)}</dd></div><div class="tiny"><dt>${PAY[o.pay]}</dt><dd>${o.paid < o.total ? 'To pay' : o.pay === 'split' ? 'First payment made' : 'Paid'}</dd></div></dl></section>
     <aside class="ord-demo"><h2>Now see it from the shop’s side</h2><p>This order is already waiting in the back office, and the stock has gone down.</p><a class="btn" href=${`manage/#/orders/${o.no}`}>Open ${o.no} in the back office</a></aside></main>`;
 }

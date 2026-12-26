@@ -1,5 +1,5 @@
 /* Pieces every back office screen uses: tables, search boxes, product pictures, printing and downloads. */
-import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, cx, go, toast, attempt, calm } from '../ui.js';
+import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, cx, go, toast, attempt, calm, tied } from '../ui.js';
 import { createList } from '../store.js';
 import { num, plural, matches } from '../format.js';
 import { haystack } from '../catalogue.js';
@@ -21,13 +21,13 @@ export function act(name, payload, onError) {
 
 /* ---------- page furniture ---------- */
 export const Page = ({ title, sub, actions, children, class: c, back }) => html`<main id="main" class=${cx('pg', c)}>${back && html`<a class="pg-back" href=${back[0]}><${Icon} name="left" size=${18}/>${back[1]}</a>`}
-  <header class="pg-h"><div><h1>${title}</h1>${sub && html`<p>${sub}</p>`}</div>${actions && html`<div class="pg-a">${actions}</div>`}</header>${children}</main>`;
+  <header class="pg-h"><div><h1>${typeof title === 'string' ? tied(title) : title}</h1>${sub && html`<p>${sub}</p>`}</div>${actions && html`<div class="pg-a">${actions}</div>`}</header>${children}</main>`;
 export const Seg = ({ label, value, onChange, items }) => html`<div class="seg" role="group" aria-label=${label}>${items.map(([k, t, n]) => html`<button type="button" key=${k} aria-pressed=${value === k ? 'true' : 'false'} onClick=${() => onChange(k)}>${t}${n > 0 && html`<b>${num(n)}</b>`}</button>`)}</div>`;
 export const Seek = ({ value, onInput, label, id, hint = label, ...rest }) => html`<div class="seek"><${Icon} name="search" size=${20}/><input type="search" id=${id} aria-label=${label} placeholder=${hint} autocomplete="off" spellcheck="false" value=${value} onInput=${e => onInput(e.target.value)} ...${rest}/>${value && html`<button type="button" class="iconbtn" aria-label="Clear" onClick=${e => { onInput(''); e.currentTarget.parentNode.querySelector('input').focus(); }}><${Icon} name="x" size=${16}/></button>`}</div>`;
 const MARK = { good: 'ok', warn: 'clock', bad: 'warn', info: 'info', plain: null };
 export const Status = ({ kind = 'plain', icon = MARK[kind], children }) => html`<span class=${`stt ${kind}`}>${icon && html`<${Icon} name=${icon} size=${16}/>`}${children}</span>`;
 export const Pic = ({ p, img = p?.img, size = 48 }) => html`<span class=${cx('pic', p && p.photo !== true && !/^data:/.test(img || '') && 'cut')} style=${`--s:${size}px`}>${img ? html`<img src=${office.shop.src(img, '@s')} alt="" loading="lazy" decoding="async"/>` : html`<${Icon} name=${p?.service ? 'wrench' : 'image'} size=${20}/>`}</span>`;
-export const Item = ({ p, sub }) => html`<span class="itm"><${Pic} p=${p}/><span><b>${p.name}</b>${sub && html`<small>${sub}</small>`}</span></span>`;
+export const Item = ({ p, sub }) => html`<span class="itm"><${Pic} p=${p}/><span><b>${tied(p.name)}</b>${sub && html`<small>${sub}</small>`}</span></span>`;
 export const Nothing = ({ children, title }) => html`<div class="nothing"><h2>${title}</h2><p>${children}</p></div>`;
 
 /* ---------- tables ----------
@@ -56,7 +56,7 @@ export function Picker({ onPick, label = 'Add a product', hint = 'Type a name or
   const take = p => { if (!p) return; onPick(p); setQ(''); setAt(0); };
   const keys = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setAt(i => Math.max(0, Math.min(hits.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))); } else if (e.key === 'Enter') { e.preventDefault(); take(hits[at]); } else if (e.key === 'Escape' && q) { e.preventDefault(); e.stopPropagation(); setQ(''); } };
   return html`<div class="picker"><label for=${id}>${label}</label><div class="seek"><${Icon} name="barcode" size=${22}/><input id=${id} role="combobox" aria-expanded=${open ? 'true' : 'false'} aria-controls=${`${id}l`} aria-autocomplete="list" aria-activedescendant=${open && hits[at] ? `${id}-${at}` : undefined} autocomplete="off" spellcheck="false" placeholder=${hint} value=${q} onInput=${e => { setQ(e.target.value); setAt(0); }} onKeyDown=${keys} onBlur=${() => setTimeout(() => setQ(''), 180)}/></div>
-    ${open && html`<ul id=${`${id}l`} role="listbox" aria-label="Matches">${hits.length ? hits.map((p, i) => html`<li key=${p.id} id=${`${id}-${i}`} role="option" aria-selected=${i === at ? 'true' : 'false'} onMouseDown=${e => { e.preventDefault(); take(p); }} onMouseEnter=${() => setAt(i)}><${Pic} p=${p} size=${40}/><span><b>${p.name}</b><small>${p.sku}</small></span><em>${p.service ? '' : p.stock}</em></li>`) : html`<li class="none">Nothing matches “${q.trim()}”.</li>`}</ul>`}</div>`;
+    ${open && html`<ul id=${`${id}l`} role="listbox" aria-label="Matches">${hits.length ? hits.map((p, i) => html`<li key=${p.id} id=${`${id}-${i}`} role="option" aria-selected=${i === at ? 'true' : 'false'} onMouseDown=${e => { e.preventDefault(); take(p); }} onMouseEnter=${() => setAt(i)}><${Pic} p=${p} size=${40}/><span><b>${tied(p.name)}</b><small>${p.sku}</small></span><em>${p.service ? '' : p.stock}</em></li>`) : html`<li class="none">Nothing matches “${q.trim()}”.</li>`}</ul>`}</div>`;
 }
 
 /* Numbers show their commas until you step into the box. Then they are plain digits, all selected, so typing replaces them. */

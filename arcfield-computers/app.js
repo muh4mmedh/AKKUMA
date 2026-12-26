@@ -1,11 +1,11 @@
 /* Arcfield Computers: the frame around every page, and which page to show. */
-import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
+import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go, tied } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
 import { CreditsPage } from '../shop-core/credits.js';
 import { search, count } from '../shop-core/catalogue.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
 import { waysOf } from '../shop-core/store.js';
-import { num, plural } from '../shop-core/format.js';
+import { num, plural, inside } from '../shop-core/format.js';
 import { shop, bus, Price } from './kit.js';
 import { Home, Stores } from './home.js';
 import { BuildPage } from './builder.js';
@@ -27,7 +27,7 @@ function Header({ route }) {
 function Menu({ close }) {
   const s = useSub(shop.store), [at, setAt] = useState(0), c = s.categories[at] || s.categories[0], list = inCategory(s, c.id), subs = count(list, p => p.sub), brands = count(list, p => p.brand).slice(0, 6);
   return html`<div class="mega"><div class="mg-h"><span class="logo">Arcfield</span><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${close}><${Icon} name="x" size=${26}/></button></div>
-    <ul class="mg-c">${s.categories.map((x, i) => html`<li key=${x.id}><a href=${`#/shop/${x.id}`} class=${i === at ? 'on' : ''} onMouseEnter=${() => setAt(i)} onFocus=${() => setAt(i)}>${x.name}</a></li>`)}</ul>
+    <ul class="mg-c">${s.categories.map((x, i) => html`<li key=${x.id}><a href=${`#/shop/${x.id}`} class=${i === at ? 'on' : ''} onMouseEnter=${() => setAt(i)} onFocus=${() => setAt(i)}>${tied(x.name)}</a></li>`)}</ul>
     <div class="mg-s"><div>${subs.length > 1 && html`<h2>By type</h2><ul>${subs.map(([x, n]) => html`<li key=${x}><a href=${`#/shop/${c.id}?sub=${encodeURIComponent(x)}`}>${x}</a></li>`)}</ul>`}</div><div>${brands.length > 1 && html`<h2>By brand</h2><ul>${brands.map(([x]) => html`<li key=${x}><a href=${`#/shop/${c.id}?brand=${encodeURIComponent(x)}`}>${x}</a></li>`)}</ul>`}</div></div>
     <div class="mg-p" aria-hidden="true"><i/><img key=${c.id} src=${shop.src(c.img)} alt=""/></div>
     <ul class="mg-l">${[['offers', 'Offers today'], ['build', 'Build a PC'], ['repairs', 'Repairs'], ['track', 'Track an order'], ['stores', 'Our shops'], ['compare', 'Compare'], ['saved', 'Saved']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}</ul></div>`;
@@ -39,7 +39,7 @@ function Search({ close }) {
   const keys = e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...box.current.querySelectorAll('input,li a')], i = l.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); if (l[i]) { e.preventDefault(); l[i].focus(); } };
   return html`<div class="srch" ref=${box} onKeyDown=${keys}><form role="search" onSubmit=${e => { e.preventDefault(); close(); go(q.trim() ? `shop?q=${encodeURIComponent(q.trim())}` : 'shop'); }}><${Icon} name="search" size=${28}/><input type="search" aria-label="Search products" placeholder="Try “4K”, “Rapoo” or “DDR5”" autofocus autocomplete="off" spellcheck="false" value=${q} onInput=${e => setQ(e.target.value)}/><button type="button" class="iconbtn" aria-label="Close" onClick=${close}><${Icon} name="x" size=${26}/></button></form>
     <p class="srch-t" aria-live="polite">${q.trim() ? found.length ? plural(found.length, 'product') : `Nothing for “${q.trim()}”. Try a brand or a shorter word.` : 'Popular this week'}</p>
-    <ul>${cats.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}><img src=${shop.src(c.img, '@s')} alt=""/><span><b>All ${c.name.toLowerCase()}</b></span></a></li>`)}${show.map(p => html`<li key=${p.id} data-p=${p.id}><a href=${`#/p/${p.id}`}><img class=${p.photo ? 'photo' : ''} src=${shop.src(p.img, '@s')} alt=""/><span><b>${p.name}</b><small>${p.line}</small></span><${Price} p=${p}/></a></li>`)}</ul>
+    <ul>${cats.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}><img src=${shop.src(c.img, '@s')} alt=""/><span><b>All ${inside(c.name)}</b></span></a></li>`)}${show.map(p => html`<li key=${p.id} data-p=${p.id}><a href=${`#/p/${p.id}`}><img class=${p.photo ? 'photo' : ''} src=${shop.src(p.img, '@s')} alt=""/><span><b>${tied(p.name)}</b><small>${tied(p.line)}</small></span><${Price} p=${p}/></a></li>`)}</ul>
     ${found.length > 7 && html`<a class="btn main" href=${`#/shop?q=${encodeURIComponent(q.trim())}`}>See all ${found.length}</a>`}</div>`;
 }
 
@@ -51,7 +51,7 @@ function CompareBar({ route }) {
 
 function Footer() {
   const s = useSub(shop.store);
-  return html`<footer class="foot"><div class="fcols"><div><h2>Shop</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${c.name}</a></li>`)}</ul></div>
+  return html`<footer class="foot"><div class="fcols"><div><h2>Shop</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${tied(c.name)}</a></li>`)}</ul></div>
       <div><h2>Help</h2><ul>${[['track', 'Track an order or repair'], ['repairs', 'Book a repair'], ['build', 'Build a PC'], ['compare', 'Compare products'], ['saved', 'Saved products'], ['stores', 'Our shops']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}</ul></div>
       <div><h2>Talk to us</h2><ul>${shop.cfg.stores.map(x => html`<li key=${x.name}>${x.name}, <a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`)}<li><a href=${shop.whatsapp('Hi Arcfield, I have a question.')} target="_blank" rel="noopener">Message us on WhatsApp</a></li></ul><p>We take cash, Visa, Mastercard${waysOf(s.settings).includes('bank') ? ', Amex and bank transfer' : ' and Amex'}.${s.settings.vat > 0 ? ' Prices include VAT.' : ''}</p></div>
       <div><h2>About this demo</h2><p>Arcfield is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><p><a href="manage/">Open the back office</a></p><p><a href="#/credits">Photo credits</a></p></div></div>

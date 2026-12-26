@@ -1,5 +1,5 @@
 /* Today: what was sold, what needs doing, and the till roll that prints as things happen. */
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm } from '../ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm, tied } from '../ui.js';
 import { sum } from '../pricing.js';
 import { due } from '../store.js';
 import { num, compact, date, longDate, time, weekday, dayStart, DAY, colombo, openState, plural, when } from '../format.js';
@@ -72,7 +72,7 @@ export function best(s, from, to = Infinity) {
 }
 function Best() {
   const s = useShop(), list = best(s, dayStart() - 29 * DAY).filter(x => s.products[x.id] && !s.products[x.id].service).slice(0, 6), top = list[0]?.amount || 1;
-  return html`<section class="best"><h2>Best sellers this month</h2><ol>${list.map(x => html`<li key=${x.id}><a href=${`#/products/${x.id}`}><${Pic} p=${s.products[x.id]} size=${54}/><span><b>${x.name}</b><i style=${`--v:${x.amount / top}`}/></span><em>${num(x.amount)}<small>${num(x.qty)} sold</small></em></a></li>`)}</ol></section>`;
+  return html`<section class="best"><h2>Best sellers this month</h2><ol>${list.map(x => html`<li key=${x.id}><a href=${`#/products/${x.id}`}><${Pic} p=${s.products[x.id]} size=${54}/><span><b>${tied(x.name)}</b><i style=${`--v:${x.amount / top}`}/></span><em>${num(x.amount)}<small>${num(x.qty)} sold</small></em></a></li>`)}</ol></section>`;
 }
 
 export function Today() {

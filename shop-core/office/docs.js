@@ -1,5 +1,5 @@
 /* Things that get printed: the till receipt, the A4 invoice, credit notes, goods received notes and shelf labels. */
-import { html } from '../ui.js';
+import { html, tied } from '../ui.js';
 import { sum, vatInside } from '../pricing.js';
 import { num, date, time, whereTo, DAY } from '../format.js';
 import { PAY, due } from '../store.js';
@@ -45,5 +45,5 @@ export const GoodsNote = ({ g, cost = true }) => html`<${Sheet} kind="Goods rece
 export const printGoods = (g, cost) => printOut(html`<div class="p-a4"><${GoodsNote} g=${g} cost=${cost}/></div>`);
 
 /* ---------- shelf and box labels, 24 to an A4 sheet ---------- */
-export const Label = ({ p }) => html`<div class="lab"><b>${p.name}</b><strong><small>${office.shop.cfg.currency}</small>${num(office.shop.offer(p).price)}</strong><${Barcode} text=${p.sku} height=${26}/></div>`;
+export const Label = ({ p }) => html`<div class="lab"><b>${tied(p.name)}</b><strong><small>${office.shop.cfg.currency}</small>${num(office.shop.offer(p).price)}</strong><${Barcode} text=${p.sku} height=${26}/></div>`;
 export const printLabels = list => printOut(html`<div class="p-labels">${list.flatMap(([p, n]) => Array.from({ length: n }, (_, i) => html`<${Label} key=${p.id + i} p=${p}/>`))}</div>`);

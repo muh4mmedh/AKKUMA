@@ -1,6 +1,6 @@
 /* Lumora's own building blocks: prices, photo tiles and the sentence people use to filter. */
 import { openShop } from '../shop-core/shop.js';
-import { html, useSub, Icon, cx, toast, stockText, stockClass, canBuy, setIcons } from '../shop-core/ui.js';
+import { html, useSub, Icon, cx, toast, stockText, stockClass, canBuy, setIcons, tied } from '../shop-core/ui.js';
 import { offer, sum } from '../shop-core/pricing.js';
 import { createList } from '../shop-core/store.js';
 import { num } from '../shop-core/format.js';
@@ -47,7 +47,7 @@ export function Tile({ p, note, pick = false, eager = false, tall = 380 }) {
   return html`<li class=${cx('tile', p.photo === false && 'cutout', !canBuy(p) && 'gone', pick && 'pick1')} style=${`--ar:${ar};--vt:t-${p.id}`} data-p=${p.id}>
     <a class="pic" href=${to} tabindex="-1" aria-hidden="true"><${Photo} img=${p.img} ar=${ar} w=${Math.round(tall * ar)} eager=${eager} data-morph/></a>
     <button type="button" class=${cx('iconbtn heart', liked && 'on')} aria-pressed=${liked ? 'true' : 'false'} aria-label=${`Save ${p.name}`} onClick=${() => toggleSaved(p)}><${Icon} name=${liked ? 'hearted' : 'heart'} size=${22}/></button>
-    <div class="cap">${note && html`<p class="note">${note}</p>`}<h3><a href=${to}>${p.name}</a></h3><p class="line">${p.line}</p>
+    <div class="cap">${note && html`<p class="note">${note}</p>`}<h3><a href=${to}>${tied(p.name)}</a></h3><p class="line">${tied(p.line)}</p>
       <div class="buy"><${Price} p=${p} from=${p.id === 'lumora-one'}/>${o.saving > 0 && html`<span class="save">Save ${num(o.saving)}</span>`}${p.stock <= 3 && !p.toOrder && html`<${Stock} p=${p}/>`}
         ${p.id === 'lumora-one' ? html`<a class="add" href=${to}>Choose the parts</a>` : html`<button type="button" class="add" disabled=${!canBuy(p)} aria-label=${canBuy(p) ? `Add to cart: ${p.name}` : `Sold out: ${p.name}`} onClick=${() => addToCart(p)}>${canBuy(p) ? 'Add to cart' : 'Sold out'}</button>`}</div></div></li>`;
 }

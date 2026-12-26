@@ -1,9 +1,9 @@
 /* Orbyte Computers: the frame around every page, and which page to show. */
-import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
+import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go, tied } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
 import { CreditsPage } from '../shop-core/credits.js';
 import { onSale } from '../shop-core/shop.js';
-import { num, plural } from '../shop-core/format.js';
+import { num, plural, inside } from '../shop-core/format.js';
 import { paper, nameOf } from './paper.js';
 import { shop, bus, find, Copy, Price } from './kit.js';
 import { said } from './list.js';
@@ -25,11 +25,11 @@ function Search({ close }) {
   const keys = e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...box.current.querySelectorAll('input,li a')], i = l.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); if (l[i]) { e.preventDefault(); l[i].focus(); } };
   return html`<div class="srch" ref=${box} onKeyDown=${keys}><form role="search" onSubmit=${e => { e.preventDefault(); if (show[0]) { close(); go(`p/${show[0].id}`); } }}><${Icon} name="search" size=${28}/><input type="search" aria-label="Search every part" placeholder="Try “RTX” or “used under 50,000”" autocomplete="off" spellcheck="false" enterkeyhint="search" autofocus value=${q} onInput=${e => setQ(e.target.value)}/><button type="button" class="iconbtn" aria-label="Close" onClick=${close}><${Icon} name="x" size=${24}/></button></form>
     <p class="srch-t" aria-live="polite">${q.trim() ? hits.length ? said(v, hits.length) : 'Nothing on the list matches. Try a brand or a shorter word.' : 'Or go straight to a department'}</p>
-    ${q.trim() ? html`<ul>${cats.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}><${Copy} img=${c.img} w=${96}/><span><b>All ${c.name.toLowerCase()}</b></span></a></li>`)}${show.map(p => html`<li key=${p.id} data-p=${p.id}><a href=${`#/p/${p.id}`}><${Copy} img=${p.img} w=${96} data-morph=""/><span><b>${p.name}</b><small>${p.line}</small></span><${Price} p=${p}/></a></li>`)}</ul>`
-    : html`<ul class="srch-c">${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${c.name}</a></li>`)}</ul>`}</div>`;
+    ${q.trim() ? html`<ul>${cats.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}><${Copy} img=${c.img} w=${96}/><span><b>All ${inside(c.name)}</b></span></a></li>`)}${show.map(p => html`<li key=${p.id} data-p=${p.id}><a href=${`#/p/${p.id}`}><${Copy} img=${p.img} w=${96} data-morph=""/><span><b>${tied(p.name)}</b><small>${tied(p.line)}</small></span><${Price} p=${p}/></a></li>`)}</ul>`
+    : html`<ul class="srch-c">${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${tied(c.name)}</a></li>`)}</ul>`}</div>`;
 }
 
-const Menu = ({ close }) => { const s = useSub(shop.store); return html`<div class="menu"><div class="mn-h"><span class="logo">Orbyte</span><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${close}><${Icon} name="x" size=${26}/></button></div><ul class="mn-m">${LINKS.map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href="#/track">Track an order or repair</a></li></ul><ul class="mn-c">${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${c.name}</a></li>`)}</ul></div>`; };
+const Menu = ({ close }) => { const s = useSub(shop.store); return html`<div class="menu"><div class="mn-h"><span class="logo">Orbyte</span><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${close}><${Icon} name="x" size=${26}/></button></div><ul class="mn-m">${LINKS.map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href="#/track">Track an order or repair</a></li></ul><ul class="mn-c">${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${tied(c.name)}</a></li>`)}</ul></div>`; };
 
 function Paper() {
   const h = useSub(paper);
@@ -38,7 +38,7 @@ function Paper() {
 
 function Footer() {
   const s = useSub(shop.store), x = shop.cfg.stores[0];
-  return html`<footer class="foot"><div class="fcols"><div><h2>Price list</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${c.name}</a></li>`)}</ul></div>
+  return html`<footer class="foot"><div class="fcols"><div><h2>Price list</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${tied(c.name)}</a></li>`)}</ul></div>
       <div><h2>Help</h2><ul>${[['track', 'Track an order or repair'], ['repairs', 'Book a repair'], ['build', 'PC builder'], ['offers', 'Combos and price drops'], ['stores', 'Find the shop']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li></ul><${Paper}/></div>
       <div><h2>About this demo</h2><p>Orbyte is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><p><a href="manage/">Open the back office</a></p><p><a href="#/credits">Photo credits</a></p></div></div>
     <a class="giant" href="#/" aria-label="Orbyte, back to the front page"><span aria-hidden="true">Orbyte</span></a></footer>`;

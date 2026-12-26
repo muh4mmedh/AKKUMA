@@ -52,6 +52,8 @@ export const hoursLines = hours => {
 export const lasting = t => t.replace(/^(\d+) (year|month|week|day)s?$/i, '$1-$2');
 /* Today and yesterday inside a sentence. */
 export const midway = t => t.replace(/^(Today|Yesterday)\b/, w => w.toLowerCase());
+/* A department inside a sentence: “gaming and office PCs”. A first word with capitals of its own, like PC or Wi-Fi, keeps them. */
+export const inside = name => /^[A-Z][a-z]*(\s|$)/.test(name) ? name[0].toLowerCase() + name.slice(1) : name;
 /* An address with its district, unless the address already ends with it: “Hospital Road, Jaffna”, “Galle Road, Colombo 03”. */
 export const whereTo = ({ address = '', district = '' }) => !district || new RegExp(`(^|[\\s,])${district}(\\s+\\d+)?[\\s.,]*$`, 'i').test(address) ? address : `${address}, ${district}`;
 

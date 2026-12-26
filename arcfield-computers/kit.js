@@ -1,6 +1,6 @@
 /* Arcfield's own building blocks: the product card, prices and the tilting "stage" that products stand on. */
 import { openShop } from '../shop-core/shop.js';
-import { html, useSub, Icon, cx, toast, stockText, stockClass, canBuy, setIcons } from '../shop-core/ui.js';
+import { html, useSub, Icon, cx, toast, stockText, stockClass, canBuy, setIcons, tied } from '../shop-core/ui.js';
 import { num } from '../shop-core/format.js';
 import { sum } from '../shop-core/pricing.js';
 import bold from '../shop-core/icons/bold.js';
@@ -45,7 +45,7 @@ export function Card({ p, eager = false }) {
     <a class="pic" href=${to} tabindex="-1" aria-hidden="true"><img data-morph src=${shop.src(p.img, '@s')} alt="" width="320" height="320" loading=${eager ? 'eager' : 'lazy'} decoding="async"/></a>
     ${o.saving > 0 && html`<span class="flag">Save <span>Rs\u00a0</span>${num(o.saving)}</span>`}
     <button type="button" class=${cx('iconbtn like', liked && 'on')} aria-pressed=${liked ? 'true' : 'false'} aria-label=${`Save ${p.name}`} onClick=${() => toggleSaved(p)}><${Icon} name=${liked ? 'hearted' : 'heart'} size=${22}/></button>
-    <h3><a href=${to}>${p.name}</a></h3><p class="line">${p.line}</p>
+    <h3><a href=${to}>${tied(p.name)}</a></h3><p class="line">${tied(p.line)}</p>
     <div class="row"><div><${Price} p=${p}/><${Stock} p=${p}/></div>
       <button type="button" class="plus" disabled=${!canBuy(p)} aria-label=${`Add ${p.name} to cart`} onClick=${() => addToCart(p)}><${Icon} name="plus" size=${22}/></button></div>
     <label class="cmp"><input type="checkbox" checked=${comparing} onChange=${() => toggleCompare(p)}/>Compare</label>

@@ -1,10 +1,10 @@
 /* Lumora Computers: the frame around every page, and which page to show. */
-import { html, mount, useState, useEffect, useRef, useSub, useEvery, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
+import { html, mount, useState, useEffect, useRef, useSub, useEvery, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go, tied } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
 import { CreditsPage } from '../shop-core/credits.js';
 import { search } from '../shop-core/catalogue.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
-import { plural } from '../shop-core/format.js';
+import { plural, inside } from '../shop-core/format.js';
 import { shop, bus, Price, Photo, shape, linkTo } from './kit.js';
 import { sun, part, paint, LIGHT } from './light.js';
 import { Home, Stores } from './home.js';
@@ -34,7 +34,7 @@ function Header({ route }) {
 function Menu({ close }) {
   const s = useSub(shop.store), AR = { laptops: 1.5, desktops: 1.077, keys: 1.553, sound: 1, home: 1.5 };
   return html`<div class="mnu"><div class="mn-h"><span class="logo">Lumora</span><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${close}><${Icon} name="x" size=${26}/></button></div>
-    <ul class="mn-c">${s.categories.map(c => { const ar = AR[c.id] || 1.2; return html`<li key=${c.id} style=${`--ar:${ar}`}><a href=${`#/shop/${c.id}`}><${Photo} img=${c.img} ar=${ar} w=${360} eager/><b>${c.name}</b><span>${plural(inCategory(s, c.id).length, 'product')}</span></a></li>`; })}</ul>
+    <ul class="mn-c">${s.categories.map(c => { const ar = AR[c.id] || 1.2; return html`<li key=${c.id} style=${`--ar:${ar}`}><a href=${`#/shop/${c.id}`}><${Photo} img=${c.img} ar=${ar} w=${360} eager/><b>${tied(c.name)}</b><span>${plural(inCategory(s, c.id).length, 'product')}</span></a></li>`; })}</ul>
     <ul class="mn-l">${[['shop', 'Everything'], ...LINKS.slice(1), ['stores', 'Our shops'], ['track', 'Track an order'], ['saved', 'Saved']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}</ul></div>`;
 }
 
@@ -43,7 +43,7 @@ function Search({ close }) {
   const keys = e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...box.current.querySelectorAll('input,li a')], i = l.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); if (l[i]) { e.preventDefault(); l[i].focus(); } };
   return html`<div class="srch" ref=${box} onKeyDown=${keys}><form role="search" onSubmit=${e => { e.preventDefault(); close(); go(q.trim() ? `shop?q=${encodeURIComponent(q.trim())}` : 'shop'); }}><${Icon} name="search" size=${30}/><input type="search" aria-label="Search products" placeholder="Try “OLED” or “mouse”" autofocus autocomplete="off" spellcheck="false" value=${q} onInput=${e => setQ(e.target.value)}/><button type="button" class="iconbtn" aria-label="Close" onClick=${close}><${Icon} name="x" size=${26}/></button></form>
     <p class="srch-t" aria-live="polite">${q.trim() ? found.length ? plural(found.length, 'product') : `Nothing for “${q.trim()}”. Try a brand or a shorter word.` : 'People often look for these'}</p>
-    <ul>${cats.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}><img src=${shop.src(c.img, '@s')} alt=""/><span><b>All ${c.name.toLowerCase()}</b></span></a></li>`)}${show.map(p => html`<li key=${p.id} data-p=${p.id}><a href=${linkTo(p)}><img class=${p.photo === false ? 'cutout' : ''} src=${shop.src(p.img, '@s')} alt=""/><span><b>${p.name}</b><small>${p.line}</small></span><${Price} p=${p} from=${p.id === 'lumora-one'}/></a></li>`)}</ul>
+    <ul>${cats.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}><img src=${shop.src(c.img, '@s')} alt=""/><span><b>All ${inside(c.name)}</b></span></a></li>`)}${show.map(p => html`<li key=${p.id} data-p=${p.id}><a href=${linkTo(p)}><img class=${p.photo === false ? 'cutout' : ''} src=${shop.src(p.img, '@s')} alt=""/><span><b>${tied(p.name)}</b><small>${tied(p.line)}</small></span><${Price} p=${p} from=${p.id === 'lumora-one'}/></a></li>`)}</ul>
     ${found.length > 6 && html`<a class="btn main" href=${`#/shop?q=${encodeURIComponent(q.trim())}`}>See all ${found.length}</a>`}</div>`;
 }
 

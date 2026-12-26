@@ -5,6 +5,9 @@ export * from './vendor/preact.js';
 /* ---------- small things ---------- */
 export const cx = (...a) => a.filter(Boolean).join(' ');
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* Keeps words like “13-inch”, “i5-12600K” and “Wi-Fi” on one line. A long one, like “noise-cancelling”, may still break at its hyphen.
+   <bdi> rather than <span>: it means nothing more than “a name”, and no style meant for a span can reach it. */
+export const tied = text => String(text ?? '').split(/([\w.]+(?:-[\w.]+)+)/).map((w, i) => i % 2 && (w.length < 11 || /\d/.test(w)) ? html`<bdi class="nb">${w}</bdi>` : w);
 
 let ICONS = {};
 export const setIcons = map => { ICONS = map; };

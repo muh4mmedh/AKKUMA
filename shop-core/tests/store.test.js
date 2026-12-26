@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createStore, createCart, stockMismatch, Problem, paidFor, actions } from '../store.js';
 import { seed } from '../seed.js';
 import { sum } from '../pricing.js';
-import { DAY, dayStart, openState, hoursLines, clock, matches, colombo, lasting, midway, whereTo } from '../format.js';
+import { DAY, dayStart, openState, hoursLines, clock, matches, colombo, lasting, midway, inside, whereTo } from '../format.js';
 
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); }, m }; };
 const hours = [null, [570, 1200], [570, 1200], [570, 1200], [570, 1200], [570, 1200], [570, 1200]];
@@ -217,6 +217,7 @@ test('in every shop the numbers on paper rise with the date, and the newest is o
 test('words that change with where they stand', () => {
   assert.deepEqual(['1 year', '3 years', '6 months', 'Lifetime', ''].map(lasting), ['1-year', '3-year', '6-month', 'Lifetime', '']);
   assert.equal(midway('Yesterday, 7:08 pm'), 'yesterday, 7:08 pm'); assert.equal(midway('24 Dec, 7:08 pm'), '24 Dec, 7:08 pm');
+  assert.deepEqual(['Laptops', 'Gaming and office PCs', 'PC parts', 'Wi-Fi and cameras'].map(inside), ['laptops', 'gaming and office PCs', 'PC parts', 'Wi-Fi and cameras']);
   const to = (address, district) => whereTo({ address, district });
   assert.equal(to('59 Hospital Road, Jaffna', 'Jaffna'), '59 Hospital Road, Jaffna'); assert.equal(to('12 Galle Road, Colombo 03', 'Colombo'), '12 Galle Road, Colombo 03');
   assert.equal(to('Main Street, Kiribathgoda', 'Gampaha'), 'Main Street, Kiribathgoda, Gampaha'); assert.equal(to('Old Kandy Road', 'Kandy'), 'Old Kandy Road, Kandy');

@@ -1,7 +1,7 @@
 /* Orbyte's own building blocks: prices, photocopied photos, the rows of the price list, and reading what someone types. */
 import { openShop } from '../shop-core/shop.js';
 import { createList } from '../shop-core/store.js';
-import { html, useSub, Icon, cx, go, toast, stockText, canBuy, setIcons } from '../shop-core/ui.js';
+import { html, useSub, Icon, cx, go, toast, stockText, canBuy, setIcons, tied } from '../shop-core/ui.js';
 import { num, matches } from '../shop-core/format.js';
 import { sum, offer } from '../shop-core/pricing.js';
 import { haystack, partsFor } from '../shop-core/catalogue.js';
@@ -43,7 +43,7 @@ export function Row({ p, s, eager }) {
   const note = stockNote(p), to = `#/p/${p.id}`;
   return html`<tr role="row" class=${cx('row', !canBuy(p) && 'gone')} data-p=${p.id} onMouseEnter=${() => active.set(p.id)} onFocusCapture=${() => active.set(p.id)} onClick=${e => { if (!e.target.closest('a,button')) go(to, { from: e.currentTarget }); }}>
     <td role="cell" class="c-pic"><${Copy} img=${p.img} eager=${eager} data-morph=""/></td>
-    <th role="rowheader" scope="row" class="c-name"><a href=${to}>${p.name}</a><small>${p.line}${note && html` <em>${note}</em>`}</small></th>
+    <th role="rowheader" scope="row" class="c-name"><a href=${to}>${tied(p.name)}</a><small>${p.line}${note && html` <em>${note}</em>`}</small></th>
     ${details(s, p).map(([k, v]) => html`<td role="cell" key=${k} class="c-x" data-k=${k}>${v}</td>`)}
     <td role="cell" class="c-price"><${Price} p=${p}/></td>
     <td role="cell" class="c-add"><button type="button" class="plus" disabled=${!canBuy(p)} aria-label=${`Add ${p.name} to cart`} onClick=${() => addToCart(p)}><${Icon} name="plus" size=${20}/></button></td></tr>`;

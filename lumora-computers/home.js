@@ -1,6 +1,6 @@
 /* The front page: a desk that is lit by the time of day, with the laptop finder running on its screen. */
 import { waysOf } from '../shop-core/store.js';
-import { html, useState, useEffect, useLayoutEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, toast, calm } from '../shop-core/ui.js';
+import { html, useState, useEffect, useLayoutEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, toast, calm, tied } from '../shop-core/ui.js';
 import { bundleOffer, isLive } from '../shop-core/pricing.js';
 import { openState, hoursLines, num } from '../shop-core/format.js';
 import { shop, bus, Price, Photo, Wall, Say, shape, linkTo, rank, answers, answered, glide, USE, LIMIT, CARRY } from './kit.js';
@@ -73,11 +73,11 @@ function Desks() {
   const s = useSub(shop.store), [own, setOwn] = useState(null), [hot, setHot] = useState(null); useSub(sun);
   const at = own ?? { day: 0, golden: 1, night: 2 }[part(sun.at())], live = DESKS.map(d => { const b = s.discounts.find(x => x.id === d.id && x.kind === 'bundle' && isLive(x)); return { d, b, o: b && bundleOffer(b, s) }; }), { d, b, o } = live[at];
   const ids = o ? o.items.map(i => i.id) : Object.keys(d.spots), items = ids.map(i => s.products[i]).filter(Boolean), short = o && o.items.some(x => x.p.stock < x.qty && !x.p.toOrder), show = i => { setOwn(i); setHot(null); };
-  const add = () => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name.toLowerCase()}`, { action: 'Open cart', onAction: () => bus.cart() }); };
-  return html`<section class="desks" aria-labelledby="dk-h"><header><h2 id="dk-h">Three desks, ready to work at</h2><div class="words" role="group" aria-label="Choose a desk">${DESKS.map((x, i) => html`<button type="button" key=${x.id} aria-pressed=${i === at ? 'true' : 'false'} onClick=${() => show(i)}>${x.name}</button>`)}</div></header>
+  const add = () => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name}`, { action: 'Open cart', onAction: () => bus.cart() }); };
+  return html`<section class="desks" aria-labelledby="dk-h"><header><h2 id="dk-h">Three desks, ready to work at</h2><div class="words" role="group" aria-label="Choose a desk">${DESKS.map((x, i) => html`<button type="button" key=${x.id} aria-pressed=${i === at ? 'true' : 'false'} onClick=${() => show(i)}>${tied(x.name)}</button>`)}</div></header>
     <div class="slices">${DESKS.map((x, i) => html`<div key=${x.id} class=${cx('slice', i === at && 'on')} style=${`--ar:${x.ar};--f:${x.f}`} onClick=${i === at ? undefined : () => show(i)}><div class="sc"><img src=${`assets/${x.id}.webp`} srcset=${`assets/${x.id}@s.webp 900w, assets/${x.id}.webp 2400w`} sizes="(max-width: 820px) 760px, 90vw" alt=${x.alt} loading="lazy" decoding="async"/>
-      ${i === at && Object.entries(x.spots).map(([id, [l, t]]) => { const p = s.products[id]; return p && !p.hidden && html`<a key=${id} class=${cx('spot', hot === id && 'hot')} style=${`left:${l}%;top:${t}%`} href=${linkTo(p)} onMouseEnter=${() => setHot(id)} onMouseLeave=${() => setHot(null)}><i/><span>${p.name}<b>LKR\u00a0${num(shop.offer(p).price)}</b></span></a>`; })}</div></div>`)}</div>
-    <div class="set" aria-live="polite"><ul>${items.map(p => html`<li key=${p.id} data-p=${p.id} onMouseEnter=${() => setHot(p.id)} onMouseLeave=${() => setHot(null)}><a href=${linkTo(p)}><b>${p.name}</b><span>${p.line}</span></a><${Price} p=${p}/></li>`)}</ul>
+      ${i === at && Object.entries(x.spots).map(([id, [l, t]]) => { const p = s.products[id]; return p && !p.hidden && html`<a key=${id} class=${cx('spot', hot === id && 'hot')} style=${`left:${l}%;top:${t}%`} href=${linkTo(p)} onMouseEnter=${() => setHot(id)} onMouseLeave=${() => setHot(null)}><i/><span>${tied(p.name)}<b>LKR\u00a0${num(shop.offer(p).price)}</b></span></a>`; })}</div></div>`)}</div>
+    <div class="set" aria-live="polite"><ul>${items.map(p => html`<li key=${p.id} data-p=${p.id} onMouseEnter=${() => setHot(p.id)} onMouseLeave=${() => setHot(null)}><a href=${linkTo(p)}><b>${tied(p.name)}</b><span>${tied(p.line)}</span></a><${Price} p=${p}/></li>`)}</ul>
       ${o && html`<div class="sum"><p><span>Together</span><b>LKR\u00a0${num(o.price)}</b>${o.saving > 0 && html`<span class="save">Save ${num(o.saving)}</span>`}</p><button type="button" class="btn main" disabled=${short} onClick=${add}>${short ? 'Sold out for now' : 'Add this desk'}</button></div>`}</div></section>`;
 }
 
@@ -94,7 +94,7 @@ function One() {
 function White() {
   const s = useSub(shop.store), c = s.collections.find(x => x.id === 'white-desk') || s.collections[0]; if (!c) return null;
   const d = s.discounts.find(x => x.kind === 'collection' && x.collection === c.id && isLive(x)), list = c.ids.map(i => s.products[i]).filter(p => p && !p.hidden).slice(0, 7);
-  return html`<section class="white" aria-labelledby="wh-h"><header><img src=${shop.src(c.img)} alt="" loading="lazy" decoding="async" width="2200" height="1466"/><div><h2 id="wh-h">${c.name}</h2><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR\u00a0${num(d.value)} off`} everything in it.` : ''}</p><a class="btn" href=${`#/c/${c.id}`}>See them all</a></div></header>
+  return html`<section class="white" aria-labelledby="wh-h"><header><img src=${shop.src(c.img)} alt="" loading="lazy" decoding="async" width="2200" height="1466"/><div><h2 id="wh-h">${tied(c.name)}</h2><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR\u00a0${num(d.value)} off`} everything in it.` : ''}</p><a class="btn" href=${`#/c/${c.id}`}>See them all</a></div></header>
     <${Wall} list=${list} tall=${280} label=${c.name}/></section>`;
 }
 function Work() {
@@ -107,7 +107,7 @@ const VIEW = { 'Colombo 03': ['lotus', 1.5, 'Colombo from above, with the Lotus 
 export function Stores({ full }) {
   useEvery(30000);
   return html`<section class=${cx('stores', full && 'full')} aria-labelledby="st-h">${full ? html`<h1 id="st-h">Two rooms, plenty of daylight</h1>` : html`<h2 id="st-h">Two rooms, plenty of daylight</h2>`}<p>Sit down, open a few laptops and take your time. Nobody will hover.</p>
-    <ul>${shop.cfg.stores.map(x => { const o = openState(x.hours), [img, ar, alt] = VIEW[x.name] || ['lotus', 1.5, '']; return html`<li key=${x.name} style=${`--ar:${ar}`}><img src=${shop.src(img)} alt=${alt} loading=${full ? 'eager' : 'lazy'} decoding="async"/><div><${full ? 'h2' : 'h3'}>${x.name}<//><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></div></li>`; })}</ul></section>`;
+    <ul>${shop.cfg.stores.map(x => { const o = openState(x.hours), [img, ar, alt] = VIEW[x.name] || ['lotus', 1.5, '']; return html`<li key=${x.name} style=${`--ar:${ar}`}><img src=${shop.src(img)} alt=${alt} loading=${full ? 'eager' : 'lazy'} decoding="async"/><div><${full ? 'h2' : 'h3'}>${tied(x.name)}<//><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></div></li>`; })}</ul></section>`;
 }
 
 export function Home() {

@@ -1,6 +1,6 @@
 /* The front page. Everything stands on arcs: the wheel at the top, the department discs, the turning bundle table. */
 import { waysOf } from '../shop-core/store.js';
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm, toast } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm, toast, tied } from '../shop-core/ui.js';
 import { offer, bundleOffer, isLive, sum } from '../shop-core/pricing.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
 import { openState, hoursLines, num, plural } from '../shop-core/format.js';
@@ -67,14 +67,14 @@ function Wheel() {
     <div class="rim" ref=${stage}>${items.map(({ p, h }, i) => { const small = shop.src(p.img, '@s'), full = h > .45 ? shop.src(p.img) : small, wait = !used && !rest && i > 3 && i < n - 4; return html`<a class="it" key=${p.id} data-p=${p.id} href=${`#/p/${p.id}`} style=${`--h:${h};--d:${i}`} tabindex=${i === at ? 0 : -1} aria-hidden=${i === at ? undefined : 'true'} aria-label=${p.name} draggable="false">
       <img data-morph src=${wait ? undefined : full} srcset=${wait || full === small ? undefined : `${small} 1x, ${full} 2x`} alt="" draggable="false" fetchpriority=${i === 0 ? 'high' : i < 3 || i > n - 3 ? undefined : 'low'} decoding="async"/></a>`; })}</div>
     <div class="tag"><button type="button" class="turn" aria-label="Previous product" onClick=${() => turn(-1)}><${Icon} name="left" size=${24}/></button>
-      <div class="ticket" aria-live=${used ? 'polite' : 'off'}><a class="tt" href=${`#/p/${p.id}`}><b>${p.name}</b><span>${p.line}</span></a><${Price} p=${p}/><button type="button" class="btn main" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div>
+      <div class="ticket" aria-live=${used ? 'polite' : 'off'}><a class="tt" href=${`#/p/${p.id}`}><b>${tied(p.name)}</b><span>${tied(p.line)}</span></a><${Price} p=${p}/><button type="button" class="btn main" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div>
       <button type="button" class="turn" aria-label="Next product" onClick=${() => turn(1)}><${Icon} name="right" size=${24}/></button></div></div>`;
 }
 
 /* ---------- departments: quarter discs that meet to make whole circles ---------- */
 function Departments() {
   const s = useSub(shop.store);
-  return html`<nav class="depts" aria-label="Departments"><ul>${s.categories.map((c, i) => { const l = inCategory(s, c.id); return html`<li key=${c.id} class=${`d${i % 8}`}><a href=${`#/shop/${c.id}`}><i class="q"/><img src=${shop.src(c.img, '@s')} alt="" loading="lazy" decoding="async"/><span><b>${c.name}</b><small>${plural(l.length, 'product')}${l.length ? `, from Rs\u00a0${num(Math.min(...l.map(p => offer(p, s).price)))}` : ''}</small></span></a></li>`; })}</ul></nav>`;
+  return html`<nav class="depts" aria-label="Departments"><ul>${s.categories.map((c, i) => { const l = inCategory(s, c.id); return html`<li key=${c.id} class=${`d${i % 8}`}><a href=${`#/shop/${c.id}`}><i class="q"/><img src=${shop.src(c.img, '@s')} alt="" loading="lazy" decoding="async"/><span><b>${tied(c.name)}</b><small>${plural(l.length, 'product')}${l.length ? `, from Rs\u00a0${num(Math.min(...l.map(p => offer(p, s).price)))}` : ''}</small></span></a></li>`; })}</ul></nav>`;
 }
 
 /* ---------- tonight's deals ---------- */
@@ -88,7 +88,7 @@ function Deals() {
       <p class="clock" role="timer" aria-label=${`Prices go back up in ${Math.floor(left / 3600)} hours ${Math.floor(left / 60) % 60} minutes`}><${Digits} text=${`${two(Math.floor(left / 3600))}:${two(Math.floor(left / 60) % 60)}:${two(left % 60)}`}/><span>until prices go back up</span></p>
       <div class="arrows"><button type="button" class="turn" aria-label="Scroll back" onClick=${() => slide(-1)}><${Icon} name="left" size=${24}/></button><button type="button" class="turn" aria-label="Scroll on" onClick=${() => slide(1)}><${Icon} name="right" size=${24}/></button></div></header>
     <ul class="rail" ref=${rail} tabindex="0" aria-label="Deals">${deals.map(({ p, o }) => html`<li key=${p.id} class="deal" data-p=${p.id}><a class="pic" href=${`#/p/${p.id}`} tabindex="-1" aria-hidden="true"><img data-morph src=${shop.src(p.img, '@s')} alt="" loading="lazy" decoding="async"/></a>
-      <div class="stub"><h3><a href=${`#/p/${p.id}`}>${p.name}</a></h3><p class="was">Was <s>Rs\u00a0${num(p.price)}</s></p><${Rs} n=${o.price}/><p class="sv">You save Rs\u00a0${num(o.saving)}</p><button type="button" class="btn main wide" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div></li>`)}</ul></section>`;
+      <div class="stub"><h3><a href=${`#/p/${p.id}`}>${tied(p.name)}</a></h3><p class="was">Was <s>Rs\u00a0${num(p.price)}</s></p><${Rs} n=${o.price}/><p class="sv">You save Rs\u00a0${num(o.saving)}</p><button type="button" class="btn main wide" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div></li>`)}</ul></section>`;
 }
 
 /* ---------- bundles: a table that turns ---------- */
@@ -97,10 +97,10 @@ function Together() {
   const s = useSub(shop.store), list = s.discounts.filter(d => d.kind === 'bundle' && isLive(d)).map(b => ({ b, o: bundleOffer(b, s) })).filter(x => x.o?.beats).slice(0, 5);
   const [at, setAt] = useState(0), i = Math.min(at, list.length - 1); if (!list.length) return null;
   const { b, o } = list[i], short = o.items.some(x => x.p.stock < x.qty && !x.p.toOrder);
-  const add = () => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name.toLowerCase()}`, { action: 'Open cart', onAction: () => bus.cart() }); };
+  const add = () => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name}`, { action: 'Open cart', onAction: () => bus.cart() }); };
   return html`<section class="together" aria-labelledby="tog-h"><header><h2 id="tog-h">Cheaper together</h2><div class="tabs" role="group" aria-label="Choose a set">${list.map((x, k) => html`<button type="button" key=${x.b.id} aria-pressed=${k === i ? 'true' : 'false'} onClick=${() => setAt(k)}>${x.b.name}</button>`)}</div></header>
     <div class="table"><div class="disc"/><div class="rim" style=${`--turn:${-i}`}>${list.map((x, k) => html`<div class="grp" key=${x.b.id} style=${`--b:${k}`} aria-hidden=${k === i ? undefined : 'true'}>${x.o.items.map((it, j) => html`<a class=${cx('it', it.p.photo && 'photo')} key=${it.id} href=${`#/p/${it.id}`} data-p=${it.id} tabindex=${k === i ? 0 : -1} aria-label=${it.p.name} style=${`--a:${j - (x.o.items.length - 1) / 2};--n:${x.o.items.length};--h:${SIZE[it.id] || .46}`}><img data-morph src=${shop.src(it.p.img, '@s')} alt="" loading="lazy" decoding="async"/></a>`)}</div>`)}</div></div>
-    <div class="deal-t" aria-live="polite"><p>${o.items.map((x, k) => html`${k ? k === o.items.length - 1 ? ' and ' : ', ' : ''}<b>${x.p.name}</b>`)}</p><div><${Rs} n=${o.price}/><span class="sv">You save Rs\u00a0${num(o.saving)}</span></div><button type="button" class="btn main" disabled=${short} onClick=${add}>${short ? 'Sold out for now' : 'Add the set'}</button></div></section>`;
+    <div class="deal-t" aria-live="polite"><p>${o.items.map((x, k) => html`${k ? k === o.items.length - 1 ? ' and ' : ', ' : ''}<b>${tied(x.p.name)}</b>`)}</p><div><${Rs} n=${o.price}/><span class="sv">You save Rs\u00a0${num(o.saving)}</span></div><button type="button" class="btn main" disabled=${short} onClick=${add}>${short ? 'Sold out for now' : 'Add the set'}</button></div></section>`;
 }
 
 /* ---------- PC builder ---------- */
@@ -108,7 +108,7 @@ function BuildTeaser() {
   const s = useSub(shop.store), [i, setI] = useState(1), pick = presetPick(s, PRESETS[i]);
   return html`<section class="bteaser" aria-labelledby="b-h"><div class="glow"/><img class="pc" src=${shop.src('forge-x3d')} alt="A gaming PC with blue lights and glass sides" loading="lazy" decoding="async" width="1160" height="1200"/>
     <div class="bt"><h2 id="b-h">Build a PC that fits together</h2><p>Pick a starting point, swap any part, and we check that everything fits. Our workshop builds it and tests it for 24 hours.</p>
-      <ul>${PRESETS.map((x, k) => html`<li key=${x.name}><button type="button" aria-pressed=${k === i ? 'true' : 'false'} onClick=${() => setI(k)}><b>${x.name}</b><span>${x.text}</span><em>Rs\u00a0${num(buildPrice(presetPick(s, x), s) + s.products.assembly.price)}</em></button></li>`)}</ul>
+      <ul>${PRESETS.map((x, k) => html`<li key=${x.name}><button type="button" aria-pressed=${k === i ? 'true' : 'false'} onClick=${() => setI(k)}><b>${tied(x.name)}</b><span>${x.text}</span><em>Rs\u00a0${num(buildPrice(presetPick(s, x), s) + s.products.assembly.price)}</em></button></li>`)}</ul>
       <div class="lay" aria-hidden="true">${Object.values(pick).map(p => html`<img key=${p.id} class=${p.photo ? 'photo' : ''} src=${shop.src(p.img, '@s')} alt="" loading="lazy" decoding="async"/>`)}</div>
       <a class="btn main" href=${`#/build?start=${PRESETS[i].id}`}>Start with ${PRESETS[i].name}</a></div></section>`;
 }
@@ -116,7 +116,7 @@ function BuildTeaser() {
 /* ---------- collections ---------- */
 function Collections() {
   const s = useSub(shop.store);
-  return html`<section class="cols" aria-label="Collections">${s.collections.slice(0, 3).map((c, i) => { const d = s.discounts.find(d => d.kind === 'collection' && d.collection === c.id && isLive(d)); return html`<a key=${c.id} class=${`col c${i}`} href=${`#/c/${c.id}`}><i class="q"/><div><h2>${c.name}</h2><p>${c.blurb}</p>${d && html`<strong>${d.type === 'percent' ? `${d.value}% off all of it` : `Rs\u00a0${num(d.value)} off each`}</strong>`}</div>
+  return html`<section class="cols" aria-label="Collections">${s.collections.slice(0, 3).map((c, i) => { const d = s.discounts.find(d => d.kind === 'collection' && d.collection === c.id && isLive(d)); return html`<a key=${c.id} class=${`col c${i}`} href=${`#/c/${c.id}`}><i class="q"/><div><h2>${tied(c.name)}</h2><p>${c.blurb}</p>${d && html`<strong>${d.type === 'percent' ? `${d.value}% off all of it` : `Rs\u00a0${num(d.value)} off each`}</strong>`}</div>
       <span class="trio">${c.ids.map(id => s.products[id]).filter(p => p && !p.hidden).sort((a, b) => !!a.photo - !!b.photo).slice(0, 3).map(p => html`<img key=${p.id} class=${p.photo ? 'photo' : ''} src=${shop.src(p.img, '@s')} alt="" loading="lazy" decoding="async"/>`)}</span></a>`; })}</section>`;
 }
 
@@ -131,7 +131,7 @@ function Repairs() {
 export function Stores({ full }) {
   useEvery(30000);
   return html`<section class=${cx('stores', full && 'full')} aria-labelledby="st-h"><div class="sky"><img src="assets/colombo.webp" alt="The Colombo skyline" loading=${full ? 'eager' : 'lazy'} decoding="async" width="2000" height="1125"/></div>
-    <div class="sl">${full ? html`<h1 id="st-h">Come and try it first</h1>` : html`<h2 id="st-h">Come and try it first</h2>`}<ul>${shop.cfg.stores.map(x => { const o = openState(x.hours); return html`<li key=${x.name}><${full ? 'h2' : 'h3'}>${x.name}<//><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`; })}</ul></div></section>`;
+    <div class="sl">${full ? html`<h1 id="st-h">Come and try it first</h1>` : html`<h2 id="st-h">Come and try it first</h2>`}<ul>${shop.cfg.stores.map(x => { const o = openState(x.hours); return html`<li key=${x.name}><${full ? 'h2' : 'h3'}>${tied(x.name)}<//><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`; })}</ul></div></section>`;
 }
 
 export function Home() {

@@ -1,5 +1,5 @@
 /* Catalogue, product, saved, care, business and the small pages. */
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Field, Qty, Switch, cx, go, toast, attempt, canBuy, hush } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Field, Qty, Switch, cx, go, toast, attempt, canBuy, hush, tied } from '../shop-core/ui.js';
 import { bundleOffer, isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly } from '../shop-core/store.js';
@@ -35,7 +35,7 @@ export function CollectionPage({ id }) {
   const s = useSub(shop.store), c = s.collections.find(c => c.id === id); useTitle(`${c?.name || 'Not found'}, Lumora Computers`);
   if (!c) return html`<${NotFound} title="That collection has ended"/>`;
   const list = c.ids.map(i => s.products[i]).filter(p => p && !p.hidden), d = s.discounts.find(d => d.kind === 'collection' && d.collection === id && isLive(d));
-  return html`<main id="main" class="coll"><header><img src=${shop.src(c.img)} alt="" fetchpriority="high"/><div><h1>${c.name}</h1><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR\u00a0${num(d.value)} off`} everything in it.` : ''}</p></div></header><h2 class="sr">Products</h2><${Wall} list=${list} tall=${360} eager=${3} label=${c.name}/></main>`;
+  return html`<main id="main" class="coll"><header><img src=${shop.src(c.img)} alt="" fetchpriority="high"/><div><h1>${tied(c.name)}</h1><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR\u00a0${num(d.value)} off`} everything in it.` : ''}</p></div></header><h2 class="sr">Products</h2><${Wall} list=${list} tall=${360} eager=${3} label=${c.name}/></main>`;
 }
 export function SavedPage() {
   const s = useSub(shop.store), list = useSub(shop.wish).map(i => s.products[i]).filter(p => p && !p.hidden); useTitle('Saved, Lumora Computers');
@@ -53,7 +53,7 @@ export function ProductPage({ id }) {
   const near = onSale(s).filter(x => x.id !== id && x.cat === p.cat && x.id !== 'lumora-one').sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price)).slice(0, 4);
   return html`<main id="main" class="prod"><div class="ptop" style=${`--ar:${shape(p)}`}><section class=${cx('look', p.photo === false && 'cutout')} data-p=${id} aria-label="Photos"><img class="big" style="view-transition-name:product-photo" src=${shop.src(pics[pic])} alt=${p.name} fetchpriority="high" decoding="async"/>
       ${pics.length > 1 && html`<div class="thumbs">${pics.map((x, i) => html`<button type="button" key=${i} aria-label=${`Photo ${i + 1}`} aria-pressed=${i === pic ? 'true' : 'false'} onClick=${() => setPic(i)}><img src=${shop.src(x, '@s')} alt=""/></button>`)}</div>`}</section>
-    <section class="info"><nav aria-label="You are here"><a href=${`#/shop/${p.cat}`}>${cat?.name}</a></nav><h1>${p.name}</h1>${p.line && html`<p class="lead">${p.line}</p>`}${p.desc && html`<p class="desc">${p.desc}</p>`}
+    <section class="info"><nav aria-label="You are here"><a href=${`#/shop/${p.cat}`}>${cat?.name}</a></nav><h1>${tied(p.name)}</h1>${p.line && html`<p class="lead">${tied(p.line)}</p>`}${p.desc && html`<p class="desc">${tied(p.desc)}</p>`}
       <div class="pp"><${Price} p=${p}/>${o.by && html`<span class="save">${o.by.name}, save LKR\u00a0${num(o.saving)}</span>`}</div>
       <div class="buyrow">${ok && html`<${Qty} value=${Math.min(n, max)} max=${max} onChange=${setN}/>`}<button type="button" class="btn main" disabled=${!ok} onClick=${() => addToCart(p, Math.min(n, max))}>${ok ? 'Add to cart' : 'Sold out'}</button><button type="button" class=${cx('iconbtn heart', saved && 'on')} aria-pressed=${saved ? 'true' : 'false'} aria-label="Save for later" onClick=${() => toggleSaved(p)}><${Icon} name=${saved ? 'hearted' : 'heart'} size=${26}/></button></div>
       <ul class="know"><li><${Stock} p=${p}/><span>${p.stock > 0 ? `${p.stock} ready to go` : 'Ask us when it is back'}</span></li>
@@ -62,7 +62,7 @@ export function ProductPage({ id }) {
         ${monthly(o.price, s.settings) && html`<li><${Icon} name="card" size=${24}/><label>Or <b>LKR\u00a0${num(instalment(o.price, PLANS[plan]))}</b> a month for <${Say} label="Number of months" value=${plan} options=${PLANS.map(([m], i) => [i, `${m} months`])} onChange=${v => setPlan(+v)}/>${PLANS[plan][1] ? ` with a bank charge of ${PLANS[plan][1]}%` : ' with no interest'}</label></li>`}</ul>
       <dl class="spec">${p.specs.map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Item code</dt><dd>${p.sku}</dd></div></dl>
       <a class="textlink" href=${shop.whatsapp(`Hi Lumora, I have a question about the ${p.name} (LKR\u00a0${num(o.price)}).`)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${22}/>Ask about it on WhatsApp</a></section></div>
-    ${sets.map(({ b, o }) => html`<section class="pset" key=${b.id}><h2>${b.name}, and save LKR\u00a0${num(o.saving)}</h2><ul>${o.items.map(i => html`<li key=${i.id} data-p=${i.id} style=${`--ar:${shape(i.p)}`}><a href=${linkTo(i.p)}><${Photo} img=${i.p.img} ar=${shape(i.p)} w=${340} data-morph/><b>${i.p.name}</b></a><${Price} p=${i.p}/></li>`)}</ul><div><p>LKR\u00a0${num(o.price)} together</p><button type="button" class="btn main" onClick=${() => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name.toLowerCase()}`, { action: 'Open cart', onAction: () => bus.cart() }); }}>Add them together</button></div></section>`)}
+    ${sets.map(({ b, o }) => html`<section class="pset" key=${b.id}><h2>${b.name}, and save LKR\u00a0${num(o.saving)}</h2><ul>${o.items.map(i => html`<li key=${i.id} data-p=${i.id} style=${`--ar:${shape(i.p)}`}><a href=${linkTo(i.p)}><${Photo} img=${i.p.img} ar=${shape(i.p)} w=${340} data-morph/><b>${tied(i.p.name)}</b></a><${Price} p=${i.p}/></li>`)}</ul><div><p>LKR\u00a0${num(o.price)} together</p><button type="button" class="btn main" onClick=${() => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name}`, { action: 'Open cart', onAction: () => bus.cart() }); }}>Add them together</button></div></section>`)}
     ${near.length > 0 && html`<section class="near"><h2>Also worth a look</h2><${Wall} list=${near} tall=${300} label="Similar products"/></section>`}</main>`;
 }
 

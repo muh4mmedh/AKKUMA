@@ -1,5 +1,5 @@
 /* The front page: the ring that colours the paper, then the price list, the PC builder, combos and repairs. */
-import { html, useState, useEffect, useRef, useSub, useTitle, Icon, cx, calm } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useTitle, Icon, cx, calm, tied } from '../shop-core/ui.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly, waysOf } from '../shop-core/store.js';
 import { openState, hoursLines, num } from '../shop-core/format.js';
@@ -36,7 +36,7 @@ function Hero() {
 function Build() {
   const s = useSub(shop.store);
   return html`<section class="bpart"><div class="bp-t"><h2>Pick the parts. We check that they fit.</h2><p>Sockets, memory type, cooling and power are checked as you choose, so nothing comes back in the box.</p>
-      <ul>${PRESETS.map(x => html`<li key=${x.id}><a href=${`#/build?start=${x.id}`}><b>${x.name}</b><span>${x.text}</span><em><${Fig} n=${presetPrice(s, x)}/></em></a></li>`)}</ul><a class="btn main" href="#/build">Open the PC builder</a></div>
+      <ul>${PRESETS.map(x => html`<li key=${x.id}><a href=${`#/build?start=${x.id}`}><b>${tied(x.name)}</b><span>${x.text}</span><em><${Fig} n=${presetPrice(s, x)}/></em></a></li>`)}</ul><a class="btn main" href="#/build">Open the PC builder</a></div>
     <div class="bp-p"><img class="copy" src="assets/hands.webp" srcset="assets/hands@s.webp 900w, assets/hands.webp 1700w" sizes="(max-width: 900px) 100vw, 50vw" alt="A hand lowering a Ryzen processor into its socket" width="1700" height="1134" loading="lazy" decoding="async"/></div></section>`;
 }
 

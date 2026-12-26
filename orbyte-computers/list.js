@@ -1,5 +1,5 @@
 /* The price list: departments that open in place, rows you can filter by typing, and a big photo that follows the pointer. */
-import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, Icon, cx, calm, canBuy, toast } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, Icon, cx, calm, canBuy, toast, tied } from '../shop-core/ui.js';
 import { onSale } from '../shop-core/shop.js';
 import { offer, isLive, bundleOffer } from '../shop-core/pricing.js';
 import { num, plural, longDate, time } from '../shop-core/format.js';
@@ -34,14 +34,14 @@ export function Peek({ first }) {
   if (!p || p.hidden) return null;
   const o = shop.offer(p), ok = canBuy(p);
   return html`<aside class="peek" aria-label="Selected part" data-p=${p.id}><a class="pk-pic" href=${`#/p/${p.id}`} tabindex="-1" aria-hidden="true"><img key=${p.img} src=${shop.src(p.img, matchMedia('(min-resolution: 1.5dppx)').matches ? '' : '@s')} alt="" width="400" height="300"/>${o.by && html`<span class="flag">${o.by.name}, ${num(o.saving)} off</span>`}</a>
-    <div class="pk-b"><h3>${p.name}</h3><p>${p.desc}</p><dl>${(p.specs || []).slice(0, 4).map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Stock</dt><dd>${p.toOrder && p.stock <= 0 ? 'Made to order' : p.stock > 0 ? p.stock : 'Sold out'}</dd></div></dl>
+    <div class="pk-b"><h3>${tied(p.name)}</h3><p>${tied(p.desc)}</p><dl>${(p.specs || []).slice(0, 4).map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}<div><dt>Stock</dt><dd>${p.toOrder && p.stock <= 0 ? 'Made to order' : p.stock > 0 ? p.stock : 'Sold out'}</dd></div></dl>
       <div class="pk-f"><${Price} p=${p} big/><button type="button" class="btn main" disabled=${!ok} onClick=${() => addToCart(p)}>${ok ? 'Add to cart' : 'Sold out'}</button></div></div></aside>`;
 }
 
 function Dept({ c, all, shown, open, forced }) {
   const s = shop.store.get(), low = Math.min(...all.map(p => offer(p, s).price)), id = `d-${c.id}`;
   const flip = () => { const now = view.get().open, next = now.includes(c.id) ? now.filter(x => x !== c.id) : [...now, c.id]; look({ open: next }); if (next.includes(c.id)) active.set(shown[0].id); };
-  return html`<section class=${cx('dept', open && 'open')} aria-labelledby=${`${id}-h`}><h3 id=${`${id}-h`}><button type="button" aria-expanded=${open ? 'true' : 'false'} aria-controls=${id} disabled=${forced} onClick=${flip}><b>${c.name}</b><span class="n">${forced && shown.length !== all.length ? `${shown.length} of ${all.length}` : all.length}</span>
+  return html`<section class=${cx('dept', open && 'open')} aria-labelledby=${`${id}-h`}><h3 id=${`${id}-h`}><button type="button" aria-expanded=${open ? 'true' : 'false'} aria-controls=${id} disabled=${forced} onClick=${flip}><b>${tied(c.name)}</b><span class="n">${forced && shown.length !== all.length ? `${shown.length} of ${all.length}` : all.length}</span>
       ${!open && html`<span class="strip" aria-hidden="true">${[...all].sort((a, b) => b.pop - a.pop).slice(0, 5).map(p => html`<${Copy} key=${p.id} img=${p.img} w=${96}/>`)}</span>`}<span class="from">${!open && html`<small>from LKR </small>${num(low)}`}</span>${!forced && html`<${Icon} name=${open ? 'minus' : 'plus'} size=${26}/>`}</button></h3>
     <div id=${id} class="dept-b" hidden=${!open}>${open && html`<${Rows} list=${shown} label=${c.name}/>`}</div></section>`;
 }
@@ -65,7 +65,7 @@ export function PriceList({ lead = true }) {
 export function Coupon({ b }) {
   const s = useSub(shop.store), o = bundleOffer(b, s); if (!o) return null;
   const gone = o.items.some(i => i.p.stock < i.qty && !i.p.toOrder);
-  return html`<li class="coupon"><div class="cp-pics">${o.items.map(i => html`<a key=${i.id} href=${`#/p/${i.id}`} data-p=${i.id} aria-label=${i.p.name}><${Copy} img=${i.p.img} w=${220} data-morph=""/></a>`)}</div><h3>${b.name}</h3><p>${o.items.map(i => i.p.name).join(', ')}</p>
+  return html`<li class="coupon"><div class="cp-pics">${o.items.map(i => html`<a key=${i.id} href=${`#/p/${i.id}`} data-p=${i.id} aria-label=${i.p.name}><${Copy} img=${i.p.img} w=${220} data-morph=""/></a>`)}</div><h3>${tied(b.name)}</h3><p>${o.items.map(i => i.p.name).join(', ')}</p>
     <div class="cp-f"><span class="price big"><s><span class="sr">Bought one by one </span>${num(o.separate)}</s><b><small aria-hidden="true">LKR</small><${Fig} n=${o.price}/></b></span><strong>Save ${num(o.separate - o.price)}</strong></div>
     <button type="button" class="btn main" disabled=${gone} onClick=${() => { shop.cart.addAll(b.items.map(i => ({ id: i.id, qty: i.qty }))); toast(`Added the ${b.name}`); }}>${gone ? 'Part of it is sold out' : 'Add the combo'}</button></li>`;
 }
