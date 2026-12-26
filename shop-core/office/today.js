@@ -78,10 +78,10 @@ function Best() {
 export function Today() {
   const s = useShop(), now = useEvery(30000), start = dayStart(now), w = waiting(s), { cfg } = office.shop, u = office.shop.store.user(), erp = s.settings.erp; useTitle(`Today, ${cfg.name} back office`);
   const sold = net(s, start, start + DAY), ago = net(s, start - 7 * DAY, now - 7 * DAY), gap = sold - ago, sales = s.orders.filter(o => counts(o) && o.at >= start);
-  const todo = [[w.pack, 'to pack', 'orders?show=new', 'box', 'orders'], [w.sent, 'packed and waiting', 'orders?show=packed', 'truck', 'orders'], [w.low, 'running low', 'products?show=low', 'stack', 'products'], [w.out, 'sold out', 'products?show=out', 'warn', 'products'], [w.unpaid, 'invoices unpaid', 'invoices?show=unpaid', 'receipt', 'invoices'], [w.ready, 'repairs to collect', 'repairs', 'wrench', 'repairs']].filter(x => x[0] > 0 && can(x[4]));
+  const todo = [[w.pack, 'to pack', 'orders?show=new', 'orders'], [w.sent, 'packed and waiting', 'orders?show=packed', 'orders'], [w.low, 'running low', 'products?show=low', 'products'], [w.out, 'sold out', 'products?show=out', 'products'], [w.unpaid, w.unpaid === 1 ? 'invoice unpaid' : 'invoices unpaid', 'invoices?show=unpaid', 'invoices'], [w.ready, w.ready === 1 ? 'repair to collect' : 'repairs to collect', 'repairs', 'repairs']].filter(x => x[0] > 0 && can(x[3]));
   return html`<main class="pg today"><div class="td-l"><header class="pg-h"><div><h1>${longDate(now)}</h1><p>${openState(cfg.stores[0].hours, now).text}. Signed in as ${u.name}.</p></div></header>
       ${can('reports') && html`<section class="sold"><p class="sold-n"><small>${cfg.currency}</small>${num(sold)}</p><p>sold today in ${plural(sales.length, 'sale')}. ${Math.abs(gap) < 500 ? `About the same as this time last ${weekday(now)}.` : html`<b>${money(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'}</b> than this time last ${weekday(now)}.`}</p></section>`}
-      ${todo.length > 0 && html`<ul class="todo" aria-label="Needs doing">${todo.map(([n, t, to, icon]) => html`<li key=${t}><a href=${`#/${to}`}><b>${num(n)}</b><span>${t}</span></a></li>`)}</ul>`}
+      ${todo.length > 0 && html`<ul class="todo" aria-label="Needs doing">${todo.map(([n, t, to]) => html`<li key=${t}><a href=${`#/${to}`}><b>${num(n)}</b><span>${t}</span></a></li>`)}</ul>`}
       <${Tries}/>${can('reports') && html`<${Days}/><${Best}/>`}</div>
     <aside class="td-r"><${Roll}/></aside></main>`;
 }

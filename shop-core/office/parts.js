@@ -1,5 +1,5 @@
 /* Pieces every back office screen uses: tables, search boxes, product pictures, printing and downloads. */
-import { html, render, useState, useEffect, useRef, useSub, Icon, Dialog, cx, go, toast, attempt, calm } from '../ui.js';
+import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, cx, go, toast, attempt, calm } from '../ui.js';
 import { createList } from '../store.js';
 import { num, plural, matches } from '../format.js';
 import { haystack } from '../catalogue.js';
@@ -32,13 +32,18 @@ export const Nothing = ({ children, title }) => html`<div class="nothing"><h2>${
 
 /* ---------- tables ----------
    cols: { h: heading, v: row => cell, n: true for numbers, c: class }. The first column names the row.
-   On a phone each row folds into a small block, so nothing scrolls sideways. */
+   When the columns do not fit, each row folds into a small block, so nothing ever scrolls sideways. */
 export function Table({ label, cols, rows, keyOf = r => r.no || r.id, to, onRow, limit = 40, empty = 'Nothing here yet.', foot }) {
-  const [show, setShow] = useState(limit); useEffect(() => setShow(limit), [label]);
+  const [show, setShow] = useState(limit), [fold, setFold] = useState(false), wrap = useRef(); useEffect(() => setShow(limit), [label]);
+  useLayoutEffect(() => {
+    const w = wrap.current; if (!w) return; let last = 0;
+    const fit = () => { const t = w.querySelector('table'), room = w.clientWidth; if (!t || !room) return; last = room; t.classList.remove('fold'); const no = room < cols.length * 96 || t.scrollWidth > room + 1; t.classList.toggle('fold', no); setFold(no); };
+    fit(); const r = new ResizeObserver(() => { if (w.clientWidth !== last) fit(); }); r.observe(w); return () => r.disconnect();
+  }, [label, cols.length, rows.length > 0]);
   if (!rows.length) return html`<p class="tb-0">${empty}</p>`;
   const open = r => e => { if (e.target.closest('a,button,input,select,label')) return; if (to) go(to(r)); else onRow?.(r); };
-  return html`<table class=${cx('tb', (to || onRow) && 'go')}><caption class="sr">${label}</caption><thead><tr>${cols.map((c, i) => html`<th key=${i} scope="col" class=${cx(c.n && 'n', c.c)}>${c.h}</th>`)}</tr></thead>
-    <tbody>${rows.slice(0, show).map(r => html`<tr key=${keyOf(r)} onClick=${to || onRow ? open(r) : undefined}>${cols.map((c, i) => i === 0 ? html`<th key=${i} scope="row" class=${cx(c.c)}>${to ? html`<a href=${`#/${to(r)}`}>${c.v(r)}</a>` : onRow ? html`<button type="button" class="tb-b" onClick=${() => onRow(r)}>${c.v(r)}</button>` : c.v(r)}</th>` : html`<td key=${i} class=${cx(c.n && 'n', c.c)} data-h=${c.h}>${c.v(r)}</td>`)}</tr>`)}</tbody>${foot && html`<tfoot>${foot}</tfoot>`}</table>
+  return html`<div class="tb-w" ref=${wrap}><table role="table" class=${cx('tb', (to || onRow) && 'go', fold && 'fold')}><caption class="sr">${label}</caption><thead role="rowgroup"><tr role="row">${cols.map((c, i) => html`<th key=${i} role="columnheader" scope="col" class=${cx(c.n && 'n', c.c)}>${c.h}</th>`)}</tr></thead>
+    <tbody role="rowgroup">${rows.slice(0, show).map(r => html`<tr role="row" key=${keyOf(r)} onClick=${to || onRow ? open(r) : undefined}>${cols.map((c, i) => i === 0 ? html`<th key=${i} role="rowheader" scope="row" class=${cx(c.c)}>${to ? html`<a href=${`#/${to(r)}`}>${c.v(r)}</a>` : onRow ? html`<button type="button" class="tb-b" onClick=${() => onRow(r)}>${c.v(r)}</button>` : c.v(r)}</th>` : html`<td key=${i} role="cell" class=${cx(c.n && 'n', c.c)} data-h=${c.h}>${c.v(r)}</td>`)}</tr>`)}</tbody>${foot && html`<tfoot>${foot}</tfoot>`}</table></div>
     ${rows.length > show && html`<p class="tb-more"><button type="button" class="btn small" onClick=${() => setShow(n => n + 60)}>Show more</button><span>${num(show)} of ${num(rows.length)}</span></p>`}`;
 }
 
@@ -54,11 +59,17 @@ export function Picker({ onPick, label = 'Add a product', hint = 'Type a name or
     ${open && html`<ul id=${`${id}l`} role="listbox" aria-label="Matches">${hits.length ? hits.map((p, i) => html`<li key=${p.id} id=${`${id}-${i}`} role="option" aria-selected=${i === at ? 'true' : 'false'} onMouseDown=${e => { e.preventDefault(); take(p); }} onMouseEnter=${() => setAt(i)}><${Pic} p=${p} size=${40}/><span><b>${p.name}</b><small>${p.sku}</small></span><em>${p.service ? '' : p.stock}</em></li>`) : html`<li class="none">Nothing matches “${q.trim()}”.</li>`}</ul>`}</div>`;
 }
 
+/* Numbers show their commas until you step into the box. Then they are plain digits, all selected, so typing replaces them. */
+export function useDigits() {
+  const [t, setT] = useState(null), ref = useRef();
+  useLayoutEffect(() => { if (t !== null) ref.current?.select(); }, [t === null]);
+  return [t, setT, ref];
+}
 /* A number box that saves when you leave it or press Enter. Escape puts the old number back. */
 export function Num({ value, onSave, label, min = 0, max = 99999999, disabled }) {
-  const [t, setT] = useState(null), ref = useRef();
+  const [t, setT, ref] = useDigits();
   const keep = () => { if (t === null) return; const v = Math.round(+String(t).replace(/,/g, '')); setT(null); if (Number.isFinite(v) && String(t).trim() !== '' && v !== value && v >= min && v <= max) onSave(v); };
-  return html`<input ref=${ref} class="numbox" inputmode="numeric" aria-label=${label} disabled=${disabled} value=${t ?? num(value)} onFocus=${e => { setT(String(value)); requestAnimationFrame(() => ref.current?.select()); }} onInput=${e => setT(e.target.value)} onBlur=${keep} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { setT(null); requestAnimationFrame(() => ref.current.blur()); } }}/>`;
+  return html`<input ref=${ref} class="numbox" inputmode="numeric" aria-label=${label} disabled=${disabled} value=${t ?? num(value)} onFocus=${() => setT(String(value))} onInput=${e => setT(e.target.value)} onBlur=${keep} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape') { setT(null); requestAnimationFrame(() => ref.current.blur()); } }}/>`;
 }
 /* A plain number field for forms: keeps what was typed, gives back a number or null. */
 export const number = t => { const v = parseFloat(String(t).replace(/,/g, '')); return Number.isFinite(v) ? v : null; };
@@ -71,12 +82,13 @@ export function Ask({ open, onClose, title, children, yes, onYes, no = 'Go back'
 /* ---------- paper ---------- */
 /* Prints one document and nothing else: it is drawn into its own layer, and the rest of the page hides (office.css). */
 export async function printOut(doc) {
-  const box = document.getElementById('paper'); render(doc, box); document.documentElement.classList.add('printing');
-  await Promise.all([...box.querySelectorAll('img')].map(i => i.decode?.().catch(() => {})));
+  const box = document.getElementById('paper'), root = document.documentElement; render(null, box); render(doc, box); root.classList.add('printing');
   await document.fonts.ready;
-  const done = () => { document.documentElement.classList.remove('printing'); render(null, box); removeEventListener('afterprint', done); };
+  /* Receipt paper comes off a roll, so the page is made exactly as long as the receipt. */
+  const roll = box.querySelector('.p-receipt'); let size = document.getElementById('roll-size'); if (!size) { size = document.createElement('style'); size.id = 'roll-size'; document.head.append(size); }
+  if (roll) { box.classList.add('measure'); size.textContent = `@page receipt { size: 80mm ${Math.ceil(roll.offsetHeight * 25.4 / 96) + 10}mm; margin: 4mm; }`; box.classList.remove('measure'); }
+  const done = () => { root.classList.remove('printing'); render(null, box); removeEventListener('afterprint', done); };
   addEventListener('afterprint', done); print();
-  if (!matchMedia('print').matches) setTimeout(done, 60000);              // a browser that never says it has finished
 }
 
 /* ---------- spreadsheets ---------- */

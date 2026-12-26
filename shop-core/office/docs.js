@@ -22,7 +22,7 @@ export function Receipt({ o, footer }) {
 export const printReceipt = o => printOut(html`<div class="p-receipt"><${Receipt} o=${o}/></div>`);
 
 /* ---------- A4 sheets ---------- */
-const Sheet = ({ kind, no, rows, who, children }) => { const x = office.shop.cfg.stores[0]; return html`<article class="doc"><header><div><${Mark}/><p>${office.shop.cfg.name}<br/>${x.address}<br/>${x.phone}</p></div><div class="doc-k"><h1>${kind}</h1><dl>${[['Number', no], ...rows].map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div></header>${who}${children}</article>`; };
+const Sheet = ({ kind, no, rows, who, children }) => { const x = office.shop.cfg.stores[0]; return html`<article class="doc"><header><div><${Mark}/><p>${office.shop.cfg.name}<br/>${x.address}<br/>${x.phone}</p></div><div class="doc-k"><h2>${kind}</h2><dl>${[['Number', no], ...rows].map(([k, v]) => html`<div key=${k}><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div></header>${who}${children}</article>`; };
 const Lines = ({ head, rows }) => html`<table><thead><tr>${head.map(([h, n]) => html`<th key=${h} scope="col" class=${n ? 'n' : ''}>${h}</th>`)}</tr></thead><tbody>${rows.map((r, i) => html`<tr key=${i}>${r.map((c, k) => html`<td key=${k} class=${head[k][1] ? 'n' : ''}>${c}</td>`)}</tr>`)}</tbody></table>`;
 const Foot = ({ code, text }) => html`<footer><div><p>${text}</p><p class="demo">Sample document from a demo shop. Nothing was really sold.</p></div><${Barcode} text=${code} height=${36}/></footer>`;
 
