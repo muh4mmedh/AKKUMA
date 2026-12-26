@@ -2,7 +2,7 @@
 import { html, useState, useRef, useSub, useTitle, Icon, Switch, cx, go, toast, calm } from '../shop-core/ui.js';
 import { SLOTS, partsFor, power, check, clash, repair, buildPrice } from '../shop-core/catalogue.js';
 import { offer } from '../shop-core/pricing.js';
-import { num, plural } from '../shop-core/format.js';
+import { num } from '../shop-core/format.js';
 import { shop, bus, Rs, Stock } from './kit.js';
 
 export const PRESETS = [
@@ -53,5 +53,5 @@ export function BuildPage({ route }) {
           ${on && html`<div class="opts" role="radiogroup" aria-label=${n}>${partsFor(s, k).sort((a, b) => a.price - b.price).map(x => { const why = x === p ? '' : clash(pick, k, x), out = x.stock <= 0 && !x.toOrder, d = offer(x, s).price - now; return html`<label key=${x.id} class=${cx('opt', x === p && 'on', (why || out) && 'off')}><input type="radio" name=${k} checked=${x === p} disabled=${out} onChange=${() => save({ ...pick, [k]: x })}/><img class=${x.photo ? 'photo' : ''} src=${shop.src(x.img, '@s')} alt="" width="84" height="84" loading="lazy" decoding="async"/><span><b>${x.name}</b><small>${x.line}</small>${why ? html`<small class="why">${why}</small>` : html`<${Stock} p=${x}/>`}</span><em>${x === p ? 'Chosen' : d === 0 ? 'Same price' : `${d > 0 ? '+' : '−'} Rs ${num(Math.abs(d))}`}</em></label>`; })}</div>`}</div>`; })}
         <div class="slot extra"><div class="sh"><span><small>Service</small><b>Assembly and 24-hour test</b></span><em>Rs ${num(assembly.price)}</em></div></div>
         <div class="slot extra"><div class="sh"><span><small>Optional</small><b>Windows 11 Home, installed</b></span><em>Rs ${num(windows.price)}</em><${Switch} on=${win} label="Add Windows 11 Home" onChange=${v => save(pick, v)}/></div></div></section></div>
-    <div class="bbar"><${Rs} n=${total}/><button type="button" class="btn main" disabled=${issues.length > 0} onClick=${add}>${issues.length ? plural(issues.length, 'thing') + ' to fix' : 'Add to cart'}</button></div></main>`;
+    <div class="bbar">${issues.length ? html`<p>${issues[0].text}</p><button type="button" class="btn main" onClick=${() => save(repair(pick, s))}>Fix it for me</button>` : html`<${Rs} n=${total}/><button type="button" class="btn main" onClick=${add}>Add to cart</button>`}</div></main>`;
 }

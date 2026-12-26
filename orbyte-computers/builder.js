@@ -2,7 +2,7 @@
 import { html, useState, useSub, useTitle, Icon, Switch, cx, go, toast } from '../shop-core/ui.js';
 import { SLOTS, partsFor, power, check, clash, repair, buildPrice } from '../shop-core/catalogue.js';
 import { offer, sum } from '../shop-core/pricing.js';
-import { num, plural, longDate } from '../shop-core/format.js';
+import { num, longDate } from '../shop-core/format.js';
 import { shop, bus, Copy, Fig } from './kit.js';
 
 export const PRESETS = [
@@ -64,5 +64,5 @@ export function BuildPage({ route }) {
         <dl class="q-p">${plays(pick).map(([n, v, t]) => html`<div key=${n}><dt>${n}</dt><dd>${t}</dd><i aria-hidden="true"><b style=${`transform:scaleX(${v / 100})`}/></i></div>`)}</dl>
         <p class="q-n">A rough guide to how it runs, not a promise.</p>
         <div class="q-a"><button type="button" class="btn inv" disabled=${issues.length > 0} onClick=${add}>Add this PC to cart</button><a class="btn" href=${shop.whatsapp(text)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${20}/>Get this quote on WhatsApp</a><p><button type="button" class="textbtn" onClick=${() => print()}>Print it</button><button type="button" class="textbtn" onClick=${copy}>Copy a link</button></p></div></aside></div>
-    <div class="bbar"><b><small>LKR</small><${Fig} n=${total}/></b><button type="button" class="btn inv" disabled=${issues.length > 0} onClick=${add}>${issues.length ? plural(issues.length, 'thing') + ' to fix' : 'Add to cart'}</button></div></main>`;
+    <div class="bbar">${issues.length ? html`<p>${issues[0].text}</p><button type="button" class="btn inv" onClick=${() => save(repair(pick, s))}>Fix it for me</button>` : html`<b><small>LKR</small><${Fig} n=${total}/></b><button type="button" class="btn inv" onClick=${add}>Add to cart</button>`}</div></main>`;
 }

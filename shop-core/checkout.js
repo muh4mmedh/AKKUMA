@@ -53,12 +53,12 @@ export function FreeDelivery({ shop, quote }) {
 }
 
 export function CartPanel({ shop, onClose, title = 'Your cart', empty, opening = `Hi ${shop.cfg.short}, I would like to order:` }) {
-  useSub(shop.cart); const quote = shop.quote(), { money } = shop; useEffect(hush, []);
+  useSub(shop.cart); const set = useSub(shop.store).settings, quote = shop.quote(), { money } = shop; useEffect(hush, []);
   const blocked = quote.lines.some(l => !l.p.toOrder && !l.p.service && l.qty > l.p.stock);
   return html`<div class="cartp"><header><h2 id="cart-title">${title}</h2><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${onClose}><${Icon} name="x" size=${22}/></button></header>
     ${quote.count ? html`<div class="cartp-b"><${FreeDelivery} shop=${shop} quote=${quote}/><${CartLines} shop=${shop} quote=${quote}/><${BundleHints} shop=${shop} quote=${quote}/></div>
     <footer>${quote.saving > 0 && html`<p class="saveline"><span>You save</span><span>${money(quote.saving)}</span></p>`}
-      <p class="totline"><span>Total</span><b>${money(quote.subtotal)}</b></p><small>VAT included. Delivery is added at checkout.</small>
+      <p class="totline"><span>Total</span><b>${money(quote.subtotal)}</b></p><small>${[set.vat > 0 && 'VAT included.', !(set.freeOver && quote.subtotal >= set.freeOver) && 'Delivery is added at checkout.'].filter(Boolean).join(' ')}</small>
       <a class=${cx('btn main', blocked && 'off')} href="#/checkout" aria-disabled=${blocked ? 'true' : undefined} onClick=${e => { if (blocked) { e.preventDefault(); toast('Something in your cart is out of stock. Change it first.', { bad: true }); } else onClose(); }}>Check out</a>
       <a class="btn ghost" href=${shop.whatsapp(cartText(shop, quote, opening))} target="_blank" rel="noopener"><${Icon} name="whatsapp"/>Order on WhatsApp</a></footer>`
     : html`<div class="cartp-e">${empty || html`<p>Your cart is empty.</p>`}<button type="button" class="btn main" onClick=${onClose}>Keep looking</button></div>`}</div>`;
