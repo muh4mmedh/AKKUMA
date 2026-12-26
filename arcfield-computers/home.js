@@ -13,7 +13,9 @@ const WHEEL = [['forge-x3d', .6], ['rog-zephyrus-g15', .55], ['studio-headset', 
 
 function Wheel() {
   const s = useSub(shop.store), stage = useRef(), items = WHEEL.map(([id, h]) => ({ p: s.products[id], h })).filter(x => x.p && !x.p.hidden), n = items.length;
-  const [at, setAt] = useState(0), [used, setUsed] = useState(false), sim = useRef(null), mod = i => ((i % n) + n) % n;
+  const [at, setAt] = useState(0), [used, setUsed] = useState(false), [rest, setRest] = useState(false), sim = useRef(null), mod = i => ((i % n) + n) % n;
+
+  useEffect(() => { const t = setTimeout(() => setRest(true), 2600); return () => clearTimeout(t); }, []);   // photos on the far side wait until the page is up
 
   useEffect(() => {
     const el = stage.current, nodes = [...el.querySelectorAll('.it')], still = calm();
@@ -62,8 +64,8 @@ function Wheel() {
 
   return html`<div class="wheel" role="group" aria-roledescription="carousel" aria-label="A few things we sell" onKeyDown=${e => { if (e.key === 'ArrowRight') turn(1); if (e.key === 'ArrowLeft') turn(-1); }}>
     <div class="disc"/>
-    <div class="rim" ref=${stage}>${items.map(({ p, h }, i) => html`<a class="it" key=${p.id} data-p=${p.id} href=${`#/p/${p.id}`} style=${`--h:${h};--d:${i}`} tabindex=${i === at ? 0 : -1} aria-hidden=${i === at ? undefined : 'true'} aria-label=${p.name} draggable="false">
-      <img data-morph src=${shop.src(p.img, h > .45 ? '' : '@s')} alt="" draggable="false" fetchpriority=${i === 0 ? 'high' : i < 3 || i > n - 3 ? 'auto' : 'low'} decoding="async"/></a>`)}</div>
+    <div class="rim" ref=${stage}>${items.map(({ p, h }, i) => { const small = shop.src(p.img, '@s'), full = h > .45 ? shop.src(p.img) : small, wait = !used && !rest && i > 3 && i < n - 4; return html`<a class="it" key=${p.id} data-p=${p.id} href=${`#/p/${p.id}`} style=${`--h:${h};--d:${i}`} tabindex=${i === at ? 0 : -1} aria-hidden=${i === at ? undefined : 'true'} aria-label=${p.name} draggable="false">
+      <img data-morph src=${wait ? undefined : full} srcset=${wait || full === small ? undefined : `${small} 1x, ${full} 2x`} alt="" draggable="false" fetchpriority=${i === 0 ? 'high' : i < 3 || i > n - 3 ? 'auto' : 'low'} decoding="async"/></a>`; })}</div>
     <div class="tag"><button type="button" class="turn" aria-label="Previous product" onClick=${() => turn(-1)}><${Icon} name="left" size=${24}/></button>
       <div class="ticket" aria-live=${used ? 'polite' : 'off'}><a class="tt" href=${`#/p/${p.id}`}><b>${p.name}</b><span>${p.line}</span></a><${Price} p=${p}/><button type="button" class="btn main" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div>
       <button type="button" class="turn" aria-label="Next product" onClick=${() => turn(1)}><${Icon} name="right" size=${24}/></button></div></div>`;

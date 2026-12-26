@@ -1,6 +1,7 @@
 /* Lumora Computers: the frame around every page, and which page to show. */
 import { html, mount, useState, useEffect, useRef, useSub, useEvery, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
+import { CreditsPage } from '../shop-core/credits.js';
 import { search } from '../shop-core/catalogue.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
 import { plural } from '../shop-core/format.js';
@@ -51,7 +52,7 @@ function Footer() {
   return html`<footer class="foot"><a class="logo" href="#/" aria-label="Lumora, back to the front page">Lumora</a><div class="fcols"><div><h2>Shop</h2>${list([...s.categories.map(c => [`shop/${c.id}`, c.name]), ['configure', 'Lumora One']])}</div>
       <div><h2>Help</h2>${list([['care', 'Warranty and repairs'], ['track', 'Track an order or repair'], ['business', 'For business'], ['saved', 'Saved products']])}</div>
       <div><h2>Come in</h2><ul>${shop.cfg.stores.map(x => html`<li key=${x.name}>${x.address}<br/><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`)}<li><a href=${shop.whatsapp('Hi Lumora, I have a question.')} target="_blank" rel="noopener">Message us on WhatsApp</a></li></ul></div>
-      <div><h2>About this demo</h2><p>Lumora is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><ul><li><a href="manage/">Open the back office</a></li><li><a href="CREDITS.md">Photo credits</a></li></ul></div></div></footer>`;
+      <div><h2>About this demo</h2><p>Lumora is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><ul><li><a href="manage/">Open the back office</a></li><li><a href="#/credits">Photo credits</a></li></ul></div></div></footer>`;
 }
 
 function Page({ route }) {
@@ -66,6 +67,7 @@ function Page({ route }) {
     case 'care': return html`<${CarePage}/>`;
     case 'business': return html`<${BusinessPage}/>`;
     case 'track': return html`<${Track} route=${route}/>`;
+    case 'credits': return html`<${CreditsPage} shop=${shop}/>`;
     case 'stores': return html`<main id="main"><${Stores} full/></main>`;
     case 'checkout': return html`<${CheckoutPage} shop=${shop}/>`;
     case 'pay': return html`<${PayPage} shop=${shop}/>`;

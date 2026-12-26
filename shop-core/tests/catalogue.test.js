@@ -58,3 +58,13 @@ test('“fix it” always ends with a build that works, using parts in stock', (
     if (b.psu !== psu) assert.ok(b.psu.stock > 0);
   }
 });
+
+test('every photo in every shop has a credit, and every credit has its photo', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs'), root = new URL('../../', import.meta.url);
+  for (const shop of ['arcfield', 'lumora', 'orbyte']) {
+    const rows = readFileSync(new URL(`${shop}-computers/CREDITS.md`, root), 'utf8').split('\n').map(l => l.match(/^\| (.+?) \| (.+?) \| (https:\S+) \|$/)).filter(Boolean);
+    const named = new Set(rows.flatMap(r => [...r[1].matchAll(/`([^`]+)`/g)].map(m => m[1]))), all = readdirSync(new URL(`${shop}-computers/assets/`, root)), files = all.filter(f => !f.includes('@s'));
+    assert.deepEqual(files.filter(f => f.endsWith('.webp') && !all.includes(f.replace('.webp', '@s.webp'))), [], `${shop}: small copies`);
+    assert.deepEqual(files.filter(f => !named.has(f)), [], shop); assert.deepEqual([...named].filter(f => !files.includes(f)), [], shop); assert.ok(rows.every(r => r[2].trim()), shop);
+  }
+});

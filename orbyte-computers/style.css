@@ -22,7 +22,7 @@ b, strong { font-weight: 700; } small { font-size: 17px; }
 .price { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 10px; white-space: nowrap; } .price b { font-weight: 800; } .price s { font-weight: 500; font-size: .62em; text-decoration-thickness: 1.5px; }
 .price.big { justify-content: flex-start; } .price.big s { font-size: 20px; } .price.big b { display: inline-flex; align-items: baseline; font-size: 44px; line-height: .9; letter-spacing: -.02em; } .price.big small { font-size: .4em; font-weight: 700; margin-right: .3em; letter-spacing: 0; }
 /* a photo, photocopied: the paper shows through wherever the photo is light */
-.copy { filter: grayscale(1) contrast(1.35) brightness(1.22); mix-blend-mode: multiply; object-fit: cover; }
+.copy, .cred img { filter: grayscale(1) contrast(1.35) brightness(1.22); mix-blend-mode: multiply; object-fit: cover; } .cred li a:is(:hover, :focus-visible) img { filter: none; mix-blend-mode: normal; }
 
 /* ---------- top ---------- */
 .demobar { font-size: 17px; background: var(--ink); color: var(--bg); } .demobar nav, .demobar a { border-radius: 3px; } .demobar a[aria-current] { background: var(--bg); color: var(--ink); } .demobar nav { background: color-mix(in oklab, var(--bg) 22%, transparent); } .demobar :focus-visible { outline-color: var(--bg); }

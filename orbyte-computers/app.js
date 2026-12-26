@@ -1,6 +1,7 @@
 /* Orbyte Computers: the frame around every page, and which page to show. */
 import { html, mount, useState, useEffect, useRef, useSub, onLeave, Icon, Dialog, Toasts, SkipLink, cx, go } from '../shop-core/ui.js';
 import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-core/checkout.js';
+import { CreditsPage } from '../shop-core/credits.js';
 import { onSale } from '../shop-core/shop.js';
 import { num, plural } from '../shop-core/format.js';
 import { paper, nameOf } from './paper.js';
@@ -39,7 +40,7 @@ function Footer() {
   const s = useSub(shop.store), x = shop.cfg.stores[0];
   return html`<footer class="foot"><div class="fcols"><div><h2>Price list</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${c.name}</a></li>`)}</ul></div>
       <div><h2>Help</h2><ul>${[['track', 'Track an order or repair'], ['repairs', 'Book a repair'], ['build', 'PC builder'], ['offers', 'Combos and price drops'], ['stores', 'Find the shop']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li></ul><${Paper}/></div>
-      <div><h2>About this demo</h2><p>Orbyte is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><p><a href="manage/">Open the back office</a></p><p><a href="CREDITS.md">Photo credits</a></p></div></div>
+      <div><h2>About this demo</h2><p>Orbyte is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><p><a href="manage/">Open the back office</a></p><p><a href="#/credits">Photo credits</a></p></div></div>
     <a class="giant" href="#/" aria-label="Orbyte, back to the front page"><span aria-hidden="true">Orbyte</span></a></footer>`;
 }
 
@@ -57,6 +58,7 @@ function Page({ route }) {
     case 'build': return html`<${BuildPage} route=${route}/>`;
     case 'repairs': return html`<${RepairsPage}/>`;
     case 'track': return html`<${Track} route=${route}/>`;
+    case 'credits': return html`<${CreditsPage} shop=${shop}/>`;
     case 'stores': return html`<main id="main"><${Visit} full/></main>`;
     case 'checkout': return html`<${CheckoutPage} shop=${shop}/>`;
     case 'pay': return html`<${PayPage} shop=${shop}/>`;
