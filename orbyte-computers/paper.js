@@ -21,8 +21,8 @@ export const hex = h => '#' + rgb(...tone(h), h).map(v => Math.round(255 * (v <=
 
 /* ---------- the colour in use ---------- */
 const KEY = 'orbyte:paper', subs = new Set();
-let hue = today()[2], run = 0;
-try { const k = JSON.parse(sessionStorage.getItem(KEY)); if (k) hue = k[0]; } catch { /* private window: today's colour is fine */ }
+let hue = today()[2], run = 0, mine = false;               // mine: the visitor chose this colour
+try { const k = JSON.parse(sessionStorage.getItem(KEY)); if (k) { hue = k[0]; mine = true; } } catch { /* private window: today's colour is fine */ }
 
 function draw(h) {
   hue = ((Math.round(h * 2) / 2) % 360 + 360) % 360;
@@ -33,8 +33,9 @@ function draw(h) {
 const settle = () => { document.querySelector('meta[name=theme-color]')?.setAttribute('content', hex(hue)); };
 export const paper = {
   get: () => hue,
+  mine: () => mine,
   sub: f => { subs.add(f); return () => subs.delete(f); },
-  set(h, keep = true) { cancelAnimationFrame(run); draw(h); settle(); if (keep) try { sessionStorage.setItem(KEY, JSON.stringify([hue, ...tone(hue)])); } catch { /* it still works until the tab closes */ } },
+  set(h, keep = true) { cancelAnimationFrame(run); mine = keep; draw(h); settle(); if (keep) try { sessionStorage.setItem(KEY, JSON.stringify([hue, ...tone(hue)])); } catch { /* it still works until the tab closes */ } },
   /* Turn smoothly by `turn` degrees. With no animations allowed, it jumps. */
   spin(turn, ms = 600, done = () => {}) {
     cancelAnimationFrame(run); const from = hue, to = from + turn;
@@ -42,6 +43,6 @@ export const paper = {
     const t0 = performance.now(), step = t => { const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2; draw(from + turn * e); if (k < 1) run = requestAnimationFrame(step); else { settle(); done(); } };
     run = requestAnimationFrame(step);
   },
-  home() { const d = (today()[2] - hue + 540) % 360 - 180; try { sessionStorage.removeItem(KEY); } catch { /* nothing stored */ } paper.spin(d); },
+  home() { mine = false; const d = (today()[2] - hue + 540) % 360 - 180; try { sessionStorage.removeItem(KEY); } catch { /* nothing stored */ } paper.spin(d); },
 };
-paper.set(hue, false);
+draw(hue); settle();

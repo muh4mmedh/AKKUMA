@@ -92,7 +92,7 @@ export function CheckoutPage({ shop }) {
   const fee = deliveryFee(quote.subtotal, delivery, st), total = quote.subtotal + fee, vat = vatInside(total, st.vat), codOff = total > st.codLimit, ways = waysOf(st), can = w => ways.includes(w) && !(w === 'cod' && codOff);
   useEffect(() => { if (!can(f.pay)) setF(x => ({ ...x, pay: ways.find(can) || ways[0] })); }, [codOff, ways.join()]);
 
-  if (!quote.count) return html`<main class="co-empty"><h1>Your cart is empty</h1><p>Add something and come back to check out.</p><a class="btn main" href="#/shop">See all products</a></main>`;
+  if (!quote.count) return html`<main id="main" class="co-empty"><h1>Your cart is empty</h1><p>Add something and come back to check out.</p><a class="btn main" href="#/shop">See all products</a></main>`;
 
   const submit = e => {
     e.preventDefault();
@@ -113,7 +113,7 @@ export function CheckoutPage({ shop }) {
   };
   const input = (k, props) => a => html`<input ...${a} ...${props} name=${k} value=${f[k]} onInput=${set(k)}/>`;
 
-  return html`<main class="co"><h1>Checkout</h1>
+  return html`<main id="main" class="co"><h1>Checkout</h1>
     <form ref=${form} onSubmit=${submit} novalidate>
       <button type="button" class="textbtn fill" onClick=${() => { setF(x => ({ ...x, ...SAMPLE })); setErr({}); }}>Fill in sample details</button>
       <fieldset><legend>Your details</legend><div class="two">
@@ -154,7 +154,7 @@ export function PayPage({ shop }) {
   useTitle(`Demo payment, ${cfg.name}`);
   useEffect(() => { if (!p) go('checkout', { replace: true }); }, []);
   useEffect(() => { if (step === 'declined') box.current?.focus(); }, [step]);
-  if (!p) return html`<main class="pay"><h1>Payment</h1></main>`;
+  if (!p) return html`<main id="main" class="pay"><h1>Payment</h1></main>`;
   const third = Math.floor(p.total / 3), today = p.order.pay.method === 'split' ? p.total - 2 * third : p.total;
   const pay = ok => {
     setStep('working');
@@ -165,12 +165,12 @@ export function PayPage({ shop }) {
     }, calm() ? 400 : 1500);
   };
   const busy = step === 'working' || step === 'done';
-  return html`<main class="pay"><div class="pay-box">
+  return html`<main id="main" class="pay"><div class="pay-box">
     <p class="pay-demo"><${Icon} name="info"/><span><b>This is a demo payment.</b> In your real shop, your bank’s payment page opens here. No card is charged and nothing leaves this browser.</span></p>
     <h1>Pay ${cfg.name}</h1><p class="pay-amt">${money(today)}</p>
     ${p.order.pay.method === 'split' && html`<ol class="pay-3"><li><b>${money(today)}</b>today</li><li><b>${money(third)}</b>${date(Date.now() + 30 * DAY)}</li><li><b>${money(third)}</b>${date(Date.now() + 60 * DAY)}</li></ol>`}
     ${step === 'declined' && html`<p class="formerr" role="alert" tabindex="-1" ref=${box}>The bank declined the card. Nothing was charged and your cart is safe. Try again, or go back and choose another way to pay.</p>`}
-    <div class="pay-card" aria-label="Test card, already filled in"><${Field} label="Card number">${a => html`<input ...${a} readonly value="4242 4242 4242 4242"/>`}<//>
+    <div class="pay-card" role="group" aria-label="Test card, already filled in"><${Field} label="Card number">${a => html`<input ...${a} readonly value="4242 4242 4242 4242"/>`}<//>
       <div class="two"><${Field} label="Expiry">${a => html`<input ...${a} readonly value="12 / 30"/>`}<//><${Field} label="Security code">${a => html`<input ...${a} readonly value="123"/>`}<//></div><small><${Icon} name="lock" size=${15}/>Test card, filled in for you</small></div>
     <button type="button" class=${cx('btn main wide', step)} disabled=${busy} onClick=${() => pay(true)}>${step === 'working' ? 'Checking with the bank' : step === 'done' ? 'Payment approved' : `Pay ${money(today)}`}</button>
     <button type="button" class="btn ghost wide" disabled=${busy} onClick=${() => pay(false)}>See what a declined card looks like</button>
@@ -190,10 +190,10 @@ export function orderTimeline(o) {
 export function OrderPage({ shop, no, fresh }) {
   const s = useSub(shop.store), { cfg, money } = shop, o = s.orders.find(x => x.no === no);
   useTitle(o ? `Order ${no}, ${cfg.name}` : `Order not found, ${cfg.name}`);
-  if (!o) return html`<main class="co-empty"><h1>We cannot find order ${no}</h1><p>Check the number on your message or receipt.</p><a class="btn main" href="#/track">Track an order</a></main>`;
+  if (!o) return html`<main id="main" class="co-empty"><h1>We cannot find order ${no}</h1><p>Check the number on your message or receipt.</p><a class="btn main" href="#/track">Track an order</a></main>`;
   const store = cfg.stores[o.delivery.store || 0], first = o.customer.name.split(' ')[0];
   const next = o.status === 'cancelled' ? 'This order was cancelled.' : o.delivery.method === 'pickup' ? `Collect from ${store.name}, ${store.address}. We will message you when it is ready.` : `We deliver to ${o.delivery.address}, ${o.delivery.district}, in 1 to 3 days.`;
-  return html`<main class="ord"><header><h1>${fresh ? `Thank you, ${first}` : `Order ${o.no}`}</h1><p>${fresh && html`Your order number is <b>${o.no}</b>. `}${next}</p>
+  return html`<main id="main" class="ord"><header><h1>${fresh ? `Thank you, ${first}` : `Order ${o.no}`}</h1><p>${fresh && html`Your order number is <b>${o.no}</b>. `}${next}</p>
       ${o.pay === 'bank' && !o.paid && html`<p class="ord-bank">Transfer ${money(o.total)} to the account on your invoice and use <b>${o.no}</b> as the reference.</p>`}</header>
     <${Timeline} steps=${orderTimeline(o)}/>
     <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.src(s.products[l.id]?.img)} alt="" width="64" height="64"/><span><b>${l.name}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
@@ -209,7 +209,7 @@ export function TrackPage({ shop, q = '', title = 'Track an order or a repair', 
   const repair = ref && findRepair(s, ref), order = ref && !repair && s.orders.find(o => o.no.toLowerCase() === ref.toLowerCase() || o.inv.toLowerCase() === ref.toLowerCase() || o.no.split('-')[1] === ref);
   useEffect(() => { if (order) go(`order/${order.no}`, { replace: true }); }, [order?.no]);
   const tries = [...s.repairs.slice(0, 2).map(r => r.no), ...(mine.length ? mine : s.orders.filter(o => o.channel === 'web' && o.status === 'sent').map(o => o.no)).slice(0, 2)];
-  return html`<main class="track"><h1>${title}</h1><form onSubmit=${e => { e.preventDefault(); go(`track?no=${encodeURIComponent(text.trim())}`, { replace: true, stay: true }); }}>
+  return html`<main id="main" class="track"><h1>${title}</h1><form onSubmit=${e => { e.preventDefault(); go(`track?no=${encodeURIComponent(text.trim())}`, { replace: true, stay: true }); }}>
       <${Field} label="Number on your receipt">${a => html`<input ...${a} value=${text} onInput=${e => setText(e.target.value)} autocomplete="off" autocapitalize="characters" spellcheck="false"/>`}<//><button class="btn main" type="submit">Track</button></form>
     <p class="tries">For this demo, try ${tries.map((t, i) => html`<button type="button" class="textbtn" key=${t} onClick=${() => go(`track?no=${t}`, { replace: true, stay: true })}>${t}</button>${i < tries.length - 1 ? ' ' : ''}`)}</p>
     <div aria-live="polite">${repair ? html`<section class="rep"><h2>${repair.item}</h2><p>${repair.fault}</p>

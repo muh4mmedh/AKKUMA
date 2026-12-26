@@ -8,7 +8,7 @@
     --r: 10px; --r-lg: 18px; --pad: clamp(16px, 4vw, 56px); --max: 1320px; --ring: var(--ink);
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--bar, 0px) + 16px); }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: calc(var(--bar, 0px) + 16px) 0 104px; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
   h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
   ul, ol { list-style: none; } fieldset { border: 0; min-width: 0; }

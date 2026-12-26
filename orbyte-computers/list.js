@@ -10,7 +10,7 @@ const SORTS = { popular: 'Best sellers first', low: 'Cheapest first', high: 'Dea
 
 export function SearchBox({ big = false }) {
   const v = useSub(view), id = big ? 'q1' : 'q2';
-  return html`<form class=${cx('sbox', big && 'big')} role="search" onSubmit=${e => { e.preventDefault(); if (matchMedia('(hover: none)').matches) document.activeElement?.blur(); toList(); }}><label class="sr" for=${id}>Search the price list</label><${Icon} name="search" size=${big ? 26 : 20}/>
+  return html`<form class=${cx('sbox', big && 'big')} role="search" aria-label=${big ? 'Top of the page' : 'Price list'} onSubmit=${e => { e.preventDefault(); if (matchMedia('(hover: none)').matches) document.activeElement?.blur(); toList(); }}><label class="sr" for=${id}>Search the price list</label><${Icon} name="search" size=${big ? 26 : 20}/>
     <input id=${id} type="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder=${big ? 'Try “RTX” or “used under 50,000”' : 'Search the list'} value=${v.q} onInput=${e => look({ q: e.target.value })}/>
     ${v.q && html`<button type="button" class="iconbtn" aria-label="Clear the search" onClick=${e => { look({ q: '' }); e.currentTarget.parentNode.querySelector('input').focus(); }}><${Icon} name="x" size=${18}/></button>`}</form>`;
 }
@@ -57,7 +57,7 @@ export function PriceList({ lead = true }) {
       <div class="l-a"><button type="button" class="btn" onClick=${() => setPrinting(true)}><${Icon} name="printer" size=${20}/>Print the list</button></div></header>
     <div class="l-t"><${SearchBox}/><${Tools} v=${v}/></div>
     <p class="l-s" role="status">${forced && !printing ? html`<span>${hits.length ? said(v, hits.length) : `Nothing ${said(v, 0).replace(/^0 (used |new )?lines ?/, '$1')}`.trim()}</span> <button type="button" class="textbtn" onClick=${clear}>Show everything</button>` : ''}</p>
-    ${depts.length ? html`<div class="l-g"><div class="depts">${depts.map(d => html`<${Dept} key=${d.c.id} ...${d} open=${forced || v.open.includes(d.c.id)} forced=${forced}/>`)}</div>${wide && !printing && html`<${Peek} first=${first}/>`}</div>`
+    ${depts.length ? html`${!lead && html`<h2 class="sr">Departments</h2>`}<div class="l-g"><div class="depts">${depts.map(d => html`<${Dept} key=${d.c.id} ...${d} open=${forced || v.open.includes(d.c.id)} forced=${forced}/>`)}</div>${wide && !printing && html`<${Peek} first=${first}/>`}</div>`
       : html`<div class="none"><p>Try a shorter word, a brand, or a price such as “under 20,000”. If we do not list it we can usually order it in.</p><a class="btn main" href=${shop.whatsapp(`Hi Orbyte, do you have this? ${f.words || v.q}`)} target="_blank" rel="noopener"><${Icon} name="whatsapp" size=${20}/>Ask us for it</a></div>`}</section>`;
 }
 

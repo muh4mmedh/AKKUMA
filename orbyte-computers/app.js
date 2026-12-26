@@ -16,7 +16,7 @@ function Header({ route }) {
   useSub(shop.cart); const n = shop.cart.count(), here = route.path[0], was = useRef(n), [bump, setBump] = useState(0);
   useEffect(() => { if (n > was.current) setBump(b => b + 1); was.current = n; }, [n]);
   return html`<header class="top"><a class="logo" href="#/">Orbyte</a><nav aria-label="Main">${LINKS.map(([to, t]) => html`<a key=${to} href=${`#/${to}`} aria-current=${here === to || (to === 'shop' && (here === 'p' || here === 'c')) ? 'page' : undefined}>${t}</a>`)}</nav>
-    <div class="top-r"><button type="button" class="iconbtn" aria-label="Search" onClick=${() => bus.search()}><${Icon} name="search" size=${24}/></button><button type="button" class="cartb" onClick=${() => bus.cart()} aria-label=${`Cart, ${plural(n, 'item')}`}><${Icon} name="cart" size=${22}/><span>Cart</span><b key=${bump} class=${bump ? 'bump' : ''}>${n}</b></button><button type="button" class="iconbtn mbtn" aria-label="Menu" onClick=${() => bus.menu()}><${Icon} name="menu" size=${26}/></button></div></header>`;
+    <div class="top-r"><button type="button" class="iconbtn" aria-label="Search" onClick=${() => bus.search()}><${Icon} name="search" size=${24}/></button><button type="button" class="cartb" onClick=${() => bus.cart()} aria-label=${`Cart ${plural(n, 'item')}`}><${Icon} name="cart" size=${22}/><span>Cart</span> <b key=${bump} class=${bump ? 'bump' : ''}>${n}</b></button><button type="button" class="iconbtn mbtn" aria-label="Menu" onClick=${() => bus.menu()}><${Icon} name="menu" size=${26}/></button></div></header>`;
 }
 
 function Search({ close }) {
@@ -57,7 +57,7 @@ function Page({ route }) {
     case 'build': return html`<${BuildPage} route=${route}/>`;
     case 'repairs': return html`<${RepairsPage}/>`;
     case 'track': return html`<${Track} route=${route}/>`;
-    case 'stores': return html`<main><${Visit} full/></main>`;
+    case 'stores': return html`<main id="main"><${Visit} full/></main>`;
     case 'checkout': return html`<${CheckoutPage} shop=${shop}/>`;
     case 'pay': return html`<${PayPage} shop=${shop}/>`;
     case 'order': return html`<${OrderPage} shop=${shop} no=${b} fresh=${route.q.get('new') === '1'}/>`;

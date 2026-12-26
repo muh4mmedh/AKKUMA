@@ -10,7 +10,7 @@ import { PRESETS, presetPrice } from './builder.js';
 let turned = false;                       // the ring shows what it does once per visit
 
 function Dial() {
-  const h = useSub(paper), box = useRef(), film = useRef(), knob = useRef(), dragging = useRef(false), [still, setStill] = useState(() => calm() || !!navigator.connection?.saveData), [day, name, own] = today(), mine = Math.abs(h - own) > 3;
+  const h = useSub(paper), box = useRef(), film = useRef(), knob = useRef(), dragging = useRef(false), [still, setStill] = useState(() => calm() || !!navigator.connection?.saveData), [day, name, own] = today(), mine = paper.mine() && Math.abs(h - own) > 3;
   useEffect(() => { let t; try { if (!turned && !sessionStorage.getItem('orbyte:paper')) { turned = true; if (!calm()) t = setTimeout(() => paper.spin(360, 2000, () => paper.set(own, false)), 500); } } catch { /* no storage, no show */ } return () => clearTimeout(t); }, []);
   useEffect(() => { const v = film.current; v.muted = true; still ? v.pause() : v.play().catch(() => setStill(true)); }, [still]);
   useEffect(() => { const v = film.current, o = new IntersectionObserver(([e]) => { if (still) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }); o.observe(v); return () => o.disconnect(); }, [still]);
@@ -59,5 +59,5 @@ export function Visit({ full = false }) {
 
 export function Home() {
   useTitle('Orbyte Computers, every part and every price');
-  return html`<main class="home"><${Hero}/><${PriceList}/><${Build}/><${Combos}/><${Bench}/><${Ask}/><${Visit}/></main>`;
+  return html`<main id="main" class="home"><${Hero}/><${PriceList}/><${Build}/><${Combos}/><${Bench}/><${Ask}/><${Visit}/></main>`;
 }

@@ -66,7 +66,7 @@ function Page({ route }) {
     case 'care': return html`<${CarePage}/>`;
     case 'business': return html`<${BusinessPage}/>`;
     case 'track': return html`<${Track} route=${route}/>`;
-    case 'stores': return html`<main><${Stores} full/></main>`;
+    case 'stores': return html`<main id="main"><${Stores} full/></main>`;
     case 'checkout': return html`<${CheckoutPage} shop=${shop}/>`;
     case 'pay': return html`<${PayPage} shop=${shop}/>`;
     case 'order': return html`<${OrderPage} shop=${shop} no=${b} fresh=${route.q.get('new') === '1'}/>`;

@@ -20,25 +20,25 @@ export function ShopPage({ route }) {
   const brands = count(inSub, p => p.brand).map(x => x[0]), uses = Object.keys(FOR).filter(u => inSub.some(p => p.uses?.includes(u))), subs = cat ? count(base, p => p.sub).map(x => x[0]) : [], prices = inSub.map(p => offer(p, s).price), caps = STEPS.filter(n => prices.some(x => x <= n) && prices.some(x => x > n)).slice(-5);
   if (f.max && !caps.includes(f.max)) caps.push(f.max);
   const title = f.q ? `Results for “${f.q}”` : f.sale && !cat ? 'Offers this week' : cat?.name || 'Everything', shown = f.q || (f.sale && !cat); useTitle(`${title}, Lumora Computers`);
-  return html`<main class="shop"><header><h1 class=${shown ? '' : 'sr'}>${title}</h1>
+  return html`<main id="main" class="shop"><header><h1 class=${shown ? '' : 'sr'}>${title}</h1>
       <p class=${cx('ask', shown && 'less')}><${Say} label="Department" value=${cat?.id || ''} options=${[['', 'Everything'], ...s.categories.map(c => [c.id, c.name])]} onChange=${v => go(link(clear, v))}/>
         ${uses.length > 1 && html` for <${Say} label="Good for" value=${f.uses[0] || ''} options=${[['', 'anything'], ...uses.map(u => [u, FOR[u]])]} onChange=${v => set({ uses: v ? [v] : [] })}/>`}
         ${brands.length > 1 && html` from <${Say} label="Brand" value=${f.brands[0] || ''} options=${[['', 'any brand'], ...brands.map(b => [b, b])]} onChange=${v => set({ brands: v ? [v] : [] })}/>`}
         ${caps.length > 0 && html`${' '}<${Say} label="Highest price" value=${f.max || ''} options=${[['', 'at any price'], ...caps.sort((a, b) => a - b).map(n => [n, `up to LKR ${num(n)}`])]} onChange=${v => set({ max: +v })}/>`}${`, `}<${Say} label="Order" value=${how} options=${Object.entries(FIRST)} onChange=${v => set({ sort: v })}/> first</p>
       <div class="also">${subs.length > 1 && html`<div class="subs" role="group" aria-label="Type">${[['', 'All'], ...subs.map(x => [x, x])].map(([v, t]) => html`<button type="button" key=${v} aria-pressed=${f.sub === v ? 'true' : 'false'} onClick=${() => set({ ...clear, sub: v })}>${t}</button>`)}</div>`}
         <label><${Switch} small on=${f.stock} label="In stock now" onChange=${v => set({ stock: v })}/>In stock now</label><label><${Switch} small on=${f.sale} label="On offer" onChange=${v => set({ sale: v })}/>On offer</label><p aria-live="polite">${plural(out.length, 'product')}</p></div></header>
-    ${out.length ? html`<${Wall} list=${out} tall=${out.length < 4 ? 440 : cat?.id === 'laptops' ? 400 : 320} eager=${4} label=${title}/>` : html`<div class="none"><h2>Nothing matches that sentence</h2><p>${f.q ? 'Try a shorter word, or a brand.' : 'Loosen one of the underlined words and we will have something.'}</p><button type="button" class="btn main" onClick=${() => f.q ? go('shop') : set(clear)}>${f.q ? 'See everything' : 'Start the sentence again'}</button></div>`}</main>`;
+    ${out.length ? html`<h2 class="sr">Products</h2><${Wall} list=${out} tall=${out.length < 4 ? 440 : cat?.id === 'laptops' ? 400 : 320} eager=${4} label=${title}/>` : html`<div class="none"><h2>Nothing matches that sentence</h2><p>${f.q ? 'Try a shorter word, or a brand.' : 'Loosen one of the underlined words and we will have something.'}</p><button type="button" class="btn main" onClick=${() => f.q ? go('shop') : set(clear)}>${f.q ? 'See everything' : 'Start the sentence again'}</button></div>`}</main>`;
 }
 
 export function CollectionPage({ id }) {
   const s = useSub(shop.store), c = s.collections.find(c => c.id === id); useTitle(`${c?.name || 'Not found'}, Lumora Computers`);
   if (!c) return html`<${NotFound} title="That collection has ended"/>`;
   const list = c.ids.map(i => s.products[i]).filter(p => p && !p.hidden), d = s.discounts.find(d => d.kind === 'collection' && d.collection === id && isLive(d));
-  return html`<main class="coll"><header><img src=${shop.src(c.img)} alt="" fetchpriority="high"/><div><h1>${c.name}</h1><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR ${num(d.value)} off`} everything in it.` : ''}</p></div></header><${Wall} list=${list} tall=${360} eager=${3} label=${c.name}/></main>`;
+  return html`<main id="main" class="coll"><header><img src=${shop.src(c.img)} alt="" fetchpriority="high"/><div><h1>${c.name}</h1><p>${c.blurb}${d ? ` ${d.type === 'percent' ? `${d.value}% off` : `LKR ${num(d.value)} off`} everything in it.` : ''}</p></div></header><h2 class="sr">Products</h2><${Wall} list=${list} tall=${360} eager=${3} label=${c.name}/></main>`;
 }
 export function SavedPage() {
   const s = useSub(shop.store), list = useSub(shop.wish).map(i => s.products[i]).filter(p => p && !p.hidden); useTitle('Saved, Lumora Computers');
-  return html`<main class="shop"><header><h1>Saved for later</h1></header>${list.length ? html`<${Wall} list=${list} tall=${360} label="Saved"/>` : html`<div class="none"><h2>Nothing saved yet</h2><p>Tap the heart on anything you want to come back to.</p><a class="btn main" href="#/shop/laptops">Start with laptops</a></div>`}</main>`;
+  return html`<main id="main" class="shop"><header><h1>Saved for later</h1></header>${list.length ? html`<h2 class="sr">Products</h2><${Wall} list=${list} tall=${360} label="Saved"/>` : html`<div class="none"><h2>Nothing saved yet</h2><p>Tap the heart on anything you want to come back to.</p><a class="btn main" href="#/shop/laptops">Start with laptops</a></div>`}</main>`;
 }
 
 /* ---------- product ---------- */
@@ -50,7 +50,7 @@ export function ProductPage({ id }) {
   const o = shop.offer(p), pics = [p.img, ...(p.imgs || [])], ok = canBuy(p), go2 = nextDelivery(), cat = s.categories.find(c => c.id === p.cat), max = p.toOrder ? 5 : Math.max(1, Math.min(p.stock, 10));
   const sets = s.discounts.filter(d => d.kind === 'bundle' && isLive(d) && d.items.some(i => i.id === id)).map(b => ({ b, o: bundleOffer(b, s) })).filter(x => x.o?.beats);
   const near = onSale(s).filter(x => x.id !== id && x.cat === p.cat && x.id !== 'lumora-one').sort((a, b) => Math.abs(a.price - p.price) - Math.abs(b.price - p.price)).slice(0, 4);
-  return html`<main class="prod"><div class="ptop" style=${`--ar:${shape(p)}`}><section class=${cx('look', p.photo === false && 'cutout')} data-p=${id} aria-label="Photos"><img class="big" style="view-transition-name:product-photo" src=${shop.src(pics[pic])} alt=${p.name} fetchpriority="high" decoding="async"/>
+  return html`<main id="main" class="prod"><div class="ptop" style=${`--ar:${shape(p)}`}><section class=${cx('look', p.photo === false && 'cutout')} data-p=${id} aria-label="Photos"><img class="big" style="view-transition-name:product-photo" src=${shop.src(pics[pic])} alt=${p.name} fetchpriority="high" decoding="async"/>
       ${pics.length > 1 && html`<div class="thumbs">${pics.map((x, i) => html`<button type="button" key=${i} aria-label=${`Photo ${i + 1}`} aria-pressed=${i === pic ? 'true' : 'false'} onClick=${() => setPic(i)}><img src=${shop.src(x, '@s')} alt=""/></button>`)}</div>`}</section>
     <section class="info"><nav aria-label="You are here"><a href=${`#/shop/${p.cat}`}>${cat?.name}</a></nav><h1>${p.name}</h1><p class="lead">${p.line}</p><p class="desc">${p.desc}</p>
       <div class="pp"><${Price} p=${p}/>${o.by && html`<span class="save">${o.by.name}, save LKR ${num(o.saving)}</span>`}</div>
@@ -78,7 +78,7 @@ export function CarePage() {
   const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), [err, setErr] = useState({}), [done, setDone] = useState(null), form = useRef(); useTitle('Care and repairs, Lumora Computers');
   const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); setErr(x => ({ ...x, [k]: null })); };
   const send = e => { e.preventDefault(); hush(); const r = attempt(() => shop.store.act('bookRepair', f), p => { setErr({ [p.field]: p.message }); requestAnimationFrame(() => form.current.querySelector('[aria-invalid]')?.focus()); }); if (r) setDone(r.no); };
-  return html`<main class="carep"><header><img src=${shop.src('bench')} alt="Hands fitting memory into a computer on a workbench" fetchpriority="high" width="1800" height="1200"/><div><h1>Care and repairs</h1><p>We look first, tell you the price, and start only when you say yes.</p><a class="btn" href="#/track">Track a repair</a></div></header>
+  return html`<main id="main" class="carep"><header><img src=${shop.src('bench')} alt="Hands fitting memory into a computer on a workbench" fetchpriority="high" width="1800" height="1200"/><div><h1>Care and repairs</h1><p>We look first, tell you the price, and start only when you say yes.</p><a class="btn" href="#/track">Track a repair</a></div></header>
     <div class="cgrid"><section><h2>Is it still under warranty?</h2><${WarrantyCheck}/></section>
       <section>${done ? html`<div role="status"><h2>Booked, your number is ${done}</h2><p>Bring it to either shop and give us that number. You can follow the repair online.</p><a class="btn main" href=${`#/track?no=${done}`}>Follow ${done}</a></div>`
       : html`<h2>Book a repair</h2><form ref=${form} onSubmit=${send} novalidate><${Field} label="What are you bringing?" error=${err.item}>${a => html`<input ...${a} value=${f.item} onInput=${set('item')} autocomplete="off"/>`}<//><${Field} label="What is wrong with it?">${a => html`<textarea ...${a} rows="2" value=${f.fault} onInput=${set('fault')}/>`}<//><div class="two"><${Field} label="Name" error=${err.customer}>${a => html`<input ...${a} value=${f.customer} onInput=${set('customer')} autocomplete="name"/>`}<//><${Field} label="Phone" error=${err.phone}>${a => html`<input ...${a} type="tel" value=${f.phone} onInput=${set('phone')} autocomplete="tel"/>`}<//></div><button type="submit" class="btn main wide">Book it in</button></form>`}</section>
@@ -93,7 +93,7 @@ export function BusinessPage() {
   if (!pc) return html`<${NotFound}/>`;
   const each = offer(pc, s).price + extras.reduce((t, x) => t + (f[x.k] ? offer(x.p, s).price : 0), 0), off = TIERS.find(t => f.n >= t[0])?.[1] || 0, next = [...TIERS].reverse().find(t => t[0] > f.n), full = each * f.n, total = Math.round(full * (1 - off / 100) / 100) * 100;
   const text = `Hi Lumora, please quote for ${f.n} desks: ${pc.name}${extras.filter(x => f[x.k]).map(x => `, ${x.p.name}`).join('')}. Your website says LKR ${num(total)}.`;
-  return html`<main class="biz"><header><img src=${shop.src('office')} alt="Hands typing on a white keyboard" fetchpriority="high" width="2200" height="1466"/><div><h1>A whole office, ready on Monday</h1><p>Tell us how many desks. We bring everything, sign people in, move their files and take the boxes away.</p></div></header>
+  return html`<main id="main" class="biz"><header><img src=${shop.src('office')} alt="Hands typing on a white keyboard" fetchpriority="high" width="2200" height="1466"/><div><h1>A whole office, ready on Monday</h1><p>Tell us how many desks. We bring everything, sign people in, move their files and take the boxes away.</p></div></header>
     <div class="bgrid"><section class="bform"><div class="field"><label for="desks">How many desks? <b>${f.n}</b></label><input id="desks" class="slide" type="range" min="2" max="60" value=${f.n} aria-valuetext=${`${f.n} desks`} style=${`--v:${(f.n - 2) / 58}`} onInput=${e => set({ n: +e.target.value })}/><p class="hint" aria-live="polite">${off ? `${off}% off at this size.` : 'Five desks or more get a lower price.'}${next ? ` ${next[1]}% off from ${next[0]} desks.` : ''}</p></div>
         <${Field} label="Which laptop?">${a => html`<select ...${a} onChange=${e => set({ pc: e.target.value })}>${pcs.map(p => html`<option key=${p.id} value=${p.id} selected=${p.id === pc.id}>${p.name}, LKR ${num(offer(p, s).price)}</option>`)}</select>`}<//>
         ${extras.map(x => html`<label class="each" key=${x.k}><span><b>${x.t}</b><small>${x.p.name}, LKR ${num(offer(x.p, s).price)}</small></span><${Switch} on=${f[x.k]} label=${x.t} onChange=${v => set({ [x.k]: v })}/></label>`)}</section>
@@ -102,4 +102,4 @@ export function BusinessPage() {
 }
 
 export const Track = ({ route }) => html`<${TrackPage} shop=${shop} q=${route.q.get('no') || ''}/>`;
-export const NotFound = ({ title = 'That page is not here' }) => html`<main class="co-empty"><h1>${title}</h1><p>Try the search, or start again from the shop.</p><a class="btn main" href="#/shop">See everything</a></main>`;
+export const NotFound = ({ title = 'That page is not here' }) => html`<main id="main" class="co-empty"><h1>${title}</h1><p>Try the search, or start again from the shop.</p><a class="btn main" href="#/shop">See everything</a></main>`;

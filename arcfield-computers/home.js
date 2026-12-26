@@ -65,7 +65,7 @@ function Wheel() {
     <div class="rim" ref=${stage}>${items.map(({ p, h }, i) => html`<a class="it" key=${p.id} data-p=${p.id} href=${`#/p/${p.id}`} style=${`--h:${h};--d:${i}`} tabindex=${i === at ? 0 : -1} aria-hidden=${i === at ? undefined : 'true'} aria-label=${p.name} draggable="false">
       <img data-morph src=${shop.src(p.img, h > .45 ? '' : '@s')} alt="" draggable="false" fetchpriority=${i === 0 ? 'high' : i < 3 || i > n - 3 ? 'auto' : 'low'} decoding="async"/></a>`)}</div>
     <div class="tag"><button type="button" class="turn" aria-label="Previous product" onClick=${() => turn(-1)}><${Icon} name="left" size=${24}/></button>
-      <div class="ticket" aria-live=${used ? 'polite' : 'off'}><a class="tt" href=${`#/p/${p.id}`}><b>${p.name}</b><span>${p.line}</span></a><${Price} p=${p}/><button type="button" class="btn main" onClick=${() => addToCart(p)} aria-label=${`Add ${p.name} to cart`}>Add to cart</button></div>
+      <div class="ticket" aria-live=${used ? 'polite' : 'off'}><a class="tt" href=${`#/p/${p.id}`}><b>${p.name}</b><span>${p.line}</span></a><${Price} p=${p}/><button type="button" class="btn main" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div>
       <button type="button" class="turn" aria-label="Next product" onClick=${() => turn(1)}><${Icon} name="right" size=${24}/></button></div></div>`;
 }
 
@@ -86,7 +86,7 @@ function Deals() {
       <p class="clock" role="timer" aria-label=${`Prices go back up in ${Math.floor(left / 3600)} hours ${Math.floor(left / 60) % 60} minutes`}><${Digits} text=${`${two(Math.floor(left / 3600))}:${two(Math.floor(left / 60) % 60)}:${two(left % 60)}`}/><span>until prices go back up</span></p>
       <div class="arrows"><button type="button" class="turn" aria-label="Scroll back" onClick=${() => slide(-1)}><${Icon} name="left" size=${24}/></button><button type="button" class="turn" aria-label="Scroll on" onClick=${() => slide(1)}><${Icon} name="right" size=${24}/></button></div></header>
     <ul class="rail" ref=${rail} tabindex="0" aria-label="Deals">${deals.map(({ p, o }) => html`<li key=${p.id} class="deal" data-p=${p.id}><a class="pic" href=${`#/p/${p.id}`} tabindex="-1" aria-hidden="true"><img data-morph src=${shop.src(p.img, '@s')} alt="" loading="lazy" decoding="async"/></a>
-      <div class="stub"><h3><a href=${`#/p/${p.id}`}>${p.name}</a></h3><p class="was">Was <s>Rs ${num(p.price)}</s></p><${Rs} n=${o.price}/><p class="sv">You save Rs ${num(o.saving)}</p><button type="button" class="btn main wide" onClick=${() => addToCart(p)} aria-label=${`Add ${p.name} to cart`}>Add to cart</button></div></li>`)}</ul></section>`;
+      <div class="stub"><h3><a href=${`#/p/${p.id}`}>${p.name}</a></h3><p class="was">Was <s>Rs ${num(p.price)}</s></p><${Rs} n=${o.price}/><p class="sv">You save Rs ${num(o.saving)}</p><button type="button" class="btn main wide" onClick=${() => addToCart(p)} aria-label=${`Add to cart: ${p.name}`}>Add to cart</button></div></li>`)}</ul></section>`;
 }
 
 /* ---------- bundles: a table that turns ---------- */
@@ -129,12 +129,12 @@ function Repairs() {
 export function Stores({ full }) {
   useEvery(30000);
   return html`<section class=${cx('stores', full && 'full')} aria-labelledby="st-h"><div class="sky"><img src="assets/colombo.webp" alt="The Colombo skyline" loading=${full ? 'eager' : 'lazy'} decoding="async" width="2000" height="1125"/></div>
-    <div class="sl">${full ? html`<h1 id="st-h">Come and try it first</h1>` : html`<h2 id="st-h">Come and try it first</h2>`}<ul>${shop.cfg.stores.map(x => { const o = openState(x.hours); return html`<li key=${x.name}><h3>${x.name}</h3><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`; })}</ul></div></section>`;
+    <div class="sl">${full ? html`<h1 id="st-h">Come and try it first</h1>` : html`<h2 id="st-h">Come and try it first</h2>`}<ul>${shop.cfg.stores.map(x => { const o = openState(x.hours); return html`<li key=${x.name}><${full ? 'h2' : 'h3'}>${x.name}<//><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li>`; })}</ul></div></section>`;
 }
 
 export function Home() {
   const s = useSub(shop.store), store = openState(shop.cfg.stores[0].hours);
   useTitle('Arcfield Computers, the whole computer shop online');
-  return html`<main class="home"><section class="hero"><h1>The whole computer shop, online</h1><${Wheel}/><p class="facts"><span>${s.settings.freeOver ? `Free delivery over Rs ${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay in 3 with no interest</span>`}<span class=${cx('open', store.open && 'yes')}><i/>Colombo 03: ${store.text.toLowerCase()}</span></p></section>
+  return html`<main id="main" class="home"><section class="hero"><h1>The whole computer shop, online</h1><${Wheel}/><p class="facts"><span>${s.settings.freeOver ? `Free delivery over Rs ${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay in 3 with no interest</span>`}<span class=${cx('open', store.open && 'yes')}><i/>Colombo 03: ${store.text.toLowerCase()}</span></p></section>
     <${Departments}/><${Deals}/><${Together}/><${BuildTeaser}/><${Collections}/><${Repairs}/><${Stores}/></main>`;
 }

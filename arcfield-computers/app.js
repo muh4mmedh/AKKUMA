@@ -17,7 +17,7 @@ function Header({ route }) {
   useEffect(() => { if (n > was.current) setBump(b => b + 1); was.current = n; }, [n]);
   return html`<header class="top"><button type="button" class="iconbtn mbtn" aria-label="Menu" onClick=${() => bus.menu()}><${Icon} name="menu" size=${26}/></button><a class="logo" href="#/">Arcfield</a>
     <nav aria-label="Main"><button type="button" onClick=${() => bus.menu()}>All<${Icon} name="down" size=${15}/></button>${LINKS.map(([to, t]) => html`<a key=${to} href=${`#/${to}`} aria-current=${here === to || (to !== 'build' && here.startsWith(to + '/')) ? 'page' : undefined}>${t}</a>`)}</nav>
-    <button type="button" class="find" aria-label="Search" onClick=${() => bus.search()}><${Icon} name="search" size=${20}/><span>Search ${onSale(s).length} products</span><kbd aria-hidden="true">/</kbd></button>
+    <button type="button" class="find" aria-label=${`Search ${onSale(s).length} products`} onClick=${() => bus.search()}><${Icon} name="search" size=${20}/><span>Search ${onSale(s).length} products</span><kbd aria-hidden="true">/</kbd></button>
     <a class="iconbtn sv-l" href="#/saved" aria-label=${`Saved, ${saved}`}><${Icon} name=${saved ? 'hearted' : 'heart'} size=${24}/></a>
     <button type="button" class="cartb" onClick=${() => bus.cart()} aria-label=${`Cart, ${plural(n, 'item')}`}><${Icon} name="cart" size=${22}/><b key=${bump} class=${bump ? 'bump' : ''}>${n}</b></button></header>`;
 }
@@ -69,7 +69,7 @@ function Page({ route }) {
     case 'build': return html`<${BuildPage} route=${route}/>`;
     case 'repairs': return html`<${RepairsPage}/>`;
     case 'track': return html`<${Track} route=${route}/>`;
-    case 'stores': return html`<main><${Stores} full/></main>`;
+    case 'stores': return html`<main id="main"><${Stores} full/></main>`;
     case 'checkout': return html`<${CheckoutPage} shop=${shop}/>`;
     case 'pay': return html`<${PayPage} shop=${shop}/>`;
     case 'order': return html`<${OrderPage} shop=${shop} no=${b} fresh=${route.q.get('new') === '1'}/>`;

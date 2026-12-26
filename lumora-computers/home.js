@@ -107,12 +107,12 @@ const VIEW = { 'Colombo 03': ['lotus', 1.5, 'Colombo from above, with the Lotus 
 export function Stores({ full }) {
   useEvery(30000);
   return html`<section class=${cx('stores', full && 'full')} aria-labelledby="st-h">${full ? html`<h1 id="st-h">Two rooms, plenty of daylight</h1>` : html`<h2 id="st-h">Two rooms, plenty of daylight</h2>`}<p>Sit down, open a few laptops and take your time. Nobody will hover.</p>
-    <ul>${shop.cfg.stores.map(x => { const o = openState(x.hours), [img, ar, alt] = VIEW[x.name] || ['lotus', 1.5, '']; return html`<li key=${x.name} style=${`--ar:${ar}`}><img src=${shop.src(img)} alt=${alt} loading=${full ? 'eager' : 'lazy'} decoding="async"/><div><h3>${x.name}</h3><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></div></li>`; })}</ul></section>`;
+    <ul>${shop.cfg.stores.map(x => { const o = openState(x.hours), [img, ar, alt] = VIEW[x.name] || ['lotus', 1.5, '']; return html`<li key=${x.name} style=${`--ar:${ar}`}><img src=${shop.src(img)} alt=${alt} loading=${full ? 'eager' : 'lazy'} decoding="async"/><div><${full ? 'h2' : 'h3'}>${x.name}<//><p>${x.address}</p><p class=${cx('open', o.open && 'yes')}><i/>${o.text}</p><dl>${hoursLines(x.hours).map(([d, t]) => html`<div key=${d}><dt>${d}</dt><dd>${t}</dd></div>`)}</dl><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></div></li>`; })}</ul></section>`;
 }
 
 export function Home() {
   const s = useSub(shop.store), open = openState(shop.cfg.stores[0].hours); useTitle('Lumora Computers, laptops and desktops in good light');
-  return html`<main class="home"><section class="hero" aria-label="Laptop finder"><${Desk}><div class="lead"><h1>Find the laptop that suits your day</h1></div><${Finder}/><//><${SunBar}/></section>
+  return html`<main id="main" class="home"><section class="hero" aria-label="Laptop finder"><${Desk}><div class="lead"><h1>Find the laptop that suits your day</h1></div><${Finder}/><//><${SunBar}/></section>
     <p class="facts"><span>${s.settings.freeOver ? `Free delivery over LKR ${num(s.settings.freeOver)}` : 'Delivery to every district'}</span>${waysOf(s.settings).includes('split') && html`<span>Pay over 3 months with no interest</span>`}<span>Colombo 03: ${open.text.replace(/^./, c => c.toLowerCase())}</span></p>
     <${Laptops}/><${Desks}/><${One}/><${White}/><${Work}/><${Care}/><${Stores}/></main>`;
 }
