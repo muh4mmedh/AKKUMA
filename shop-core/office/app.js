@@ -34,7 +34,7 @@ function Menu({ here, onGo }) {
   const s = useShop(), w = waiting(s), badge = { orders: w.pack, repairs: w.ready };
   return html`<nav class="nav" aria-label="Back office">${NAV.map(([name, items]) => { const l = items.filter(x => (!x[3] || can(x[3])) && (s.settings.erp || !ERP.includes(x[0]))); return l.length > 0 && html`<div key=${items[0][0]}>${name && html`<h2>${name}</h2>`}<ul>${l.map(([to, t, icon]) => html`<li key=${to}><a href=${`#/${to}`} aria-current=${here === to ? 'page' : undefined} onClick=${onGo}><${Icon} name=${icon} size=${20}/>${t}${badge[to] > 0 && html`<b aria-label=${`${badge[to]} waiting`}>${num(badge[to])}</b>`}</a></li>`)}</ul></div>`; })}</nav>`;
 }
-const Who = ({ onClick }) => { useShop(); const { store } = office.shop, u = store.user(); return html`<button type="button" class="who" aria-label=${`${u.name} ${store.get().roles[u.role].name}, sign in as someone else`} onClick=${onClick}><b class="ini" aria-hidden="true">${u.name[0]}</b><span><b>${u.name}</b><small>${store.get().roles[u.role].name}</small></span><${Icon} name="swap" size=${18}/></button>`; };
+const Who = ({ onClick }) => { useShop(); const { store } = office.shop, u = store.user(); return html`<button type="button" class="who" onClick=${onClick}><b class="ini" aria-hidden="true">${u.name[0]}</b><span><b>${u.name}</b><small>${store.get().roles[u.role].name}</small></span><span class="sr">Change who is working</span><${Icon} name="swap" size=${18}/></button>`; };
 
 /* ---------- find anything ---------- */
 function Find({ close }) {
