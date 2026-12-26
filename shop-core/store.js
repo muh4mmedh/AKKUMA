@@ -218,7 +218,7 @@ export const actions = {
       need(!p.sku || !Object.values(s.products).some(x => x.sku === p.sku), 'Another product already uses that SKU.', 'sku');
       const open = Math.max(0, Math.round(p.stock || 0));
       s.products[key] = { specs: [], uses: [], desc: '', line: '', cost: 0, reorder: 2, pop: 50, imgs: [], ...p, id: key, sku: p.sku || nextNo(s, 'sku'), stock: 0, added: at };
-            move(s, key, open, 'opening', '', by, 'New product', at);
+      move(s, key, open, 'opening', '', by, 'New product', at);
       note(s, by, `Added ${p.name}`, at);
       s.touched = true; return s.products[key];
     }
@@ -275,6 +275,8 @@ export const actions = {
     const r = { no: nextNo(s, 'repair'), at, customer: customer.trim(), phone: phone || '', item: item.trim(), fault: fault || '', step: 0, quote: 0, notes: [{ at, by, text: 'Booked in' }] };
     s.repairs.unshift(r); note(s, by, `Booked in ${r.no} for ${r.customer}`, at); s.touched = true; return r;
   },
+  /* The same, from the website: any visitor may do it. */
+  bookRepair(s, x) { need(/^(\+?94|0)\d{9}$/.test((x.phone || '').replace(/[\s-]/g, '')), 'Enter a Sri Lankan phone number, for example 077 123 4567.', 'phone'); return actions.addRepair(s, { ...x, by: 'Website' }); },
   updateRepair(s, { no, step, text, quote, by, at = Date.now() }) {
     const r = s.repairs.find(r => r.no === no); need(r, 'That repair no longer exists.');
     if (step !== undefined && step !== r.step) { r.step = step; r.notes.unshift({ at, by, text: text || REPAIR_STEPS[step] }); note(s, by, `${no}: ${REPAIR_STEPS[step].toLowerCase()}`, at); }
@@ -355,6 +357,8 @@ export function createStore(config, storage = store) {
       tell();
       return structuredClone(result);
     },
+    /* The same checks as act(), without keeping the result. */
+    tryOut(name, payload) { return actions[name](structuredClone(read() || state), payload); },
     reset() { try { storage.removeItem(KEY); } catch { /* private mode */ } state = fresh(); save(); tell(); },
     offer: p => offer(p, state),
   };

@@ -1,0 +1,147 @@
+/* Shared building blocks for every screen: routing with page transitions, dialogs, toasts and small controls. */
+import { html, render, useState, useEffect, useLayoutEffect, useRef } from './vendor/preact.js';
+export * from './vendor/preact.js';
+
+/* ---------- small things ---------- */
+export const cx = (...a) => a.filter(Boolean).join(' ');
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let ICONS = {};
+export const setIcons = map => { ICONS = map; };
+export const Icon = ({ name, size = 20, class: c }) => html`<svg class=${cx('ic', c)} width=${size} height=${size} viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d=${ICONS[name] || ''}/></svg>`;
+
+/* Re-draw when a store or list changes. */
+export function useSub(source) {
+  const [, tick] = useState(0);
+  useEffect(() => source.sub(() => tick(n => n + 1)), [source]);
+  return source.get();
+}
+export function useMedia(query) {
+  const [on, set] = useState(() => matchMedia(query).matches);
+  useEffect(() => { const m = matchMedia(query), f = () => set(m.matches); f(); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, [query]);
+  return on;
+}
+export function useEvery(ms, on = true) {
+  const [now, set] = useState(Date.now());
+  useEffect(() => { if (!on) return; const t = setInterval(() => set(Date.now()), ms); return () => clearInterval(t); }, [ms, on]);
+  return now;
+}
+
+/* ---------- routing: addresses look like #/shop/laptops?brand=HP ---------- */
+function parse() {
+  const raw = location.hash.replace(/^#\/?/, ''), [path, q = ''] = raw.split('?');
+  return { raw, path: path.split('/').filter(Boolean).map(decodeURIComponent), q: new URLSearchParams(q) };
+}
+let route = parse(), draw = () => {}, here = 0;
+const spots = new Map(), watchers = new Set();
+export const getRoute = () => route;
+export const onLeave = f => { watchers.add(f); return () => watchers.delete(f); };
+
+const MORPH = 'product-photo';
+function show(change, { from, back } = {}) {
+  const lead = from?.querySelector?.('[data-morph]');
+  const settle = () => {
+    document.querySelectorAll('[data-morph][style*="view-transition-name"]').forEach(e => { e.style.viewTransitionName = ''; });
+    const h = document.querySelector('[data-focus]') || document.querySelector('main h1');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  };
+  if (!document.startViewTransition || calm() || document.visibilityState === 'hidden') { change(); settle(); return; }
+  if (lead) lead.style.viewTransitionName = MORPH;
+  const t = document.startViewTransition(() => {
+    if (lead) lead.style.viewTransitionName = '';
+    change();
+    const target = back && [...document.querySelectorAll(`[data-p="${CSS.escape(back)}"] [data-morph]`)].find(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; });
+    if (target) target.style.viewTransitionName = MORPH;
+  });
+  t.ready.catch(() => {}); t.finished.finally(settle);
+}
+export function go(to, { replace = false, stay = false, from } = {}) {
+  const next = '#/' + String(to).replace(/^#?\/?/, '');
+  if (next === (location.hash || '#/') && !replace) { if (!stay) scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); watchers.forEach(f => f(route)); return; }
+  const old = route;
+  spots.set(here, scrollY);
+  if (replace) history.replaceState({ k: here }, '', next); else { here = Date.now() + Math.random(); history.pushState({ k: here }, '', next); }
+  const change = () => { route = parse(); watchers.forEach(f => f(route, old)); draw(); if (!stay) { scrollTo(0, 0); hush(); } };
+  if (stay) change(); else show(change, { from });
+}
+export function mount(App, root) {
+  history.scrollRestoration = 'manual';
+  here = history.state?.k || 0;
+  draw = () => render(html`<${App} route=${route}/>`, root);
+  root.textContent = '';
+  draw();
+  addEventListener('popstate', e => {
+    spots.set(here, scrollY); here = e.state?.k || 0;
+    const back = route.path[0] === 'p' ? route.path[1] : null, old = route;
+    show(() => { route = parse(); watchers.forEach(f => f(route, old)); draw(); scrollTo(0, spots.get(here) || 0); }, { back });
+  });
+  document.addEventListener('click', e => {
+    const a = e.target.closest?.('a[href^="#/"]');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    e.preventDefault(); go(a.getAttribute('href'), { from: a.closest('[data-p]') });
+  });
+}
+export function useTitle(title) { useEffect(() => { document.title = title; }, [title]); }
+
+/* ---------- dialogs: the browser's own <dialog>, so focus, Escape and screen readers just work ---------- */
+const canClickAway = typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype;
+export function Dialog({ open, onClose, label, labelledby, class: c, children, away = true }) {
+  const ref = useRef(), last = useRef(null), [shown, setShown] = useState(open);
+  if (open) last.current = children;
+  useLayoutEffect(() => {
+    const d = ref.current;
+    if (open) { setShown(true); if (!d.open) d.showModal(); return; }
+    if (d.open) d.close();
+    const t = setTimeout(() => { last.current = null; setShown(false); }, 340); return () => clearTimeout(t);
+  }, [open]);
+  useEffect(() => {
+    if (canClickAway || !away) return;
+    const d = ref.current; let pressed = false;
+    const outside = e => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    const down = e => { pressed = outside(e); }, up = e => { if (pressed && outside(e)) d.close(); };
+    d.addEventListener('pointerdown', down); d.addEventListener('pointerup', up);
+    return () => { d.removeEventListener('pointerdown', down); d.removeEventListener('pointerup', up); };
+  }, [away]);
+  return html`<dialog ref=${ref} class=${c} aria-label=${labelledby ? undefined : label} aria-labelledby=${labelledby} closedby=${away ? 'any' : 'closerequest'}
+    onClose=${e => { if (e.target === ref.current && open) onClose?.(); }}>${open ? children : shown ? last.current : null}</dialog>`;
+}
+
+/* ---------- toasts: short confirmations, with one optional action ---------- */
+const toasts = { list: [], subs: new Set(), n: 0 };
+const tell = () => toasts.subs.forEach(f => f());
+export function toast(text, { action, onAction, bad = false, ms = 4200 } = {}) {
+  const t = { id: ++toasts.n, at: Date.now(), text, action, onAction, bad }; toasts.list = [t]; tell();
+  setTimeout(() => { toasts.list = toasts.list.filter(x => x !== t); tell(); }, bad ? 6500 : ms);
+}
+/* Clear messages that belong to what the person was doing before. One that has only just appeared stays. */
+export function hush() { const l = toasts.list.filter(t => Date.now() - t.at < 600); if (l.length !== toasts.list.length) { toasts.list = l; tell(); } }
+export function Toasts() {
+  const ref = useRef(), [, tick] = useState(0);
+  useEffect(() => { const f = () => tick(n => n + 1); toasts.subs.add(f); return () => toasts.subs.delete(f); }, []);
+  useEffect(() => {                                    // stay above an open dialog
+    const e = ref.current; if (!e?.showPopover) return;
+    if (e.matches(':popover-open')) e.hidePopover();
+    if (toasts.list.length) e.showPopover();
+  });
+  return html`<div class="toasts" ref=${ref} popover="manual" role="status" aria-live="polite">${toasts.list.map(t => html`<div class=${cx('toast', t.bad && 'bad')} key=${t.id}><span>${t.text}</span>${t.action && html`<button type="button" onClick=${() => { t.onAction(); toasts.list = toasts.list.filter(x => x !== t); tell(); }}>${t.action}</button>`}</div>`)}</div>`;
+}
+/* Run an action and show the reason if it is refused. */
+export function attempt(fn, onError) { try { return fn(); } catch (e) { if (e.name !== 'Problem') throw e; if (onError) onError(e); else toast(e.message, { bad: true }); return null; } }
+
+/* ---------- form controls ---------- */
+export function Qty({ value, onChange, min = 1, max = 99, label = 'Quantity' }) {
+  return html`<div class="qty" role="group" aria-label=${label}>
+    <button type="button" aria-label="One less" disabled=${value <= min} onClick=${() => onChange(value - 1)}><${Icon} name="minus" size=${16}/></button>
+    <output aria-live="polite">${value}</output>
+    <button type="button" aria-label="One more" disabled=${value >= max} onClick=${() => onChange(value + 1)}><${Icon} name="plus" size=${16}/></button></div>`;
+}
+let fieldId = 0;
+export function Field({ label, hint, error, children, class: c }) {
+  const id = useRef(`f${++fieldId}`).current;
+  return html`<div class=${cx('field', error && 'bad', c)}><label for=${id}>${label}</label>${children({ id, 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': error || hint ? id + 'h' : undefined })}${(error || hint) && html`<p id=${id + 'h'} class="hint">${error || hint}</p>`}</div>`;
+}
+export const Switch = ({ on, onChange, label, disabled, small }) => html`<button type="button" class=${cx('switch', small && 'small')} role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${label} disabled=${disabled} onClick=${() => onChange(!on)}><i/></button>`;
+
+export const stockText = p => p.service ? '' : p.toOrder && p.stock <= 0 ? 'Order in, 3 to 5 days' : p.stock <= 0 ? 'Sold out' : p.stock <= 3 ? `Only ${p.stock} left` : 'In stock';
+export const stockClass = p => p.toOrder && p.stock <= 0 ? 'wait' : p.stock <= 0 ? 'out' : p.stock <= 3 ? 'low' : 'in';
+export const canBuy = p => p.service || p.toOrder || p.stock > 0;
