@@ -17,10 +17,12 @@ function Dial() {
   const spot = e => { const r = box.current.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, d: Math.hypot(x, y) / r.width }; };
   const down = e => { const { a, d } = spot(e), onKnob = knob.current.contains(e.target); if (!onKnob && (d < .22 || d > .5 || e.pointerType === 'touch')) return; e.preventDefault(); dragging.current = true; box.current.setPointerCapture(e.pointerId); if (!onKnob) paper.set(a); };
   const move = e => { if (dragging.current) paper.set(spot(e).a); }, up = () => { dragging.current = false; };
+  /* The ring has no end, so the arrow keys carry on past the top. */
+  const round = e => { const by = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (by) { e.preventDefault(); paper.set(Math.round(h / 5) * 5 + by); } };
   const tap = e => { if (e.pointerType !== 'touch' || knob.current.contains(e.target)) return; const { a, d } = spot(e); if (d > .22 && d < .5) paper.spin((a - h + 540) % 360 - 180, 450, () => paper.set(a)); };
   return html`<div class="dial" ref=${box} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} onClick=${tap}>
-    <div class="disc"><video ref=${film} src="assets/fan.mp4" poster="assets/fan.webp" loop playsinline preload="auto" tabindex="-1" aria-hidden="true"/><p class="ghost" aria-hidden="true">Every part,<br/>every price</p></div>
-    <input class="ring" type="range" min="0" max="355" step="5" value=${Math.round(h / 5) * 5 % 360} aria-label="Colour of the paper" aria-valuetext=${nameOf(h)} onInput=${e => paper.set(+e.target.value)}/><span class="knob" ref=${knob}/>
+    <div class="disc"><video ref=${film} src="assets/fan.mp4" poster="assets/fan.webp" loop playsinline preload="auto" tabindex="-1" aria-hidden="true"/><p class="echo" aria-hidden="true">Every part,<br/>every price</p></div>
+    <input class="ring" type="range" min="0" max="355" step="5" value=${Math.round(h / 5) * 5 % 360} aria-label="Colour of the paper" aria-valuetext=${nameOf(h)} onInput=${e => paper.set(+e.target.value)} onKeyDown=${round}/><span class="knob" ref=${knob}/>
     <div class="hub"><p>${mine ? html`You picked ${nameOf(h)}` : html`${day}’s paper is ${name}`}</p>${mine ? html`<button type="button" class="textbtn" onClick=${() => paper.home()}>Back to ${name}</button>` : html`<small>Turn the ring to change it</small>`}<button type="button" class="iconbtn" aria-label=${still ? 'Spin the fan' : 'Stop the fan'} onClick=${() => setStill(x => !x)}><${Icon} name=${still ? 'play' : 'pause'} size=${20}/></button></div></div>`;
 }
 

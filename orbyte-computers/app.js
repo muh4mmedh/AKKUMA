@@ -43,6 +43,9 @@ function Footer() {
     <a class="giant" href="#/" aria-label="Orbyte, back to the front page"><span aria-hidden="true">Orbyte</span></a></footer>`;
 }
 
+/* Only on paper: who the printed list or quote is from. */
+const Letterhead = () => { const x = shop.cfg.stores[0]; return html`<p class="letter"><b>${shop.cfg.name}</b><span>${x.address}, ${x.name}</span><span>${x.phone}</span></p>`; };
+
 function Page({ route }) {
   const [a, b] = route.path;
   switch (a) {
@@ -70,7 +73,7 @@ function App({ route }) {
     const f = e => { if (e.key === '/' && !e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !document.querySelector('dialog[open]')) { e.preventDefault(); setPanel('search'); } };
     addEventListener('keydown', f); return () => removeEventListener('keydown', f);
   }, []);
-  return html`<a class="skip" href="#main" onClick=${e => { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); }}>Skip to the page</a><${DemoBar} shop=${shop}/><${Header} route=${route}/><${Page} route=${route}/><${Footer}/>
+  return html`<a class="skip" href="#main" onClick=${e => { e.preventDefault(); const m = document.querySelector('main'); m.tabIndex = -1; m.focus(); }}>Skip to the page</a><${DemoBar} shop=${shop}/><${Letterhead}/><${Header} route=${route}/><${Page} route=${route}/><${Footer}/>
     <${Dialog} open=${panel === 'cart'} onClose=${close} class="drawer" labelledby="cart-title"><${CartPanel} shop=${shop} onClose=${close} opening="Hi Orbyte, can you quote me for these?"/><//>
     <${Dialog} open=${panel === 'search'} onClose=${close} class="topsheet" label="Search"><${Search} close=${close}/><//>
     <${Dialog} open=${panel === 'menu'} onClose=${close} class="topsheet tall" label="Menu"><${Menu} close=${close}/><//><${Toasts}/>`;

@@ -7,14 +7,16 @@ export const today = () => DAYS[colombo().wd];
 const NAMES = [[18, 'pink'], [38, 'coral'], [68, 'orange'], [88, 'amber'], [112, 'yellow'], [134, 'lime'], [170, 'green'], [212, 'turquoise'], [262, 'blue'], [325, 'violet'], [361, 'pink']];
 export const nameOf = h => NAMES.find(([top]) => h < top)[1];
 
-/* Screens cannot show every hue equally bright. For each one, find the lightest paper that still has strong colour, so black ink always reads well. */
+/* Screens cannot show every hue equally bright. For each one, find a light paper that still has strong colour, so black ink always reads well. */
 function rgb(L, C, h) {
   const a = C * Math.cos(h * Math.PI / 180), b = C * Math.sin(h * Math.PI / 180);
   const l = (L + .3963377774 * a + .2158037573 * b) ** 3, m = (L - .1055613458 * a - .0638541728 * b) ** 3, s = (L - .0894841775 * a - 1.291485548 * b) ** 3;
   return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
 }
 function strongest(L, h) { let lo = 0, hi = .4; for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; rgb(L, m, h).every(v => v >= 0 && v <= 1) ? lo = m : hi = m; } return lo; }
-export function tone(h) { let L = .905; while (L > .76 && strongest(L, h) < .15) L -= .005; return [+L.toFixed(3), +Math.min(.185, strongest(L, h) * .97).toFixed(3)]; }
+const STEP = 5, LIGHT = Array.from({ length: 360 / STEP }, (_, i) => { let best = -1, at = 0; for (let L = .905; L >= .755; L -= .005) { const v = Math.min(.16, strongest(L, i * STEP)) + .35 * L; if (v > best + 1e-9) { best = v; at = L; } } return at; });
+const EVEN = LIGHT.map((_, i) => { let t = 0, n = 0; for (let d = -3; d <= 3; d++) { const w = 4 - Math.abs(d); t += LIGHT[(i + d + LIGHT.length) % LIGHT.length] * w; n += w; } return t / n; });   // neighbours blend, so turning the ring never jumps
+export function tone(h) { const x = h / STEP, i = Math.floor(x), L = EVEN[i % EVEN.length] + (EVEN[(i + 1) % EVEN.length] - EVEN[i % EVEN.length]) * (x - i); return [+L.toFixed(3), +Math.min(.185, strongest(L, h) * .97).toFixed(3)]; }
 export const hex = h => '#' + rgb(...tone(h), h).map(v => Math.round(255 * (v <= .0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - .055)).toString(16).padStart(2, '0')).join('');
 
 /* ---------- the colour in use ---------- */

@@ -64,7 +64,7 @@ export function check(pick) {
   const { cpu, board, ram, gpu, cooler, psu } = pick, out = [], w = power(pick);
   if (cpu && board && cpu.fit.socket !== board.fit.socket) out.push({ slot: 'board', text: `The ${cpu.name} needs an ${cpu.fit.socket} board, and the ${board.name} is ${board.fit.socket}.` });
   if (board && ram && board.fit.mem !== ram.fit.mem) out.push({ slot: 'ram', text: `The ${board.name} takes ${board.fit.mem} memory, not ${ram.fit.mem}.` });
-  if (cpu && cooler && cooler.fit.cools < cpu.fit.watts) out.push({ slot: 'cooler', text: `The ${cooler.name.toLowerCase()} is too small for a ${cpu.fit.watts}W processor.` });
+  if (cpu && cooler && cooler.fit.cools < cpu.fit.watts) out.push({ slot: 'cooler', text: `The ${cooler.brand ? cooler.name : cooler.name.toLowerCase()} is too small for a ${cpu.fit.watts}W processor.` });
   if (psu && w.have < w.need) out.push({ slot: 'psu', text: `This build needs a ${w.need}W power supply, and this one gives ${w.have}W.` });
   if (cpu && !gpu && cpu.fit.graphics === false) out.push({ slot: 'gpu', text: `The ${cpu.name} has no graphics of its own, so it needs a graphics card.` });
   return out;
