@@ -45,8 +45,8 @@ function Search({ close }) {
 
 function CompareBar({ route }) {
   const s = useSub(shop.store), l = useSub(shop.compare).map(i => s.products[i]).filter(Boolean);
-  if (!l.length || ['compare', 'checkout', 'pay', 'build', 'order'].includes(route.path[0])) return null;
-  return html`<aside class="cbar" aria-label="Compare">${l.map(p => html`<img key=${p.id} class=${p.photo ? 'photo' : ''} src=${shop.src(p.img, '@s')} alt=${p.name}/>`)}<a class="btn main small" href="#/compare">${l.length > 1 ? `Compare ${l.length}` : 'Pick one more'}</a><button type="button" class="iconbtn" aria-label="Clear the comparison" onClick=${() => shop.compare.set([])}><${Icon} name="x" size=${20}/></button></aside>`;
+  if (!l.length || !['shop', 'p', 'c', 'offers', 'saved'].includes(route.path[0])) return null;
+  return html`<aside class=${cx('cbar', route.path[0] === 'p' && 'left')} aria-label="Compare">${l.map(p => html`<img key=${p.id} class=${p.photo ? 'photo' : ''} src=${shop.src(p.img, '@s')} alt=${p.name}/>`)}<a class="btn main small" href="#/compare">${l.length > 1 ? `Compare ${l.length}` : 'Pick one more'}</a><button type="button" class="iconbtn" aria-label="Clear the comparison" onClick=${() => shop.compare.set([])}><${Icon} name="x" size=${20}/></button></aside>`;
 }
 
 function Footer() {

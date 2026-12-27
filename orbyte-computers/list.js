@@ -54,7 +54,7 @@ export function PriceList({ lead = true }) {
   useEffect(() => { if (active.get() && !shownIds.has(active.get())) active.set(first); }, [v.q, v.sub, v.stock, v.sale, first]);
   useEffect(() => { if (!printing) return; const done = () => setPrinting(false); addEventListener('afterprint', done, { once: true }); const t = setTimeout(() => print(), 350); return () => { clearTimeout(t); removeEventListener('afterprint', done); }; }, [printing]);
   return html`<section class="list" id="list" aria-label="Price list"><header class="l-h"><div>${lead ? html`<h2>Price list</h2>` : html`<h1>Price list</h1>`}<p class="l-d">${longDate(now)}, ${time(now)}. Prices in rupees${s.settings.vat > 0 ? ' with VAT' : ''}.</p></div>
-      <div class="l-a"><button type="button" class="btn" onClick=${() => setPrinting(true)}><${Icon} name="printer" size=${20}/>Print the list</button></div></header>
+      <div class="l-a"><button type="button" class="btn" onClick=${() => setPrinting(true)}><${Icon} name="printer" size=${20}/><span>Print the list</span></button></div></header>
     <div class="l-t"><${SearchBox}/><${Tools} v=${v}/></div>
     <p class="l-s" role="status">${forced && !printing ? html`<span>${hits.length ? said(v, hits.length) : `Nothing ${said(v, 0).replace(/^0 (used |new )?lines ?/, '$1')}`.trim()}</span> <button type="button" class="textbtn" onClick=${clear}>Show everything</button>` : ''}</p>
     ${depts.length ? html`${!lead && html`<h2 class="sr">Departments</h2>`}<div class="l-g"><div class="depts">${depts.map(d => html`<${Dept} key=${d.c.id} ...${d} open=${forced || v.open.includes(d.c.id)} forced=${forced}/>`)}</div>${wide && !printing && html`<${Peek} first=${first}/>`}</div>`

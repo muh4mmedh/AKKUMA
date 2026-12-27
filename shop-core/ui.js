@@ -7,7 +7,7 @@ export const cx = (...a) => a.filter(Boolean).join(' ');
 export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Keeps words like “13-inch”, “i5-12600K” and “Wi-Fi” on one line. A long one, like “noise-cancelling”, may still break at its hyphen.
    <bdi> rather than <span>: it means nothing more than “a name”, and no style meant for a span can reach it. */
-export const tied = text => String(text ?? '').split(/([\w.]+(?:-[\w.]+)+)/).map((w, i) => i % 2 && (w.length < 11 || /\d/.test(w)) ? html`<bdi class="nb">${w}</bdi>` : w);
+export const tied = text => String(text ?? '').split(/([\w.]+(?:-[\w.]+)+)/).map((w, i) => i % 2 && (w.length < 12 || /\d/.test(w)) ? html`<bdi class="nb">${w}</bdi>` : w);
 
 let ICONS = {};
 export const setIcons = map => { ICONS = map; };
@@ -166,8 +166,8 @@ export function Field({ label, hint, error, children, class: c }) {
   const id = useRef(`f${++fieldId}`).current;
   return html`<div class=${cx('field', error && 'bad', c)}><label for=${id}>${label}</label>${children({ id, 'aria-invalid': error ? 'true' : 'false', 'aria-describedby': error || hint ? id + 'h' : undefined })}${(error || hint) && html`<p id=${id + 'h'} class="hint">${error || hint}</p>`}</div>`;
 }
-/* A row that may be wider than the screen: it fades out where there is more of it, and brings the chosen item into view. */
-export function Swipe({ as = 'div', class: c, children, ...rest }) {
+/* A row that may be wider than the screen (or, with `down`, a list that may be taller): it fades out where there is more of it, and brings the chosen item into view. */
+export function Swipe({ as = 'div', down, class: c, children, ...rest }) {
   const box = useRef(), eye = useRef(), seen = useRef({});
   useEffect(() => () => eye.current?.disconnect(), []);
   useEffect(() => {
@@ -176,14 +176,21 @@ export function Swipe({ as = 'div', class: c, children, ...rest }) {
       eye.current?.disconnect(); eye.current = new IntersectionObserver(l => l.forEach(x => { if (x.target === first) el.classList.toggle('more-start', x.intersectionRatio < 1); if (x.target === last) el.classList.toggle('more-end', x.intersectionRatio < 1); }), { root: el, rootMargin: '1px', threshold: 1 });
       eye.current.observe(first); eye.current.observe(last);
     }
-    if (on && on !== was.on && el.scrollWidth > el.clientWidth) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); el.scrollTo({ left: el.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: was.on && !calm() ? 'smooth' : 'auto' }); }
+    if (on && on !== was.on && down) clear(el, on);
+    else if (on && on !== was.on && el.scrollWidth > el.clientWidth) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); el.scrollTo({ left: el.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: was.on && !calm() ? 'smooth' : 'auto' }); }
   });
-  return html`<${as} ref=${box} class=${cx('swipe', c)} ...${rest}>${children}<//>`;
+  return html`<${as} ref=${box} class=${cx('swipe', down && 'down', c)} ...${rest}>${children}<//>`;
+}
+/* Move a list just far enough that this item is clear of its faded ends. */
+function clear(list, item) {
+  const a = item.getBoundingClientRect(), b = list.getBoundingClientRect(), pad = parseFloat(getComputedStyle(list).scrollPaddingTop) || 0, up = a.top - b.top - pad, dn = a.bottom - b.bottom + pad;
+  if (up < 0 || dn > 0) list.scrollBy({ top: up < 0 ? up : dn });
 }
 /* Coming by keyboard to something half out of a sideways row brings all of it into view. The browser itself only does that when nothing of it shows. */
 let byKeys = false;
 addEventListener('pointerdown', () => { byKeys = false; }, true); addEventListener('keydown', () => { byKeys = true; }, true);
 addEventListener('focusin', ({ target: t }) => {
+  const list = byKeys && t.closest('.swipe.down'); if (list) return clear(list, t);
   let row = byKeys ? t.parentElement : null; while (row && !(row.scrollWidth > row.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(row).overflowX))) row = row.parentElement;
   if (!row || row === document.documentElement) return;
   const item = [...row.children].find(c => c.contains(t)), a = (item.offsetWidth < row.clientWidth ? item : t).getBoundingClientRect(), b = row.getBoundingClientRect(), css = getComputedStyle(row), pad = parseFloat(css.scrollPaddingLeft) || 16;

@@ -49,7 +49,7 @@ const products = [
   { id: 'lg-27-4k', cat: 'desktops', sub: 'Screens', brand: 'LG', name: 'LG 27-inch 4K monitor', line: 'One USB-C cable to your laptop', price: 118000, stock: 6, img: 'lg27', ar: 1.077, uses: ['design', 'study'], warranty: '3 years', pop: 89,
     desc: 'Plug in one cable and it shows your screen, charges your laptop and connects your keyboard.',
     specs: [['Screen', '27" IPS, 3840 × 2160'], ['Connection', 'USB-C 65W, HDMI, DisplayPort'], ['Colour', '95% DCI-P3'], ['Stand', 'Height, tilt and turn']] },
-  { id: 'screen-27', cat: 'desktops', sub: 'Screens', brand: 'Lumora', name: '27-inch colour-true monitor', line: 'Set up for design work before it leaves us', price: 96500, stock: 5, img: 'screen27', ar: 1.25, uses: ['design', 'gaming'], warranty: '3 years', pop: 74,
+  { id: 'screen-27', cat: 'desktops', sub: 'Screens', brand: 'Lumora', name: '27-inch colour-true monitor', line: 'Colours set by us before you get it', price: 96500, stock: 5, img: 'screen27', ar: 1.25, uses: ['design', 'gaming'], warranty: '3 years', pop: 74,
     desc: 'We measure and correct the colour on every one, and put the report in the box.',
     specs: [['Screen', '27" IPS, 2560 × 1440, 100 Hz'], ['Colour', '98% DCI-P3, measured'], ['Connection', 'USB-C, HDMI, DisplayPort']] },
   { id: 'hp-24', cat: 'desktops', sub: 'Screens', brand: 'HP', name: 'HP 24-inch office monitor', line: 'Slim, silver and easy on the eyes', price: 42500, stock: 14, img: 'hp24', ar: 1.412, uses: ['study'], warranty: '3 years', pop: 80,
