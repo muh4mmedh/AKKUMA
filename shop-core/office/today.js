@@ -1,9 +1,9 @@
 /* Today: what was sold, what needs doing, and the till roll that prints as things happen. */
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm, tied } from '../ui.js';
+import { html, useState, useRef, useSub, useEvery, useTitle, Icon, cx, tied } from '../ui.js';
 import { sum } from '../pricing.js';
-import { due } from '../store.js';
-import { num, compact, date, longDate, time, weekday, dayStart, DAY, colombo, openState, plural, when } from '../format.js';
-import { office, useShop, can, money, Page, Seg, Pic, Table } from './parts.js';
+import { due, onBench, packs } from '../store.js';
+import { num, compact, date, longDate, time, weekday, dayStart, DAY, openState, plural } from '../format.js';
+import { office, useShop, can, money, Seg, Pic, Table } from './parts.js';
 
 const counts = o => o.status !== 'cancelled';
 export const net = (s, from, to, pick = () => true) => sum(s.orders.filter(o => counts(o) && o.at >= from && o.at < to && pick(o)), o => o.total) - sum(s.returns.filter(r => r.at >= from && r.at < to && pick(s.orders.find(o => o.no === r.order) || {})), r => r.total);
@@ -12,9 +12,9 @@ export const net = (s, from, to, pick = () => true) => sum(s.orders.filter(o => 
 export function waiting(s) {
   const goods = Object.values(s.products).filter(p => !p.service && !p.hidden), erp = s.settings.erp;
   return {
-    pack: s.orders.filter(o => o.status === 'new').length, sent: s.orders.filter(o => o.status === 'packed').length,
+    pack: s.orders.filter(o => o.status === 'new' && !onBench(s, o)).length, sent: s.orders.filter(o => o.status === 'packed').length,
     low: goods.filter(p => !p.toOrder && p.stock > 0 && p.stock <= (p.reorder ?? 2)).length, out: goods.filter(p => !p.toOrder && p.stock <= 0).length,
-    unpaid: erp ? s.orders.filter(o => due(o) > 0 && (o.pay === 'account' || o.pay === 'bank')).length : 0, ready: s.repairs.filter(r => r.step === 4).length,
+    unpaid: erp ? s.orders.filter(o => due(o) > 0 && (o.pay === 'account' || o.pay === 'bank')).length : 0, ready: s.repairs.filter(r => r.step === 4 && !r.done && !packs(s, r)).length,
   };
 }
 
@@ -51,7 +51,7 @@ export function Days({ days = 30 }) {
 
 /* ---------- things to try ---------- */
 const TRY = [
-  ['placeOrder', 'cart', 'Buy something in the shop', 'Your order prints on the till roll here.', () => ['../#/shop', true]],
+  ['placeOrder', 'cart', '', '', () => [office.shop.words.buy[2], true]],
   ['price', 'tag', 'Change a price', 'The shop shows it straight away.', () => ['#/products']],
   ['saveDiscount', 'percent', 'Make a bundle', 'Pick two things and a price for both.', () => ['#/offers/new?kind=bundle']],
   ['sell', 'store', 'Sell at the counter', 'Scan, take cash, print the receipt.', () => ['#/counter'], 'erp'],
@@ -62,7 +62,7 @@ function Tries() {
   const s = useShop(), t = useSub(office.tried), bought = s.orders.some(o => o.channel === 'web' && o.at > s.seededAt), list = TRY.filter(x => !x[5] || s.settings.erp), done = x => t.includes(x[0]) || (x[0] === 'placeOrder' && bought), left = list.filter(x => !done(x)).length;
   if (t.includes('hide')) return null;
   return html`<section class="tries-b" aria-labelledby="try-h"><header><h2 id="try-h">${left ? 'Things to try' : 'You have tried everything'}</h2><button type="button" class="textbtn" onClick=${() => office.tried.set([...t, 'hide'])}>Hide this</button></header>
-    <ul>${list.map(x => { const to = x[4](), ok = done(x), body = html`<${Icon} name=${ok ? 'ok' : x[1]} size=${26}/><b>${x[2]}</b><span>${x[3]}</span>${ok && html`<span class="sr">Done</span>`}`; return html`<li key=${x[0]} class=${cx(ok && 'done')}>${to ? html`<a href=${to[0]} target=${to[1] ? '_blank' : undefined} rel=${to[1] ? 'noopener' : undefined}>${body}</a>` : html`<button type="button" onClick=${() => office.switchTo()}>${body}</button>`}</li>`; })}</ul></section>`;
+    <ul>${list.map(x => { const to = x[4](), ok = done(x), buy = office.shop.words.buy, body = html`<${Icon} name=${ok ? 'ok' : x[1]} size=${26}/><b>${x[2] || buy[0]}</b><span>${x[3] || buy[1]}</span>${ok && html`<span class="sr">Done</span>`}`; return html`<li key=${x[0]} class=${cx(ok && 'done')}>${to ? html`<a href=${to[0]} target=${to[1] ? '_blank' : undefined} rel=${to[1] ? 'noopener' : undefined}>${body}</a>` : html`<button type="button" onClick=${() => office.switchTo()}>${body}</button>`}</li>`; })}</ul></section>`;
 }
 
 /* ---------- best sellers ---------- */
@@ -76,9 +76,9 @@ function Best() {
 }
 
 export function Today() {
-  const s = useShop(), now = useEvery(30000), start = dayStart(now), w = waiting(s), { cfg } = office.shop, u = office.shop.store.user(), erp = s.settings.erp; useTitle(`Today, ${cfg.name} back office`);
+  const s = useShop(), now = useEvery(30000), start = dayStart(now), w = waiting(s), { cfg } = office.shop, u = office.shop.store.user(); useTitle(`Today, ${cfg.name} back office`);
   const sold = net(s, start, start + DAY), ago = net(s, start - 7 * DAY, now - 7 * DAY), gap = sold - ago, sales = s.orders.filter(o => counts(o) && o.at >= start);
-  const todo = [[w.pack, 'to pack', 'orders?show=new', 'orders'], [w.sent, 'packed and waiting', 'orders?show=packed', 'orders'], [w.low, 'running low', 'products?show=low', 'products'], [w.out, 'sold out', 'products?show=out', 'products'], [w.unpaid, w.unpaid === 1 ? 'invoice unpaid' : 'invoices unpaid', 'invoices?show=unpaid', 'invoices'], [w.ready, w.ready === 1 ? 'repair to collect' : 'repairs to collect', 'repairs', 'repairs']].filter(x => x[0] > 0 && can(x[3]));
+  const todo = [[w.pack, 'to pack', 'orders?show=new', 'orders'], [w.sent, 'packed and waiting', 'orders?show=packed', 'orders'], [w.low, 'running low', 'products?show=low', 'products'], [w.out, 'sold out', 'products?show=out', 'products'], [w.unpaid, w.unpaid === 1 ? 'invoice unpaid' : 'invoices unpaid', 'invoices?show=unpaid', 'invoices'], [w.ready, office.shop.words.ready[w.ready === 1 ? 0 : 1], 'repairs', 'repairs']].filter(x => x[0] > 0 && can(x[3]));
   return html`<main id="main" class="pg today"><div class="td-l"><header class="pg-h"><div><h1>${longDate(now)}</h1><p>${openState(cfg.stores[0].hours, now).text}. Signed in as ${u.name}.</p></div></header>
       ${can('reports') && html`<section class="sold"><p class="sold-n"><small>${cfg.currency}</small>${num(sold)}</p><p>sold today in ${plural(sales.length, 'sale')}. ${Math.abs(gap) < 500 ? `About the same as this time last ${weekday(now)}.` : html`<b>${money(Math.abs(gap))} ${gap > 0 ? 'more' : 'less'}</b> than this time last ${weekday(now)}.`}</p></section>`}
       ${todo.length > 0 && html`<ul class="todo" aria-label="Needs doing">${todo.map(([n, t, to]) => html`<li key=${t}><a href=${`#/${to}`}><b>${num(n)}</b><span>${t}</span></a></li>`)}</ul>`}

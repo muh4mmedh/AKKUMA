@@ -1,14 +1,13 @@
 /* People, rights and the shop's settings. */
 import { html, useState, useTitle, Icon, Field, Switch, cx, go, toast, useMistakes } from '../ui.js';
-import { RIGHTS, WAYS, waysOf } from '../store.js';
+import { rightsOf, WAYS, waysOf } from '../store.js';
 import { DISTRICTS } from '../seed.js';
-import { num, plural } from '../format.js';
-import { office, useShop, can, act, money, Page, Num, Ask, Status } from './parts.js';
+import { office, useShop, act, Page, Num, Ask, Status } from './parts.js';
 import { Receipt } from './docs.js';
 import { Rename } from './products.js';
 
 export function People() {
-  const s = useShop(), me = office.shop.store.user(), roles = Object.entries(s.roles), groups = [...new Set(RIGHTS.map(r => r[2]))], [f, setF] = useState({ name: '', role: 'cashier' }), { err, wrong, fixed } = useMistakes(); useTitle(`People and rights, ${office.shop.cfg.name} back office`);
+  const s = useShop(), me = office.shop.store.user(), roles = Object.entries(s.roles), RIGHTS = rightsOf(office.shop.cfg), groups = [...new Set(RIGHTS.map(r => r[2]))], [f, setF] = useState({ name: '', role: 'cashier' }), { err, wrong, fixed } = useMistakes(); useTitle(`People and rights, ${office.shop.cfg.name} back office`);
   const add = e => { e.preventDefault(); const u = act('saveUser', f, wrong(e.currentTarget)); if (u) { setF({ name: '', role: 'cashier' }); toast(`Added ${u.name}`); } };
   return html`<${Page} title="People and rights" sub="Everyone signs in with their own name, so every sale and every stock change says who did it."><section class="ppl"><h2 class="sr">People</h2><ul>${s.users.map(u => html`<li key=${u.id} class=${cx(!u.active && 'gone')}><b class="ini" aria-hidden="true">${u.name[0]}</b><${Rename} value=${u.name} label="Name" onSave=${name => act('saveUser', { ...u, name })}/><select aria-label=${`Role of ${u.name}`} onChange=${e => { if (!act('saveUser', { ...u, role: e.target.value })) e.target.value = u.role; }}>${roles.map(([k, r]) => html`<option key=${k} value=${k} selected=${k === u.role}>${r.name}</option>`)}</select><label class="tick"><${Switch} small on=${u.active} label=${`${u.name} may sign in`} disabled=${u.id === me.id} onChange=${active => act('saveUser', { ...u, active })}/>May sign in</label>${u.id === me.id ? html`<${Status} kind="good">Signed in now<//>` : html`<button type="button" class="btn small" disabled=${!u.active} onClick=${() => office.signIn(u.id)}>Sign in as ${u.name}</button>`}</li>`)}</ul>
       <form class="addline" onSubmit=${add} novalidate><${Field} label="Add a person" error=${err.name}>${a => html`<input ...${a} value=${f.name} autocomplete="off" placeholder="Name" onInput=${e => { setF(x => ({ ...x, name: e.target.value })); fixed('name'); }}/>`}<//><${Field} label="Role">${a => html`<select ...${a} onChange=${e => setF(x => ({ ...x, role: e.target.value }))}>${roles.map(([k, r]) => html`<option key=${k} value=${k} selected=${k === f.role}>${r.name}</option>`)}</select>`}<//><button type="submit" class="btn main">Add</button></form></section>

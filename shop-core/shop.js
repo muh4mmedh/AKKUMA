@@ -1,5 +1,5 @@
 /* One object per shop that the storefront and the back office both use. */
-import { createStore, createCart, createList } from './store.js';
+import { createStore, createCart, createList, words } from './store.js';
 import { priceCart, offer } from './pricing.js';
 import { num } from './format.js';
 
@@ -13,7 +13,9 @@ export function openShop(cfg, base = '') {
   const key = `shop-demo:${cfg.id}`;
   const src = (img, size = '') => !img ? NO_PHOTO : /^(data:|blob:|https?:)/.test(img) ? img : `${base}assets/${img}${size}.webp`;
   return {
-    cfg, store, cart, base, src, pic: (p, size) => !p?.img && p?.service ? SERVICE : src(p?.img, size),
+    cfg, store, cart, base, src, words: words(cfg), pic: (p, size) => !p?.img && p?.service ? SERVICE : src(p?.img, size),
+    /* Set for a product that was cut out of its photo, so that it is shown whole and never cropped. Only for a shop that asks for it. */
+    cut: p => cfg.cutouts && p?.img && p.photo !== true && !/^(data|blob):/.test(p.img) ? 'cut' : undefined,
     wish: createList(`${key}:wish`), compare: createList(`${key}:compare`), mine: createList(`${key}:orders`), me: createList(`${key}:me`, undefined, {}),
     money: n => `${cfg.currency}\u00a0${num(n)}`,      // the space never breaks, so a price stays on one line
     quote: opts => priceCart(cart.get(), store.get(), opts),

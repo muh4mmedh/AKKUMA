@@ -1,5 +1,5 @@
 /* The counter: scan or tap, take the money, print the receipt. The sale is written on the same paper roll. */
-import { html, useState, useEffect, useLayoutEffect, useRef, useSub, useMedia, useTitle, Icon, Qty, Swipe, cx, go, toast, calm, tied } from '../ui.js';
+import { html, useState, useEffect, useLayoutEffect, useRef, useSub, useMedia, useTitle, Icon, Qty, Swipe, cx, toast, tied } from '../ui.js';
 import { createList } from '../store.js';
 import { priceCart, sum } from '../pricing.js';
 import { num, plural } from '../format.js';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createStore, createCart, stockMismatch, Problem, paidFor, actions } from '../store.js';
+import { createStore, createCart, stockMismatch, Problem, paidFor, words, rightsOf, onBench, packs, jobsOf } from '../store.js';
 import { seed } from '../seed.js';
 import { sum } from '../pricing.js';
 import { DAY, dayStart, openState, hoursLines, clock, matches, colombo, lasting, midway, inside, whereTo } from '../format.js';
@@ -204,8 +204,8 @@ test('opening hours in Colombo time', () => {
 });
 test('in every shop the numbers on paper rise with the date, and the newest is on top', async () => {
   const no = x => +x.no.match(/\d+$/)[0];
-  for (const name of ['arcfield', 'lumora', 'orbyte']) for (const day of [0, 1, 2, 3]) {
-    const cfg = (await import(`../../${name}-computers/data.js`)).default, s = seed(cfg, Date.now() - day * DAY);
+  for (const name of ['arcfield-computers', 'lumora-computers', 'orbyte-computers', 'nila-gems']) for (const day of [0, 1, 2, 3]) {
+    const cfg = (await import(`../../${name}/data.js`)).default, s = seed(cfg, Date.now() - day * DAY);
     for (const what of ['orders', 'returns', 'grns', 'repairs']) {
       const list = what === 'orders' ? s.orders.filter(o => o.channel === 'web') : s[what], old = [...list].sort((a, b) => a.at - b.at || no(a) - no(b));
       assert.ok(list.length > 1, `${name} has ${what}`); assert.deepEqual(old.map(no), old.map(no).sort((a, b) => a - b), `${name}, ${what}`);
@@ -214,6 +214,35 @@ test('in every shop the numbers on paper rise with the date, and the newest is o
     assert.ok(s.counters.repair >= Math.max(...s.repairs.map(no)), `${name}: the next repair gets a new number`);
   }
 });
+
+/* ---------- things that are made to order (nila-gems) ---------- */
+const ring = { ...config, products: [...config.products, { id: 'ruby', name: 'Ruby, 1.10 ct', cat: 'acc', price: 300000, stock: 1, pop: 10 }, { id: 'halo', name: 'Halo setting', cat: 'acc', price: 90000, stock: 0, toOrder: true, bench: true, pop: 5 }] };
+const madeRing = [{ id: 'ruby', qty: 1, group: 'g', groupName: 'Ruby in a halo', lead: true }, { id: 'halo', qty: 1, group: 'g', groupName: 'Ruby in a halo', note: 'Yellow gold, size M' }], atHome = { method: 'courier', district: 'Kandy', address: 'No. 1, Lake Road' };
+const orderRing = () => { const st = createStore(ring, memory()), had = st.get().repairs.length, o = st.act('placeOrder', { lines: madeRing, customer, delivery: atHome, pay: { method: 'card' } }); return { st, had, no: o.no, job: () => jobsOf(st.get(), o)[0], order: () => st.get().orders.find(x => x.no === o.no) }; };
+test('a ring ordered with its stone opens one job on the bench, under the name of the finished piece', () => {
+  const { st, had, no, job, order } = orderRing(), r = job();
+  assert.equal(st.get().repairs.length, had + 1); assert.equal(st.get().repairs[0].no, r.no, 'the newest job is on top');
+  assert.deepEqual([r.item, r.fault, r.step, r.order, r.about, r.customer, r.phone], ['Ruby in a halo', 'Ruby, 1.10 ct, Halo setting, Yellow gold, size M', 0, no, 'ruby', customer.name, customer.phone]);
+  assert.ok(onBench(st.get(), order())); assert.ok(packs(st.get(), r), 'it is finished by packing the order');
+  const plain = shop(); plain.act('placeOrder', { lines: [{ id: 'air', qty: 1 }], customer, delivery: atHome, pay: { method: 'card' } }); assert.equal(plain.get().repairs.length, 1, 'an ordinary order opens no job');
+});
+test('the job goes where its order goes', () => {
+  const a = orderRing(); a.st.act('setOrderStatus', { no: a.no, status: 'packed', by: 'Mia' }); assert.equal(a.job().step, 4); assert.ok(!a.job().done); assert.ok(!onBench(a.st.get(), a.order()));
+  a.st.act('setOrderStatus', { no: a.no, status: 'sent', by: 'Mia' }); assert.equal(a.job().done, true, 'sent, so it has left the bench');
+  const b = orderRing(); b.st.act('cancelOrder', { no: b.no, by: 'Mia' }); assert.equal(b.job().done, true); assert.equal(b.st.get().products.ruby.stock, 1, 'and the stone is back'); assert.deepEqual(stockMismatch(b.st.get()), []);
+  const c = orderRing(); c.st.act('updateRepair', { no: c.job().no, step: 4, by: 'Mia' }); assert.ok(!onBench(c.st.get(), c.order()), 'ready, so it can be packed');
+});
+test('a ring sold at the counter is collected at the counter', () => {
+  const st = createStore(ring, memory()), o = st.act('sell', { lines: madeRing, customer, pay: 'card', by: 'Cas' }), r = jobsOf(st.get(), o)[0];
+  assert.ok(r); assert.ok(!packs(st.get(), r)); st.act('updateRepair', { no: r.no, step: 4, done: true, by: 'Cas' }); assert.equal(jobsOf(st.get(), o)[0].done, true);
+});
+test('a shop may use its own words, and what it leaves out reads as it always did', async () => {
+  assert.equal(words({}).cart, 'cart'); assert.equal(words({ words: { cart: 'bag' } }).cart, 'bag'); assert.equal(words({ words: { cart: 'bag' } }).brand, 'Brand');
+  const usual = words({}); for (const name of ['arcfield', 'lumora', 'orbyte']) assert.deepEqual(Object.entries(words((await import(`../../${name}-computers/data.js`)).default)).filter(([k, v]) => String(v) !== String(usual[k])), [], `${name} keeps the usual words`);
+  const nila = (await import('../../nila-gems/data.js')).default; assert.deepEqual(Object.keys(nila.words).filter(k => !(k in usual)), [], 'no word that nobody reads'); assert.equal(words(nila).steps.length, 5);
+  assert.equal(rightsOf(nila).find(r => r[0] === 'repairs')[1], words(nila).mayBench); assert.equal(rightsOf({}).length, rightsOf(nila).length);
+});
+
 test('words that change with where they stand', () => {
   assert.deepEqual(['1 year', '3 years', '6 months', 'Lifetime', ''].map(lasting), ['1-year', '3-year', '6-month', 'Lifetime', '']);
   assert.equal(midway('Yesterday, 7:08 pm'), 'yesterday, 7:08 pm'); assert.equal(midway('24 Dec, 7:08 pm'), '24 Dec, 7:08 pm');

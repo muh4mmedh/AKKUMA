@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nila Gems back office</title>
+<meta name="description" content="Prices, stock, discounts, orders, the bench and an optional mini ERP for Nila Gems. A concept by Ark Devs with sample data that stays in your browser.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#142a96">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 1h14l8 8v14l-8 8H9l-8-8V9z' fill='%23142a96'/%3E%3Cpath d='M13 14h6v13h-6zM16 3l5 5-5 5-5-5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../../shop-core/fonts/special-gothic.woff2" crossorigin>
+<link rel="stylesheet" href="../../shop-core/core.css">
+<link rel="stylesheet" href="../../shop-core/office/office.css">
+<style>
+@font-face { font-family: Texturina; src: url(../fonts/texturina.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+/* A dealer's book: blue ink on white, bound in the blue of the shop's best stone. */
+:root { --tone: #dfe5fb; --ink: #0b1c6b; --soft: #505c93; --fill: #eff2fd; --line: #d3dbf4; --desk: #dfe5fb; --logo: 700 40px/1 Texturina, Georgia, serif; --logo-track: -.02em; }
+.side-n, .topm, .navd-b { --tone: #142a96; --ink: #fff; background: #142a96; color: #fff; } .nav h2 { color: #c3cdf7; }
+.pic { background: #e6ebfb; } .one, .photos li { background: #e6ebfb; } .chips button { border-radius: 10px; } .side-n .finder { color: #0b1c6b; } .side-n .finder kbd { background: #dfe5fb; }
+/* Corners are cut like a stone where the browser can; elsewhere they stay round. */
+.btn, .nav a, .nav a b, .finder, .todo a, .cols > li, .cols ul li, .cols ul li > button:first-child, .seg, .seg button, .pic, .note, .facts, .savebar, .toast, dialog.sheet, input:not([type=checkbox]), select, textarea, .chips button, .one, .one img, .job-f { corner-shape: bevel; }
+</style>
+<link rel="modulepreload" href="../data.js">
+<link rel="modulepreload" href="../../shop-core/vendor/preact.js">
+<link rel="modulepreload" href="../../shop-core/ui.js">
+<link rel="modulepreload" href="../../shop-core/store.js">
+<link rel="modulepreload" href="../../shop-core/seed.js">
+<link rel="modulepreload" href="../../shop-core/pricing.js">
+<link rel="modulepreload" href="../../shop-core/format.js">
+<link rel="modulepreload" href="../../shop-core/catalogue.js">
+<link rel="modulepreload" href="../../shop-core/checkout.js">
+<link rel="modulepreload" href="../../shop-core/shop.js">
+<link rel="modulepreload" href="../../shop-core/icons/regular.js">
+<link rel="modulepreload" href="../../shop-core/office/app.js">
+<link rel="modulepreload" href="../../shop-core/office/parts.js">
+<link rel="modulepreload" href="../../shop-core/office/today.js">
+<link rel="modulepreload" href="../../shop-core/office/sell.js">
+<link rel="modulepreload" href="../../shop-core/office/orders.js">
+<link rel="modulepreload" href="../../shop-core/office/repairs.js">
+<link rel="modulepreload" href="../../shop-core/office/products.js">
+<link rel="modulepreload" href="../../shop-core/office/photos.js">
+<link rel="modulepreload" href="../../shop-core/office/offers.js">
+<link rel="modulepreload" href="../../shop-core/office/stock.js">
+<link rel="modulepreload" href="../../shop-core/office/setup.js">
+<link rel="modulepreload" href="../../shop-core/office/docs.js">
+<link rel="modulepreload" href="../../shop-core/office/barcode.js">
+<script type="module">
+import shop from '../data.js';
+import { openOffice } from '../../shop-core/office/app.js';
+openOffice(shop);
+</script>
+</head>
+<body>
+<div id="app"><main class="pg"><h1>Nila Gems back office</h1><noscript><p>This demo needs JavaScript. Please turn it on to look around.</p></noscript></main></div>
+<div id="paper"></div>
+</body>
+</html>

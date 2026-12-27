@@ -9,8 +9,9 @@ The root `index.html` links to every site. Each site lives in its own folder:
 | `arcfield-computers/` | Arcfield Computers, computer shop concept | `arcfield-computers/manage/` |
 | `lumora-computers/` | Lumora Computers, computer shop concept | `lumora-computers/manage/` |
 | `orbyte-computers/` | Orbyte Computers, computer shop concept | `orbyte-computers/manage/` |
+| `nila-gems/` | Nila Gems, gem and jewellery store concept | `nila-gems/manage/` |
 
-The computer shops are fictional, with sample data. Photo credits are in each site's `CREDITS.md`.
+The computer shops and the gem store are fictional, with sample data. Photo credits are in each site's `CREDITS.md`.
 
 ## The computer shops
 

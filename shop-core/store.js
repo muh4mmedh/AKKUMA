@@ -3,7 +3,7 @@
    Stock only ever moves through the ledger, so stock on hand always equals the sum of its movements. */
 import { priceCart, offer, sum, vatInside, deliveryFee } from './pricing.js';
 import { seed } from './seed.js';
-import { dayStart } from './format.js';
+import { dayStart, plural } from './format.js';
 
 /* Why something could not be done. `fields` has the message for each box of the form; what belongs to no box is under `form`. */
 export class Problem extends Error { constructor(message, field, fields = { [field || 'form']: message }) { super(message); Object.assign(this, { name: 'Problem', field, fields }); } }
@@ -47,7 +47,23 @@ export const WAYS = ['card', 'split', 'cod', 'bank'];           // ways to pay o
 export const waysOf = settings => settings.ways || WAYS;
 export const monthly = (amount, settings) => amount >= 30000 && waysOf(settings).includes('card');   // banks split card payments from this size
 export const REPAIR_STEPS = ['Received', 'Diagnosed', 'Waiting for parts', 'Repairing', 'Ready to collect'];
-export const ADJUST_REASONS = ['Stock count', 'Damaged', 'Used in a repair', 'Lost or stolen', 'Shop display', 'Found', 'Returned to supplier'];
+
+/* What a shop calls things. A shop of another trade puts its own in `words` (nila-gems does); whatever it leaves out reads as it does here.
+   `made` is true when something in the order still has to be made. */
+const WORDS = {
+  cart: 'cart', shelves: ['See all products', '#/shop'], set: 'Your PC build', parts: n => `${plural(n, 'part')}, show the list`, unset: 'Remove this build',
+  courier: (made, free) => `Island-wide, 1 to 3 days${free ? ', free' : ''}`, pickup: () => 'Free, usually ready in 2 hours', arrives: () => 'in 1 to 3 days',
+  track: 'Track an order or a repair', steps: REPAIR_STEPS, cost: 'Repair cost', bench: ['Repairs', 'wrench', 'Customers follow each job on the shop’s tracking page.'], mayBench: 'Update repair jobs', collected: '',
+  book: 'Book in a repair', fault: 'What is wrong with it?', quote: 'Price for the repair', costs: 'The repair is', ready: ['repair to collect', 'repairs to collect'], used: 'Used in a repair', making: 'On the bench', follow: 'Follow job', begun: 'We have started on it.',
+  brand: 'Brand', promise: 'Warranty', promised: '1 year', example: 'Ryzen 5, 16GB, 15.6 inch', spec: ['Memory', '16GB DDR5'], low: () => 2, rows: () => [], buy: ['Buy something in the shop', 'Your order prints on the till roll here.', '../#/shop'], among: ['from', 'every brand'], dearer: 'For when the dollar moves, or a supplier sends a new list.',
+};
+export const words = cfg => ({ ...WORDS, ...cfg?.words });
+export const rightsOf = cfg => RIGHTS.map(r => r[0] === 'repairs' ? [r[0], words(cfg).mayBench, r[2]] : r);
+
+/* Jobs on the bench that came with an order: a stone and the ring it goes into. The order is packed when they are ready. */
+export const jobsOf = (s, o) => s.repairs.filter(r => r.order === o.no);
+export const onBench = (s, o) => o.channel === 'web' && o.status === 'new' && jobsOf(s, o).some(r => r.step < 4);
+export const packs = (s, r) => !!r.order && s.orders.find(o => o.no === r.order)?.channel === 'web';      // finished by packing its order, not by handing it over
 
 /* Some browsers block storage. The demo then keeps its data in memory for this tab. */
 function safeStorage() {
@@ -86,6 +102,21 @@ function shortOf(s, lines) {
   return '';
 }
 
+/* What still has to be made goes to the bench by itself, with the number of its order. */
+function toBench(s, lines, o, by) {
+  for (const l of lines) if (l.p.bench) {
+    const lead = lines.find(x => x.lead && x.group && x.group === l.group);
+    s.repairs.unshift({ no: nextNo(s, 'repair'), at: o.at, customer: o.customer.name, phone: o.customer.phone || '', item: l.groupName || l.p.name, fault: [lead?.p.name, l.p.name, l.note].filter(Boolean).join(', '), step: 0, quote: 0, order: o.no, about: lead?.id || l.id, notes: [{ at: o.at, by, text: `Ordered with ${o.channel === 'web' ? o.no : o.inv}` }] });
+  }
+}
+/* An order that moves takes its jobs along. */
+function benchFollows(s, o, by, at) {
+  for (const r of jobsOf(s, o)) {
+    if (o.status !== 'cancelled' && r.step < 4) { r.step = 4; r.notes.unshift({ at, by, text: 'Finished and handed to packing' }); }
+    if (o.status !== 'packed') r.done = true;
+  }
+}
+
 /* ---------- actions ---------- */
 export const actions = {
   /* Checkout on the website. */
@@ -111,7 +142,7 @@ export const actions = {
     };
     o.lines.forEach(l => move(s, l.id, -l.qty, 'sale', no, 'Website', '', at));
     s.orders.unshift(o); s.touched = true;
-    note(s, 'Website', `New order ${no} from ${o.customer.name}`, at);
+    note(s, 'Website', `New order ${no} from ${o.customer.name}`, at); toBench(s, quote.lines, o, 'Website');
     return o;
   },
 
@@ -131,14 +162,14 @@ export const actions = {
     };
     o.lines.forEach(l => move(s, l.id, -l.qty, 'sale', no, by, '', at));
     s.orders.unshift(o); s.touched = true;
-    note(s, by, `Sold ${o.inv} at the counter`, at);
+    note(s, by, `Sold ${o.inv} at the counter`, at); toBench(s, quote.lines, o, by);
     return o;
   },
 
   setOrderStatus(s, { no, status, by, at = Date.now() }) {
     const o = s.orders.find(o => o.no === no); need(o, 'That order no longer exists.');
     need(o.status !== 'cancelled', 'This order was cancelled.');
-    o.status = status; o.steps.push({ s: status, at, by });
+    o.status = status; o.steps.push({ s: status, at, by }); benchFollows(s, o, by, at);
     if (status === 'done' && o.pay === 'cod') o.paid = o.total - (o.returned || 0);
     note(s, by, `${o.no} marked ${(ORDER_STEPS[o.delivery.method].find(x => x[0] === status) || ['', status])[1].toLowerCase()}`, at);
     s.touched = true; return o;
@@ -149,7 +180,7 @@ export const actions = {
     need(o.status !== 'cancelled', 'This order is already cancelled.');
     need(o.status !== 'done', 'This order is finished. Use a sales return instead.');
     o.lines.forEach(l => move(s, l.id, l.qty, 'cancel', no, by, 'Order cancelled', at));
-    o.status = 'cancelled'; o.refunded = o.paid; o.steps.push({ s: 'cancelled', at, by });
+    o.status = 'cancelled'; o.refunded = o.paid; o.steps.push({ s: 'cancelled', at, by }); benchFollows(s, o, by, at);
     note(s, by, `Cancelled ${no} and put the items back in stock`, at);
     s.touched = true; return o;
   },
@@ -322,18 +353,19 @@ export const actions = {
     check([x.item?.trim(), 'Tell us what you are bringing.', 'item'], [x.customer?.trim(), 'Enter your name.', 'customer'], phoneBox(x.phone));
     return actions.addRepair(s, { ...x, by: 'Website' });
   },
-  updateRepair(s, { no, step, text, quote, by, at = Date.now() }) {
-    const r = s.repairs.find(r => r.no === no); need(r, 'That repair no longer exists.');
-    if (step !== undefined && step !== r.step) { r.step = step; r.notes.unshift({ at, by, text: text || REPAIR_STEPS[step] }); note(s, by, `${no}: ${REPAIR_STEPS[step].toLowerCase()}`, at); }
+  updateRepair(s, { no, step, text, quote, done, by, at = Date.now() }, cfg) {
+    const r = s.repairs.find(r => r.no === no), { steps, collected } = words(cfg); need(r, 'That repair no longer exists.');
+    if (done) { r.done = true; r.notes.unshift({ at, by, text: collected }); note(s, by, `${no}: ${collected.toLowerCase()}`, at); }
+    else if (step !== undefined && step !== r.step) { r.step = step; r.notes.unshift({ at, by, text: text || steps[step] }); note(s, by, `${no}: ${steps[step].toLowerCase()}`, at); }
     else if (text) r.notes.unshift({ at, by, text });
     if (quote !== undefined) r.quote = quote;
     s.touched = true; return r;
   },
 
-  setRight(s, { role, right, on, by }) {
+  setRight(s, { role, right, on, by }, cfg) {
     const r = s.roles[role]; need(r, 'That role no longer exists.'); need(!r.locked, 'The owner always has every right.');
     r.rights = on ? [...new Set([...r.rights, right])] : r.rights.filter(x => x !== right);
-    note(s, by, `${on ? 'Allowed' : 'Stopped'} ${r.name.toLowerCase()}s: ${RIGHTS.find(x => x[0] === right)[1].toLowerCase()}`); s.touched = true; return r;
+    note(s, by, `${on ? 'Allowed' : 'Stopped'} ${r.name.toLowerCase()}s: ${rightsOf(cfg).find(x => x[0] === right)[1].toLowerCase()}`); s.touched = true; return r;
   },
   saveUser(s, { id, name, role, active = true, by }) {
     check([name?.trim(), 'Enter a name.', 'name'], [s.roles[role], 'Choose a role.', 'role']);
@@ -407,7 +439,7 @@ export function createStore(config, storage = store) {
         throw new Problem(`${u.name} can edit products but not the stock.`);
       if (name === 'sell' && payload.manual?.value > 0 && !api.can('discount')) throw new Problem(`${u.name} does not have the right to give a discount by hand.`);
       state = read() || state;                                   // another tab may have changed something since
-      const draft = structuredClone(state), result = actions[name](draft, guard ? { by: u.name, ...payload } : payload);
+      const draft = structuredClone(state), result = actions[name](draft, guard ? { by: u.name, ...payload } : payload, config);
       const before = state; state = draft;
       if (!save()) { state = before; save(); throw new Problem('This browser has run out of room for the demo. Try a smaller photo, or reset the demo.'); }
       tell();

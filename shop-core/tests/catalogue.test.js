@@ -61,10 +61,26 @@ test('“fix it” always ends with a build that works, using parts in stock', (
 
 test('every photo in every shop has a credit, and every credit has its photo', async () => {
   const { readFileSync, readdirSync } = await import('node:fs'), root = new URL('../../', import.meta.url);
-  for (const shop of ['arcfield', 'lumora', 'orbyte']) {
-    const rows = readFileSync(new URL(`${shop}-computers/CREDITS.md`, root), 'utf8').split('\n').map(l => l.match(/^\| (.+?) \| (.+?) \| (https:\S+) \|$/)).filter(Boolean);
-    const named = new Set(rows.flatMap(r => [...r[1].matchAll(/`([^`]+)`/g)].map(m => m[1]))), all = readdirSync(new URL(`${shop}-computers/assets/`, root)), files = all.filter(f => !f.includes('@s'));
+  for (const shop of ['arcfield-computers', 'lumora-computers', 'orbyte-computers', 'nila-gems']) {
+    const rows = readFileSync(new URL(`${shop}/CREDITS.md`, root), 'utf8').split('\n').map(l => l.match(/^\| (.+?) \| (.+?) \| (https:\S+) \|$/)).filter(Boolean);
+    const named = new Set(rows.flatMap(r => [...r[1].matchAll(/`([^`]+)`/g)].map(m => m[1]))), all = readdirSync(new URL(`${shop}/assets/`, root)), files = all.filter(f => !f.includes('@s'));
     assert.deepEqual(files.filter(f => f.endsWith('.webp') && !all.includes(f.replace('.webp', '@s.webp'))), [], `${shop}: small copies`);
     assert.deepEqual(files.filter(f => !named.has(f)), [], shop); assert.deepEqual([...named].filter(f => !files.includes(f)), [], shop); assert.ok(rows.every(r => r[2].trim()), shop);
   }
+});
+
+/* ---------- nila-gems: pictures and stones ---------- */
+/* The size of a WebP file, from its first bytes. */
+const webp = b => { const kind = b.toString('latin1', 12, 16); return kind === 'VP8X' ? [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1] : kind === 'VP8L' ? [(b.readUInt32LE(21) & 0x3fff) + 1, (b.readUInt32LE(21) >> 14 & 0x3fff) + 1] : [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff]; };
+test('Nila tells the browser the true width of every photograph, and its true shape', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs'), dir = new URL('../../nila-gems/assets/', import.meta.url), { default: cfg, WIDE } = await import('../../nila-gems/data.js'), size = n => webp(readFileSync(new URL(`${n}.webp`, dir)));
+  const stones = new Set(cfg.products.filter(p => p.cat === 'stones').flatMap(p => [p.img])), light = /^(hand|light-|icon)/, wrong = [];
+  for (const f of readdirSync(dir).filter(f => f.endsWith('.webp') && !f.includes('@s'))) { const n = f.slice(0, -5); if (stones.has(n) || light.test(n)) continue; const [w, h] = size(n), told = WIDE[n] || (w >= h ? 1400 : 1400 * w / h); if (Math.abs(told - w) > w * .01) wrong.push(`${n} is ${w} wide, not ${Math.round(told)}`); }
+  assert.deepEqual(wrong, []); assert.deepEqual(Object.keys(WIDE).filter(n => !readdirSync(dir).includes(`${n}.webp`)), [], 'no width for a photo that is gone');
+  assert.deepEqual(cfg.products.filter(p => p.ar && p.img).filter(p => { const [w, h] = size(p.img); return Math.abs(p.ar - w / h) > .02; }).map(p => `${p.id}: ${p.ar}`), []);
+});
+test('every stone at Nila says what it is, in numbers that agree', async () => {
+  const { default: cfg } = await import('../../nila-gems/data.js'), stones = cfg.products.filter(p => p.cat === 'stones'), say = (p, k) => p.specs.find(r => r[0] === k)?.[1]; assert.ok(stones.length > 30);
+  for (const p of stones) { assert.equal(say(p, 'Weight'), `${p.ct.toFixed(2)} carats`, p.id); assert.equal(say(p, 'Size'), `${p.mm.join(' × ')} mm`, p.id); assert.equal(say(p, 'Colour').toLowerCase(), p.hue, p.id); assert.equal(say(p, 'Cut'), p.cut, p.id); assert.ok(p.mm[0] >= p.mm[1], `${p.id}: the longer side comes first`); assert.ok(p.name.includes(p.ct.toFixed(2)), p.id); assert.ok(p.price > p.cost && p.cost > 0, p.id); }
+  assert.equal(new Set(cfg.products.map(p => p.id)).size, cfg.products.length); for (const c of cfg.collections) for (const id of c.ids || []) assert.ok(cfg.products.some(p => p.id === id), `${c.id}: ${id}`);
 });

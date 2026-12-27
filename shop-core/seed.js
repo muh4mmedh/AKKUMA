@@ -4,7 +4,7 @@ import { actions, DEFAULT_ROLES } from './store.js';
 import { dayStart, DAY, colombo } from './format.js';
 import { sum } from './pricing.js';
 
-/* Made-up customers. The phone numbers cannot be dialled. */
+/* Made-up customers. The phone numbers cannot be dialled. A shop may bring its own `firms`. */
 const PEOPLE = ['Nimal Perera', 'Fathima Rizwan', 'Kavindu Silva', 'Tharushi Fernando', 'Dinesh Kumaran', 'Ayesha Nazeer', 'Ruwan Jayasinghe', 'Priya Sivakumar', 'Hashan de Mel', 'Sanduni Wickrama', 'Imran Cader', 'Malsha Gunaratne', 'Arjun Selvam', 'Dilini Karunaratne', 'Shehan Peiris', 'Zainab Farook', 'Chamara Bandara', 'Nethmi Rajapaksha', 'Suresh Nadarajah', 'Amaya Senanayake', 'Yusuf Hameed', 'Piumi Dissanayake', 'Lahiru Weerasekara', 'Keerthana Raj'];
 const FIRMS = ['Blue Lagoon Travels', 'Kandy Road Dental', 'Sagara Printers', 'Nila Accounting', 'Westgate Academy'];
 const PLACES = [['Colombo', 'Temple Road, Colombo 05'], ['Colombo', 'Station Road, Dehiwala'], ['Gampaha', 'Church Street, Negombo'], ['Gampaha', 'Main Street, Kiribathgoda'], ['Kandy', 'Peradeniya Road, Kandy'], ['Galle', 'Lighthouse Street, Galle'], ['Jaffna', 'Hospital Road, Jaffna'], ['Kurunegala', 'Lake Road, Kurunegala'], ['Matara', 'Beach Road, Matara'], ['Kalutara', 'Old Road, Panadura'], ['Batticaloa', 'Bar Road, Batticaloa'], ['Anuradhapura', 'New Town, Anuradhapura']];
@@ -36,7 +36,7 @@ export function seed(config, now = Date.now()) {
   s.discounts = config.discounts.map(({ days, ...d }) => ({ active: true, ...structuredClone(d), ...(days ? { from: today - 2 * DAY, to: today + days * DAY } : {}), ...(d.rolls ? { to: today + d.rolls * DAY } : {}) }));
 
   /* ---- a month of sales ---- */
-  const goods = Object.values(s.products).filter(p => !p.service && !p.hidden && !p.toOrder);
+  const stocked = Object.values(s.products).filter(p => !p.service && !p.hidden && !p.toOrder), goods = stocked.filter(p => !p.single);     // of a `single` there was only ever one, and it is still here
   const weight = goods.map(p => p.pop * (p.price < 20000 ? 2.4 : p.price < 80000 ? 1.4 : p.price < 250000 ? .8 : .4)), totalW = sum(weight);
   const pickItem = () => { let x = r.next() * totalW; for (let i = 0; i < goods.length; i++) if ((x -= weight[i]) < 0) return goods[i]; return goods[0]; };
   const sets = s.discounts.filter(d => d.kind === 'bundle');
@@ -54,26 +54,26 @@ export function seed(config, now = Date.now()) {
   /* Whatever the hour, the morning's orders have already come in. */
   for (const m of [16, 47, 95, 170]) if (now - m * 6e4 > today) plan.push([now - m * 6e4, 'web']);
   plan.filter(([at]) => at < now - 5 * 6e4).sort((a, b) => a[0] - b[0]).forEach(([at, where]) => {
-    const lines = basket(), age = (now - at) / DAY;
+    const made = config.toMake?.(r), lines = made || basket(), age = (now - at) / DAY, slow = made ? 17 * 24 : 0;      // hours on the bench first
     if (where === 'pos') {
-      const firm = r.chance(.06), pay = firm ? 'account' : r.chance(.55) ? 'cash' : 'card';
-      const o = actions.sell(s, { lines, pay, tendered: 1e9, by: till, at, customer: firm ? { name: r.pick(FIRMS), phone: '011 000 0000' } : r.chance(.4) ? person() : {} });
+      const firm = !made && r.chance(.06), pay = firm ? 'account' : r.chance(.55) ? 'cash' : 'card';
+      const o = actions.sell(s, { lines, pay, tendered: 1e9, by: till, at, customer: firm ? { name: r.pick(config.firms || FIRMS), phone: '011 000 0000' } : made || r.chance(.4) ? person() : {} });
       if (pay === 'cash') o.tendered = Math.ceil(o.total / 5000) * 5000;
       if (firm && age > 12) { o.paid = o.total; o.paidAt = at + 9 * DAY; o.paidBy = 'bank'; }
       return;
     }
-    const pickup = r.chance(.22), [district, road] = r.pick(PLACES), value = sum(lines, l => s.products[l.id].price * l.qty);
+    const pickup = r.chance(.22), [district, road] = r.pick(PLACES), value = sum(lines, l => s.products[l.id].price * l.qty + (l.extra || 0));
     const pay = value < 90000 && r.chance(.4) ? 'cod' : r.chance(.66) ? 'card' : r.chance(.5) ? 'split' : 'bank';
     const o = actions.placeOrder(s, { at, lines, customer: person(), pay: { method: pay, ref: pay === 'card' ? 'Visa ending 4242' : '' }, delivery: pickup ? { method: 'pickup', store: 0 } : { method: 'courier', district, address: `No. ${r.int(3, 180)}, ${road}` } });
     const step = (status, h, by) => { if (at + h * 36e5 < now) { o.status = status; o.steps.push({ s: status, at: Math.round(at + h * 36e5), by }); } };
     if (r.chance(.03) && age > 2) { o.lines.forEach(l => s.ledger.push({ at: at + 36e5, id: l.id, qty: l.qty, type: 'cancel', ref: o.no, by: boss, note: 'Order cancelled' })); o.status = 'cancelled'; o.refunded = o.paid; o.steps.push({ s: 'cancelled', at: at + 36e5, by: boss }); return; }
     if (pay === 'bank' && age > .6) { o.paid = o.total; o.paidAt = at + 5 * 36e5; o.paidBy = 'bank'; }
-    if (pay !== 'bank' || o.paid) { step('packed', 5 + r.next() * 5, boss); if (!pickup && o.status === 'packed') step('sent', 14 + r.next() * 8, boss); if (o.status !== 'new') step('done', pickup ? 28 : 46 + r.next() * 16, pickup ? till : 'Courier'); }
+    if (pay !== 'bank' || o.paid) { step('packed', slow + 5 + r.next() * 5, boss); if (!pickup && o.status === 'packed') step('sent', slow + 14 + r.next() * 8, boss); if (o.status !== 'new') step('done', slow + (pickup ? 28 : 46 + r.next() * 16), pickup ? till : 'Courier'); }
     if (o.status === 'done') o.paid = o.total;
   });
 
   /* ---- a few returns ---- */
-  const past = s.orders.filter(o => o.status === 'done' && now - o.at > 4 * DAY && now - o.at < 24 * DAY && o.lines[0].list < 90000);
+  const past = s.orders.filter(o => o.status === 'done' && now - o.at > 4 * DAY && now - o.at < 24 * DAY && o.lines[0].list < 90000 && !o.lines[0].group);
   [['Changed their mind', true], ['Faulty', false], ['Wrong item bought', true]].map(([reason, restock], i) => ({ reason, restock, o: past[Math.floor(past.length * (i + .5) / 3)], days: 2 + i })).filter(x => x.o)
     .map(x => ({ ...x, at: x.o.at + x.days * DAY })).sort((a, b) => a.at - b.at).forEach(({ o, reason, restock, at }) => {
       if (!o.returned) actions.takeReturn(s, { no: o.no, items: [{ line: 0, qty: 1, restock }], refund: o.pay === 'cash' ? 'cash' : 'card', reason, by: boss, at });
@@ -84,7 +84,7 @@ export function seed(config, now = Date.now()) {
   const soldAfter = (id, at) => -sum(s.ledger.filter(e => e.id === id && e.at > at), e => e.qty);
   config.suppliers.slice(0, 5).map((supplier, i) => [supplier, i]).reverse().forEach(([supplier, i]) => {
     const at = today - (3 + i * 5) * DAY + (10 * 60 + r.int(0, 200)) * 6e4, lines = [];
-    for (const p of goods.filter((_, k) => k % 5 === i)) {
+    for (const p of stocked.filter((p, k) => (config.from ? config.from(p) : k % 5) === i)) {
       const max = target[p.id] + soldAfter(p.id, at), qty = Math.min(max, r.int(2, 10));
       if (qty > 0 && lines.length < 7) lines.push({ id: p.id, sku: p.sku, name: p.name, qty, cost: p.cost, before: p.cost, after: p.cost });
     }
@@ -106,7 +106,16 @@ export function seed(config, now = Date.now()) {
   s.ledger.sort((a, b) => a.at - b.at);
   const bal = {}; for (const e of s.ledger) e.bal = bal[e.id] = (bal[e.id] || 0) + e.qty;
 
+  /* Jobs that came with an order: the older the order, the further along the bench. Then every job gets its number by date. */
+  const DAYS = [0, 1, 3, 7, 15];
+  for (const j of s.repairs) {
+    const o = s.orders.find(o => o.no === j.order), age = (now - j.at) / DAY;
+    for (let i = 1; i < 5; i++) if (age > DAYS[i]) { j.step = i; j.notes.unshift({ at: j.at + DAYS[i] * DAY, by: boss, text: config.benchNotes[i - 1] }); }
+    j.done = o.channel === 'web' ? !['new', 'packed'].includes(o.status) : age > 19;
+  }
+  const jobs = s.repairs;
   s.repairs = config.repairs.map(({ days, ...x }) => ({ quote: 0, phone: '077 000 0000', ...x, at: now - days * DAY, notes: x.notes.map(([ago, text], i) => ({ at: now - ago * DAY, by: i % 2 ? till : boss, text })) }));
+  if (config.toMake) s.repairs = [...jobs, ...s.repairs].sort((a, b) => a.at - b.at).map((r, i, l) => ({ ...r, no: `${config.codes.repair}-${String(s.counters.repair - l.length + 1 + i).padStart(4, '0')}` })).reverse();
   s.log.sort((a, b) => b.at - a.at); s.log.length = Math.min(s.log.length, 60);
   s.touched = false;                      // building the month is not a visitor's change
   return s;

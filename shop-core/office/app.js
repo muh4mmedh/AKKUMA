@@ -1,11 +1,11 @@
 /* The back office, shared by the three shops. A shop's manage/index.html calls openOffice() with its own data. */
-import { html, render, useState, useEffect, useRef, useSub, useMedia, Icon, Dialog, Toasts, SkipLink, Swipe, cx, go, toast, setIcons, mount, useTitle } from '../ui.js';
+import { html, useState, useEffect, useRef, useMedia, Icon, Dialog, Toasts, SkipLink, Swipe, cx, go, toast, setIcons, mount, useTitle } from '../ui.js';
 import ICONS from '../icons/regular.js';
 import { openShop } from '../shop.js';
-import { RIGHTS } from '../store.js';
-import { num, matches, when, plural } from '../format.js';
+import { rightsOf } from '../store.js';
+import { num, matches, when } from '../format.js';
 import { DemoBar } from '../checkout.js';
-import { office, openTried, tick, useShop, can, money, Page, Seek, Pic, look, Nothing } from './parts.js';
+import { office, openTried, tick, useShop, can, money, Page, Pic, look, Nothing } from './parts.js';
 import { Today, waiting } from './today.js';
 import { Counter } from './sell.js';
 import { Orders, OrderView, Invoices, InvoiceView, Returns, ReturnView, NewReturn } from './orders.js';
@@ -43,7 +43,7 @@ function Find({ close }) {
     ALL.filter(x => (!x[3] || can(x[3])) && (erp || !ERP.includes(x[0])) && matches(x[1], t)).slice(0, 3).forEach(x => hits.push({ to: x[0], icon: x[2], b: x[1], s: 'Screen' }));
     if (can('orders') || can('invoices')) s.orders.filter(o => matches(`${o.no} ${o.inv} ${o.customer.name} ${(o.customer.phone || '').replace(/\s/g, '')} ${o.customer.phone || ''}`, t)).slice(0, 5).forEach(o => { const web = o.channel === 'web' && can('orders'); if (web || (erp && can('invoices'))) hits.push({ to: web ? `orders/${o.no}` : `invoices/${o.inv}`, icon: web ? 'bag' : 'receipt', b: `${web ? o.no : o.inv}, ${o.customer.name}`, s: `${when(o.at)}, ${money(o.total)}` }); });
     if (can('products')) look(s, t).slice(0, 6).forEach(p => hits.push({ to: `products/${p.id}`, p, b: p.name, s: `${p.sku}, ${money(p.price)}, ${p.service ? 'service' : `${p.stock} in stock`}` }));
-    if (can('repairs')) s.repairs.filter(r => matches(`${r.no} ${r.customer} ${r.item}`, t)).slice(0, 3).forEach(r => hits.push({ to: 'repairs', icon: 'wrench', b: `${r.no}, ${r.customer}`, s: r.item }));
+    if (can('repairs')) s.repairs.filter(r => !r.done && matches(`${r.no} ${r.customer} ${r.item}`, t)).slice(0, 3).forEach(r => hits.push({ to: 'repairs', icon: office.shop.words.bench[1], b: `${r.no}, ${r.customer}`, s: r.item }));
   }
   const open = h => { if (!h) return; close(); go(h.to); }, keys = e => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); setAt(i => Math.max(0, Math.min(hits.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))); requestAnimationFrame(() => box.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' })); } if (e.key === 'Enter') { e.preventDefault(); open(hits[at]); } };
   return html`<div class="find"><div class="seek"><${Icon} name="search" size=${24}/><input autofocus role="combobox" aria-label="Find anything" aria-expanded=${hits.length ? 'true' : 'false'} aria-controls="find-l" aria-activedescendant=${hits[at] ? `fi-${at}` : undefined} placeholder="Order, name or product" autocomplete="off" spellcheck="false" value=${q} onInput=${e => { setQ(e.target.value); setAt(0); }} onKeyDown=${keys}/><button type="button" class="iconbtn" aria-label="Close" onClick=${close}><${Icon} name="x" size=${20}/></button></div>
@@ -58,7 +58,7 @@ function People2({ close }) {
 }
 
 function Locked({ right, name }) {
-  const s = useShop(), u = office.shop.store.user(), what = RIGHTS.find(r => r[0] === right)[1].replace(/^./, c => c.toLowerCase()), who = s.users.filter(x => x.active && s.roles[x.role].rights.includes(right)).sort((a, b) => s.roles[a.role].rights.length - s.roles[b.role].rights.length); useTitle(`${name}, ${office.shop.cfg.name} back office`);
+  const s = useShop(), u = office.shop.store.user(), what = rightsOf(office.shop.cfg).find(r => r[0] === right)[1].replace(/^./, c => c.toLowerCase()), who = s.users.filter(x => x.active && s.roles[x.role].rights.includes(right)).sort((a, b) => s.roles[a.role].rights.length - s.roles[b.role].rights.length); useTitle(`${name}, ${office.shop.cfg.name} back office`);
   return html`<main id="main" class="pg"><div class="nothing lock"><${Icon} name="lock" size=${44}/><h1>${u.name} cannot open this</h1><p>The ${s.roles[u.role].name.toLowerCase()} role does not have the right to ${what}.</p><div class="ask-f">${who.slice(0, 2).map(x => html`<button type="button" class="btn main" key=${x.id} onClick=${() => office.signIn(x.id, true)}>Sign in as ${x.name}, ${s.roles[x.role].name.toLowerCase()}</button>`)}</div></div></main>`;
 }
 const Off = ({ name }) => { useTitle(`${name}, ${office.shop.cfg.name} back office`); return html`<main id="main" class="pg"><div class="nothing lock"><${Icon} name="plug" size=${44}/><h1>${name} is part of the mini ERP</h1><p>It is switched off in this demo, so the online store runs by itself.</p>${can('users') && html`<div class="ask-f"><a class="btn main" href="#/settings">Open settings to switch it on</a></div>`}</div></main>`; };
@@ -79,7 +79,7 @@ function App({ route }) {
 }
 
 export function openOffice(cfg) {
-  setIcons(ICONS); office.shop = openShop(cfg, '../'); openTried(cfg.id);
+  setIcons(ICONS); office.shop = openShop(cfg, '../'); openTried(cfg.id); ALL.find(x => x[0] === 'repairs').splice(1, 2, ...office.shop.words.bench.slice(0, 2));
   office.signIn = (id, stay) => { const { store } = office.shop; store.signIn(id); tick('signIn'); if (!stay) go(''); toast(`${store.user().name} is signed in`); };
   mount(App, document.getElementById('app'));
 }

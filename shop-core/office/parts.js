@@ -1,5 +1,5 @@
 /* Pieces every back office screen uses: tables, search boxes, product pictures, printing and downloads. */
-import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, Swipe, cx, go, toast, attempt, calm, tied } from '../ui.js';
+import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, Swipe, cx, go, toast, attempt, tied } from '../ui.js';
 import { createList } from '../store.js';
 import { num, plural, matches } from '../format.js';
 import { haystack } from '../catalogue.js';

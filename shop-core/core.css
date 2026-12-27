@@ -103,7 +103,7 @@
   .co-sum { position: sticky; top: calc(var(--bar, 0px) + 24px); margin-top: 44px; padding: 24px; border-radius: var(--r-lg); background: var(--fill); } .co-sum h2 { font-size: 24px; margin-bottom: 12px; } .co-sum .cl-pic, .co-sum .hintbox { background: var(--paper); }
   .tot { margin-top: 18px; padding-top: 14px; border-top: 1.5px solid var(--line); } .tot div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; } .tot dd { white-space: nowrap; font-variant-numeric: tabular-nums; } .tot .off { color: var(--good); font-weight: 600; } .tot .grand { margin-top: 8px; font: var(--head-w) 26px/1.2 var(--head); letter-spacing: var(--head-track); } .tot .tiny { font-size: 15px; color: var(--soft); }
   .tot .grand { flex-wrap: wrap; gap: 0 12px; } .tot .grand dd { margin-left: auto; } @container (max-width: 290px) { .tot .grand { font-size: 23px; } }
-  .co-empty { display: grid; justify-items: center; gap: 18px; max-width: 640px; margin: 0 auto; padding: 14vh var(--pad); text-align: center; } .co-empty h1 { font-size: clamp(36px, 6vw, 64px); }
+  .co-empty { display: grid; justify-items: center; align-content: center; gap: 18px; max-width: 640px; margin: 0 auto; padding: 14vh var(--pad); text-align: center; } .co-empty h1 { font-size: clamp(36px, 6vw, 64px); }
 
   /* demo payment */
   .pay { display: grid; justify-items: center; padding: 48px var(--pad) 96px; } .pay-box { width: min(480px, 100%); display: grid; gap: 14px; justify-items: stretch; text-align: left; }
