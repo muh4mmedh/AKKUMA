@@ -1,35 +1,24 @@
-/* The front page: the ring that colours the paper, then the price list, the PC builder, combos and repairs. */
-import { html, useState, useEffect, useRef, useSub, useTitle, Icon, cx, calm, tied } from '../shop-core/ui.js';
+/* The front page: the headline over a real fan, then the price list, the PC builder, combos and repairs. */
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, calm, tied } from '../shop-core/ui.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly, waysOf } from '../shop-core/store.js';
-import { openState, hoursLines, num } from '../shop-core/format.js';
-import { paper, today, nameOf } from './paper.js';
+import { openState, hoursLines, longDate, num } from '../shop-core/format.js';
 import { shop, view, look, Copy, Fig } from './kit.js';
 import { PriceList, SearchBox, Coupon, combos } from './list.js';
 import { PRESETS, presetPrice } from './builder.js';
 
-let turned = false;                       // the ring shows what it does once per visit
-
-function Dial() {
-  const h = useSub(paper), box = useRef(), film = useRef(), knob = useRef(), dragging = useRef(false), [still, setStill] = useState(() => calm() || !!navigator.connection?.saveData), [day, name, own] = today(), mine = paper.mine() && Math.abs(h - own) > 3;
-  useEffect(() => { let t; try { if (!turned && !sessionStorage.getItem('orbyte:paper')) { turned = true; if (!calm()) t = setTimeout(() => paper.spin(360, 2000, () => paper.set(own, false)), 500); } } catch { /* no storage, no show */ } return () => clearTimeout(t); }, []);
+/* A real fan. Printed in black and white, its grille turns into the dots of a photocopy. */
+function Fan() {
+  const film = useRef(), [still, setStill] = useState(() => calm() || !!navigator.connection?.saveData), now = useEvery(60000);
   useEffect(() => { const v = film.current; v.muted = true; still ? v.pause() : v.play().catch(() => setStill(true)); }, [still]);
   useEffect(() => { const v = film.current, o = new IntersectionObserver(([e]) => { if (still) return; e.isIntersecting ? v.play().catch(() => {}) : v.pause(); }); o.observe(v); return () => o.disconnect(); }, [still]);
-  const spot = e => { const r = box.current.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return { a: (Math.atan2(x, -y) * 180 / Math.PI + 360) % 360, d: Math.hypot(x, y) / r.width }; };
-  const down = e => { const { a, d } = spot(e), onKnob = knob.current.contains(e.target); if (!onKnob && (d < .22 || d > .5 || e.pointerType === 'touch')) return; e.preventDefault(); dragging.current = true; box.current.setPointerCapture(e.pointerId); if (!onKnob) paper.set(a); };
-  const move = e => { if (dragging.current) paper.set(spot(e).a); }, up = () => { dragging.current = false; };
-  /* The ring has no end, so the arrow keys carry on past the top. */
-  const round = e => { const by = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (by) { e.preventDefault(); paper.set(Math.round(h / 5) * 5 + by); } };
-  const tap = e => { if (e.pointerType !== 'touch' || knob.current.contains(e.target)) return; const { a, d } = spot(e); if (d > .22 && d < .5) paper.spin((a - h + 540) % 360 - 180, 450, () => paper.set(a)); };
-  return html`<div class="dial" ref=${box} onPointerDown=${down} onPointerMove=${move} onPointerUp=${up} onPointerCancel=${up} onClick=${tap}>
-    <div class="disc"><video ref=${film} src="assets/fan.mp4" poster="assets/fan.webp" loop playsinline preload="auto" tabindex="-1" aria-hidden="true"/><p class="echo" aria-hidden="true">Every part,<br/>every price</p></div>
-    <input class="ring" type="range" min="0" max="355" step="5" value=${Math.round(h / 5) * 5 % 360} aria-label="Colour of the paper" aria-valuetext=${nameOf(h)} onInput=${e => paper.set(+e.target.value)} onKeyDown=${round}/><span class="knob" ref=${knob}/>
-    <div class="hub"><p>${mine ? html`You picked ${nameOf(h)}` : html`${day}’s paper is ${name}`}</p>${mine ? html`<button type="button" class="textbtn" onClick=${() => paper.home()}>Back to ${name}</button>` : html`<small>Turn the ring to change it</small>`}<button type="button" class="iconbtn" aria-label=${still ? 'Spin the fan' : 'Stop the fan'} onClick=${() => setStill(x => !x)}><${Icon} name=${still ? 'play' : 'pause'} size=${20}/></button></div></div>`;
+  return html`<div class="fan"><div class="disc"><video ref=${film} src="assets/fan.mp4" poster="assets/fan.webp" loop playsinline preload="auto" tabindex="-1" aria-hidden="true"/><p class="echo" aria-hidden="true">Every part,<br/>every price</p></div>
+    <div class="hub"><p>${longDate(now).replace(/^(\S+) (.+) \d+$/, '$1')}<br/>${longDate(now).replace(/^(\S+) (.+) \d+$/, '$2').replace(' ', '\u00a0')}</p><small>Today’s prices</small><button type="button" aria-label=${still ? 'Spin the fan' : 'Stop the fan'} onClick=${() => setStill(x => !x)}><i class=${still ? 'go' : ''}/></button></div></div>`;
 }
 
 function Hero() {
   const s = useSub(shop.store), n = onSale(s).length;
-  return html`<section class="hero"><${Dial}/><h1>Every part, <br/>every price</h1><p class="h-p">${n} lines on one list, with today’s stock. Pay online, or send us your list on WhatsApp.</p><${SearchBox} big/>
+  return html`<section class="hero"><${Fan}/><h1>Every part, <br/>every price</h1><p class="h-p">${n} lines on one list, with today’s stock. Pay online, or send us your list on WhatsApp.</p><${SearchBox} big/>
     <p class="h-try"><span>Or try</span>${['used under 50,000', 'DDR5', 'wireless mouse'].map(q => html`<button type="button" class="textbtn" key=${q} onClick=${() => { look({ q }); requestAnimationFrame(() => document.getElementById('list')?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' })); }}>${q}</button>`)}</p></section>`;
 }
 

@@ -27,7 +27,7 @@ const Tools = ({ v }) => html`<div class="tools-l"><div class="seg" role="group"
   <label class="tick"><input type="checkbox" checked=${v.stock} onChange=${e => look({ stock: e.target.checked })}/>In stock</label><label class="tick"><input type="checkbox" checked=${v.sale} onChange=${e => look({ sale: e.target.checked })}/>On offer</label>
   <label class="pick-s"><span class="sr">Order</span><select onChange=${e => look({ sort: e.target.value })}>${Object.entries(SORTS).map(([k, t]) => html`<option key=${k} value=${k} selected=${v.sort === k}>${t}</option>`)}</select><${Icon} name="down" size=${16}/></label></div>`;
 
-/* The panel beside the list: the photo in full colour, and everything you need to decide. */
+/* The panel beside the list: a big photo, and everything you need to decide. */
 export function Peek({ first }) {
   const s = useSub(shop.store), id = useSub(active) || first, p = s.products[id] || s.products[first];
   useEffect(() => { document.querySelectorAll('.row.on').forEach(e => e.classList.remove('on')); const r = document.querySelector(`.list .row[data-p="${CSS.escape(id || '')}"]`); r?.classList.add('on'); });

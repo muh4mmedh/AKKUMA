@@ -6,18 +6,17 @@
 <title>Orbyte Computers back office</title>
 <meta name="description" content="Prices, stock, discounts, orders and an optional mini ERP for Orbyte Computers. A concept by Ark Devs with sample data that stays in your browser.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#C6F459">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23C6F459'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23101408' stroke-width='6'/%3E%3C/svg%3E">
-<script>
-/* The colour of today's paper, before anything is drawn. paper.js takes over from here. Sunday first: hue, lightness, strength. */
-(function () { var t = [[352, .773, .152], [150, .904, .168], [235, .767, .136], [52, .767, .15], [190, .895, .15], [305, .768, .144], [124, .905, .185]][Math.floor((Date.now() + 198e5) / 864e5 + 4) % 7], r = document.documentElement.style; try { t = JSON.parse(sessionStorage.getItem('orbyte:paper')) || t; } catch (e) {} r.setProperty('--h', t[0]); r.setProperty('--pl', t[1]); r.setProperty('--pc', t[2]); })();
-</script>
+<meta name="theme-color" content="#F5F5F5">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23000'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23fff' stroke-width='6'/%3E%3C/svg%3E">
 <link rel="preload" as="font" type="font/woff2" href="../../shop-core/fonts/special-gothic.woff2" crossorigin>
 <link rel="stylesheet" href="../../shop-core/core.css">
 <link rel="stylesheet" href="../../shop-core/office/office.css">
 <style>
 @font-face { font-family: Gemunu; src: url(../fonts/gemunu-libre.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
-:root { --h: 124; --pl: .905; --pc: .185; --tone: oklch(var(--pl) var(--pc) var(--h)); --ink: oklch(.18 .04 var(--h)); --soft: #555; --logo: 800 42px/1 Gemunu, 'Arial Narrow', sans-serif; --logo-track: -.02em; }
+:root { --tone: #e4e4e4; --ink: #000; --soft: #555; --logo: 800 42px/1 Gemunu, 'Arial Narrow', sans-serif; --logo-track: -.02em; }
+/* The side of the office is the same sheet of paper as the shop, with the same heavy rule. */
+.side-n, .topm, .navd-b { background: #f5f5f5 url(../assets/paper.webp) 0 0 / 1240px; } .side-n { border-right: 6px solid #000; } .topm { border-bottom: 4px solid #000; }
+.nav a, .finder, .todo a, .who { border-radius: 3px; } .finder, .todo a { border: 2px solid #000; } .todo a { background: none; }
 </style>
 <link rel="modulepreload" href="../data.js">
 <link rel="modulepreload" href="../../shop-core/vendor/preact.js">

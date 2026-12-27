@@ -2,7 +2,7 @@
 
 Every picture on this site is a real stock photo from [Pexels](https://www.pexels.com/license/). Their licences allow free use, for business too, without asking. Thank you to the people who took them.
 
-They are cropped to one shape. The files are in full colour; the site prints them in two colours in your browser. Each `name.webp` has a smaller copy, `name@s.webp`.
+They are cropped to one shape. The files are in full colour; the site prints them in black and white in your browser. Each `name.webp` has a smaller copy, `name@s.webp`.
 
 | File | Photographer | Page |
 |---|---|---|
@@ -56,6 +56,7 @@ They are cropped to one shape. The files are in full colour; the site prints the
 | `orbit-1440.webp` | [@nathan-b-caldeira](https://www.pexels.com/@nathan-b-caldeira/) | https://www.pexels.com/photo/6913135/ |
 | `orbit-4k.webp` | [@nihongraphy-22469233](https://www.pexels.com/@nihongraphy-22469233/) | https://www.pexels.com/photo/40566345/ |
 | `orbit-studio.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/17576302/ |
+| `paper.webp`, `fold.webp` | Артем Дворецкий | https://www.pexels.com/photo/20818869/ |
 | `patch-cables.webp` | [Brett Sayles](https://www.pexels.com/@brett-sayles/) | https://www.pexels.com/photo/2881224/ |
 | `pentawave-fan.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/28973398/ |
 | `pentawave-tower.webp` | [Andrey Matveev](https://www.pexels.com/@zeleboba/) | https://www.pexels.com/photo/29005358/ |

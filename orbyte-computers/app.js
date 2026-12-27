@@ -4,7 +4,6 @@ import { CartPanel, CheckoutPage, PayPage, OrderPage, DemoBar } from '../shop-co
 import { CreditsPage } from '../shop-core/credits.js';
 import { onSale } from '../shop-core/shop.js';
 import { num, plural, inside } from '../shop-core/format.js';
-import { paper, nameOf } from './paper.js';
 import { shop, bus, find, Copy, Price } from './kit.js';
 import { said } from './list.js';
 import { Home, Visit } from './home.js';
@@ -31,15 +30,10 @@ function Search({ close }) {
 
 const Menu = ({ close }) => { const s = useSub(shop.store); return html`<div class="menu"><div class="mn-h"><span class="logo">Orbyte</span><button type="button" class="iconbtn" aria-label="Close" autofocus onClick=${close}><${Icon} name="x" size=${26}/></button></div><ul class="mn-m">${LINKS.map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href="#/track">Track an order or repair</a></li></ul><ul class="mn-c">${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${tied(c.name)}</a></li>`)}</ul></div>`; };
 
-function Paper() {
-  const h = useSub(paper);
-  return html`<div class="f-paper"><label for="f-hue">Paper colour: ${nameOf(h)}</label><input id="f-hue" type="range" min="0" max="355" step="5" value=${Math.round(h / 5) * 5 % 360} aria-valuetext=${nameOf(h)} onInput=${e => paper.set(+e.target.value)}/></div>`;
-}
-
 function Footer() {
   const s = useSub(shop.store), x = shop.cfg.stores[0];
   return html`<footer class="foot"><div class="fcols"><div><h2>Price list</h2><ul>${s.categories.map(c => html`<li key=${c.id}><a href=${`#/shop/${c.id}`}>${tied(c.name)}</a></li>`)}</ul></div>
-      <div><h2>Help</h2><ul>${[['track', 'Track an order or repair'], ['repairs', 'Book a repair'], ['build', 'PC builder'], ['offers', 'Combos and price drops'], ['stores', 'Find the shop']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li></ul><${Paper}/></div>
+      <div><h2>Help</h2><ul>${[['track', 'Track an order or repair'], ['repairs', 'Book a repair'], ['build', 'PC builder'], ['offers', 'Combos and price drops'], ['stores', 'Find the shop']].map(([to, t]) => html`<li key=${to}><a href=${`#/${to}`}>${t}</a></li>`)}<li><a href=${`tel:${x.phone.replace(/\s/g, '')}`}>${x.phone}</a></li></ul></div>
       <div><h2>About this demo</h2><p>Orbyte is a made-up shop that shows what Ark Devs builds for computer shops. The products, prices and people are samples, and photos may not show the exact item.</p><p><a href="manage/">Open the back office</a></p><p><a href="#/credits">Photo credits</a></p></div></div>
     <a class="giant" href="#/" aria-label="Orbyte, back to the front page"><span aria-hidden="true">Orbyte</span></a></footer>`;
 }

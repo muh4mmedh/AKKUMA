@@ -27,7 +27,7 @@ export function Price({ p, big = false }) {
   const o = shop.offer(p);
   return html`<span class=${cx('price', big && 'big')}>${o.saving > 0 && html`<s><span class="sr">Normal price </span>${num(p.price)}</s>`}<b>${big && html`<small aria-hidden="true">LKR</small>`}<${Fig} n=${o.price}/></b></span>`;
 }
-/* A stock photo printed the way a shop prints its list: black ink on whatever paper is in the tray. */
+/* A stock photo printed the way a shop prints its list: black ink on white paper. */
 export const Copy = ({ img, w = 400, alt = '', eager = false, ...rest }) => html`<img class="copy" src=${shop.src(img, w <= 400 ? '@s' : '')} alt=${alt} width=${w} height=${w * .75} loading=${eager ? 'eager' : 'lazy'} decoding="async" ...${rest}/>`;
 
 /* The three details a category shows in its rows. */
