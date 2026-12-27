@@ -1,5 +1,5 @@
 /* Pieces every back office screen uses: tables, search boxes, product pictures, printing and downloads. */
-import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, cx, go, toast, attempt, calm, tied } from '../ui.js';
+import { html, render, useState, useEffect, useLayoutEffect, useRef, useSub, Icon, Dialog, Swipe, cx, go, toast, attempt, calm, tied } from '../ui.js';
 import { createList } from '../store.js';
 import { num, plural, matches } from '../format.js';
 import { haystack } from '../catalogue.js';
@@ -22,7 +22,7 @@ export function act(name, payload, onError) {
 /* ---------- page furniture ---------- */
 export const Page = ({ title, sub, actions, children, class: c, back }) => html`<main id="main" class=${cx('pg', c)}>${back && html`<a class="pg-back" href=${back[0]}><${Icon} name="left" size=${18}/>${back[1]}</a>`}
   <header class="pg-h"><div><h1>${typeof title === 'string' ? tied(title) : title}</h1>${sub && html`<p>${sub}</p>`}</div>${actions && html`<div class="pg-a">${actions}</div>`}</header>${children}</main>`;
-export const Seg = ({ label, value, onChange, items }) => html`<div class="seg" role="group" aria-label=${label}>${items.map(([k, t, n]) => html`<button type="button" key=${k} aria-pressed=${value === k ? 'true' : 'false'} onClick=${() => onChange(k)}>${t}${n > 0 && html`<b>${num(n)}</b>`}</button>`)}</div>`;
+export const Seg = ({ label, value, onChange, items }) => html`<${Swipe} class="seg" role="group" aria-label=${label}>${items.map(([k, t, n]) => html`<button type="button" key=${k} aria-pressed=${value === k ? 'true' : 'false'} onClick=${() => onChange(k)}>${t}${n > 0 && html`<b>${num(n)}</b>`}</button>`)}<//>`;
 export const Seek = ({ value, onInput, label, id, hint = label, ...rest }) => html`<div class="seek"><${Icon} name="search" size=${20}/><input type="search" id=${id} aria-label=${label} placeholder=${hint} autocomplete="off" spellcheck="false" value=${value} onInput=${e => onInput(e.target.value)} ...${rest}/>${value && html`<button type="button" class="iconbtn" aria-label="Clear" onClick=${e => { onInput(''); e.currentTarget.parentNode.querySelector('input').focus(); }}><${Icon} name="x" size=${16}/></button>`}</div>`;
 const MARK = { good: 'ok', warn: 'clock', bad: 'warn', info: 'info', plain: null };
 export const Status = ({ kind = 'plain', icon = MARK[kind], children }) => html`<span class=${`stt ${kind}`}>${icon && html`<${Icon} name=${icon} size=${16}/>`}${children}</span>`;

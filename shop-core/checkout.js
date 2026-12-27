@@ -176,7 +176,7 @@ export function PayPage({ shop }) {
     <div class="pay-card" role="group" aria-label="Test card, already filled in"><${Field} label="Card number">${a => html`<input ...${a} readonly value="4242 4242 4242 4242"/>`}<//>
       <div class="two"><${Field} label="Expiry">${a => html`<input ...${a} readonly value="12 / 30"/>`}<//><${Field} label="Security code">${a => html`<input ...${a} readonly value="123"/>`}<//></div><small><${Icon} name="lock" size=${15}/>Test card, filled in for you</small></div>
     <button type="button" class=${cx('btn main wide', step)} disabled=${busy} onClick=${() => pay(true)}>${step === 'working' ? 'Checking with the bank' : step === 'done' ? 'Payment approved' : months ? `Pay over ${months} months` : `Pay ${money(today)}`}</button>
-    <button type="button" class="btn ghost wide" disabled=${busy} onClick=${() => pay(false)}>See what a declined card looks like</button>
+    <button type="button" class="btn ghost wide" disabled=${busy} onClick=${() => pay(false)}>Try a declined card</button>
     <a class="textbtn" href="#/checkout">Back to checkout</a></div></main>`;
 }
 
@@ -201,7 +201,7 @@ export function OrderPage({ shop, no, fresh }) {
     <${Timeline} steps=${orderTimeline(o)}/>
     <section class="ord-list"><h2>What you ordered</h2><ul>${o.lines.map((l, i) => html`<li key=${i}><img src=${shop.pic(s.products[l.id])} alt="" width="64" height="64"/><span><b>${tied(l.name)}</b>${l.qty > 1 && ` × ${l.qty}`}${l.note && html`<small>${l.note}</small>`}</span><span>${l.amount ? money(l.amount) : 'Free'}</span></li>`)}</ul>
       <dl class="tot">${o.saving > 0 && html`<div class="off"><dt>You saved</dt><dd>${money(o.saving)}</dd></div>`}<div><dt>${o.delivery.method === 'pickup' ? 'Collect in store' : 'Delivery'}</dt><dd>${o.fee ? money(o.fee) : 'Free'}</dd></div><div class="grand"><dt>Total</dt><dd>${money(o.total)}</dd></div><div class="tiny"><dt>${PAY[o.pay]}</dt><dd>${o.paid < o.total ? 'To pay' : o.pay === 'split' ? 'First payment made' : 'Paid'}</dd></div></dl></section>
-    <aside class="ord-demo"><h2>Now see it from the shop’s side</h2><p>This order is already waiting in the back office, and the stock has gone down.</p><a class="btn" href=${`manage/#/orders/${o.no}`}>Open ${o.no} in the back office</a></aside></main>`;
+    <aside class="ord-demo"><h2>Now see it from the shop’s side</h2><p>This order is already waiting in the back office, and the stock has gone down.</p><a class="btn" href=${`manage/#/orders/${o.no}`}>Open this order</a></aside></main>`;
 }
 
 /* ---------- track an order or a repair ---------- */

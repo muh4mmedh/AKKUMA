@@ -41,8 +41,8 @@ export function Peek({ first }) {
 function Dept({ c, all, shown, open, forced }) {
   const s = shop.store.get(), low = Math.min(...all.map(p => offer(p, s).price)), id = `d-${c.id}`;
   const flip = () => { const now = view.get().open, next = now.includes(c.id) ? now.filter(x => x !== c.id) : [...now, c.id]; look({ open: next }); if (next.includes(c.id)) active.set(shown[0].id); };
-  return html`<section class=${cx('dept', open && 'open')} aria-labelledby=${`${id}-h`}><h3 id=${`${id}-h`}><button type="button" aria-expanded=${open ? 'true' : 'false'} aria-controls=${id} disabled=${forced} onClick=${flip}><b>${tied(c.name)}</b><span class="n">${forced && shown.length !== all.length ? `${shown.length} of ${all.length}` : all.length}</span>
-      ${!open && html`<span class="strip" aria-hidden="true">${[...all].sort((a, b) => b.pop - a.pop).slice(0, 5).map(p => html`<${Copy} key=${p.id} img=${p.img} w=${96}/>`)}</span>`}<span class="from">${!open && html`<small>from LKR </small>${num(low)}`}</span>${!forced && html`<${Icon} name=${open ? 'minus' : 'plus'} size=${26}/>`}</button></h3>
+  return html`<section class=${cx('dept', open && 'open')} aria-labelledby=${`${id}-h`}><h3 id=${`${id}-h`}><button type="button" aria-expanded=${open ? 'true' : 'false'} aria-controls=${id} disabled=${forced} onClick=${flip}><b>${tied(c.name)} <span class="n">${forced && shown.length !== all.length ? `${shown.length} of ${all.length}` : all.length}</span></b>
+      ${!open && html`<span class="strip" aria-hidden="true">${[...all].sort((a, b) => b.pop - a.pop).slice(0, 5).map(p => html`<${Copy} key=${p.id} img=${p.img} w=${96}/>`)}</span>`}<span class="from">${!open && html`<small>from <span>LKR </span></small>${num(low)}`}</span>${!forced && html`<${Icon} name=${open ? 'minus' : 'plus'} size=${26}/>`}</button></h3>
     <div id=${id} class="dept-b" hidden=${!open}>${open && html`<${Rows} list=${shown} label=${c.name}/>`}</div></section>`;
 }
 

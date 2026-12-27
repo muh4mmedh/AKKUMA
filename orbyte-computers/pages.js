@@ -1,5 +1,5 @@
 /* Departments, product, combos, repairs and the small pages. */
-import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, useTitle, Icon, Field, Qty, cx, toast, attempt, canBuy, tied } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, useTitle, Icon, Field, Qty, Swipe, cx, toast, attempt, canBuy, tied } from '../shop-core/ui.js';
 import { isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly } from '../shop-core/store.js';
@@ -16,7 +16,7 @@ export function ShopPage({ cat }) {
   useTitle(`${c?.name || 'Price list'}, Orbyte Computers`);
   if (!c) return html`<main id="main" class="shop"><${PriceList} lead=${false}/></main>`;
   const all = onSale(s).filter(p => p.cat === c.id), list = find(s, { ...v, q: '' }, all), used = all.filter(p => p.sub === 'Used').length;
-  return html`<main id="main" class="shop"><section class="list solo"><header class="l-h"><div><h1>${tied(c.name)}</h1><p class="l-d">${plural(all.length, 'line')}${used ? `, ${used} of them used and tested` : ''}</p></div><nav class="other" aria-label="Departments">${s.categories.map(x => html`<a key=${x.id} href=${`#/shop/${x.id}`} aria-current=${x.id === c.id ? 'page' : undefined}>${x.short || x.name}</a>`)}</nav></header>
+  return html`<main id="main" class="shop"><section class="list solo"><header class="l-h"><div><h1>${tied(c.name)}</h1><p class="l-d">${plural(all.length, 'line')}${used ? `, ${used} of them used and tested` : ''}</p></div><${Swipe} as="nav" class="other" aria-label="Departments">${s.categories.map(x => html`<a key=${x.id} href=${`#/shop/${x.id}`} aria-current=${x.id === c.id ? 'page' : undefined}>${x.short || x.name}</a>`)}<//></header>
     <div class="l-t"><div class="tools-l">${used > 0 && used < all.length && html`<div class="seg" role="group" aria-label="Condition">${[['', 'All'], ['New', 'New'], ['Used', 'Used']].map(([k, t]) => html`<button type="button" key=${t} aria-pressed=${v.sub === k ? 'true' : 'false'} onClick=${() => look({ sub: k })}>${t}</button>`)}</div>`}
       <label class="tick"><input type="checkbox" checked=${v.stock} onChange=${e => look({ stock: e.target.checked })}/>In stock</label><label class="tick"><input type="checkbox" checked=${v.sale} onChange=${e => look({ sale: e.target.checked })}/>On offer</label>
       <label class="pick-s"><span class="sr">Order</span><select onChange=${e => look({ sort: e.target.value })}>${[['popular', 'Best sellers first'], ['low', 'Cheapest first'], ['high', 'Dearest first']].map(([k, t]) => html`<option key=${k} value=${k} selected=${v.sort === k}>${t}</option>`)}</select><${Icon} name="down" size=${16}/></label></div></div>

@@ -1,5 +1,5 @@
 /* Catalogue, product, compare, saved, offers, repairs and the small pages. */
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Dialog, Field, Qty, Switch, cx, go, toast, attempt, canBuy, tied } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Dialog, Field, Qty, Swipe, Switch, cx, go, toast, attempt, canBuy, tied } from '../shop-core/ui.js';
 import { offer, bundleOffer, isLive, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { filter, sort, count, SORTS, nextDelivery, span, PLANS, instalment } from '../shop-core/catalogue.js';
@@ -35,8 +35,8 @@ export function ShopPage({ route }) {
   const panel = html`<${Filters} base=${base} f=${f} set=${set} s=${s}/>`;
   const star = f.q || f.sub ? out.find(p => !p.photo) : !cat && [...all].sort((a, b) => b.pop - a.pop).find(p => !p.photo && p.cat === 'desktops');
   return html`<main id="main" class="shop"><${Band} title=${title} img=${star?.img || cat?.img} text=${!cat && !f.q ? 'Every price and stock number here comes straight from the back office.' : ''}>
-      ${cat ? subs.length > 1 && html`<div class="tabs" role="group" aria-label="Type"><button type="button" aria-pressed=${f.sub ? 'false' : 'true'} onClick=${() => set({ sub: '', ...clear })}>All</button>${subs.map(([x]) => html`<button type="button" key=${x} aria-pressed=${f.sub === x ? 'true' : 'false'} onClick=${() => set({ sub: x, ...clear })}>${x}</button>`)}</div>`
-      : html`<nav class="tabs" aria-label="Departments">${s.categories.map(c => html`<a key=${c.id} href=${`#/shop/${c.id}`}>${tied(c.name)}</a>`)}</nav>`}<//>
+      ${cat ? subs.length > 1 && html`<${Swipe} class="tabs" role="group" aria-label="Type"><button type="button" aria-pressed=${f.sub ? 'false' : 'true'} onClick=${() => set({ sub: '', ...clear })}>All</button>${subs.map(([x]) => html`<button type="button" key=${x} aria-pressed=${f.sub === x ? 'true' : 'false'} onClick=${() => set({ sub: x, ...clear })}>${x}</button>`)}<//>`
+      : html`<${Swipe} as="nav" class="tabs" aria-label="Departments">${s.categories.map(c => html`<a key=${c.id} href=${`#/shop/${c.id}`}>${tied(c.name)}</a>`)}<//>`}<//>
     <div class="cat"><aside class="side" aria-label="Filters">${panel}</aside><section aria-label="Products"><div class="bar"><p aria-live="polite"><b>${plural(out.length, 'product')}</b></p><button type="button" class="btn small fbtn" onClick=${() => setSheet(true)}><${Icon} name="filter" size=${18}/>Filters${chips.length ? ` (${chips.length})` : ''}</button>
         <label class="sortby"><span>Sort by</span><select aria-label="Sort by" value=${how} onChange=${e => set({ sort: e.target.value })}>${Object.entries(SORTS).map(([k, v]) => html`<option key=${k} value=${k} selected=${k === how}>${v}</option>`)}</select></label>
         <div class="views" role="group" aria-label="View"><button type="button" class="iconbtn" aria-label="Grid" aria-pressed=${rows ? 'false' : 'true'} onClick=${() => set({ rows: false })}><${Icon} name="grid"/></button><button type="button" class="iconbtn" aria-label="List" aria-pressed=${rows ? 'true' : 'false'} onClick=${() => set({ rows: true })}><${Icon} name="rows"/></button></div></div>

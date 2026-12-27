@@ -20,7 +20,7 @@ h1, h2 { font-weight: 300; } h3 { font-weight: 500; letter-spacing: 0; line-heig
 b, strong { font-weight: 600; } em { font-style: normal; }
 .btn { border-width: 1.5px; border-radius: 99px; padding: 10px 26px; } .btn.main:hover { background: color-mix(in oklab, var(--main) 86%, var(--ink)); }
 main img { filter: var(--photo); } section h2 { font-size: clamp(36px, 4.7vw, 72px); }
-.price { white-space: nowrap; font-variant-numeric: lining-nums; } .price s { color: var(--soft); font-size: .84em; } .price small { color: var(--soft); font-size: .84em; }
+.price { white-space: nowrap; font-variant-numeric: lining-nums; } .buy .price { white-space: normal; } .price s { color: var(--soft); font-size: .84em; } .price small { color: var(--soft); font-size: .84em; }
 .save { color: var(--good); font-weight: 600; } .st { white-space: nowrap; } .st.low, .st.out { color: var(--warn); font-weight: 600; }
 .heart.on { color: #D8315B; } [data-light=night] .heart.on { color: #FF86A2; }
 .say { position: relative; display: inline-block; } .say > span { display: inline-flex; align-items: baseline; gap: .12em; border-bottom: .045em solid currentColor; padding-bottom: .02em; } .say .ic { width: .5em; height: .5em; align-self: center; }
@@ -176,7 +176,7 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; hei
   .hero { height: max(620px, min(100svh - 48px, var(--sw) * .5625)); } .sunbar { bottom: 14px; } .sunbar output b { font-size: 25px; } .facts { gap: 2px 28px; font-size: 17px; }
   .laptops .wall, .near .wall, .white .wall { flex-wrap: nowrap; gap: 8px; padding: 0 var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--pad); scrollbar-width: none; } .laptops .wall::after, .near .wall::after, .white .wall::after { display: none; } :is(.laptops, .near, .white) .tile { flex: none; width: calc(var(--ar) * 250px); min-width: 218px; max-width: 84vw; scroll-snap-align: start; } :is(.laptops, .near, .white) .tile .pic { height: 250px; aspect-ratio: auto; }
   .shop .wall, .coll .wall { --h: 210px !important; gap: 34px 8px; } .shop .tile, .coll .tile { min-width: 160px; } .buy { gap: 6px 12px; } .add { margin-left: 0; }
-  .slices { --H: 460px; gap: 4px; } .slice.on { flex-grow: 5; } .set { grid-template-columns: minmax(0, 1fr); } .set .sum { justify-content: space-between; } .sum p { text-align: left; }
+  .slices { --H: 460px; gap: 4px; } .slice.on { flex-grow: 5; } .set { grid-template-columns: minmax(0, 1fr); } .set .sum { flex-wrap: wrap; justify-content: space-between; gap: 14px 16px; } .set .sum .btn { padding-inline: 22px; white-space: nowrap; } .sum p { text-align: left; }
   .one { grid-template-columns: minmax(0, 1fr); gap: 28px; } .pcs { height: 400px; } .wallside .pcs { height: 100%; }
   .white > header, .coll > header { grid-template-columns: minmax(0, 1fr); padding: 0; } .white > header > div, .coll > header > div { padding: 0 var(--pad); }
   .work img { height: 360px; } .work > div { position: relative; right: auto; bottom: auto; width: auto; margin: -40px var(--pad) 0; } .care { grid-template-columns: minmax(0, 1fr); padding: 80px 0 0; } .care > div { padding: 0 var(--pad); } .care > img { height: 320px; }
@@ -188,6 +188,6 @@ input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; hei
   .also { gap: 10px 22px; } .also > p { margin-left: 0; }
 }
 @media (max-width: 389px) { .total { column-gap: 10px; padding-inline: 14px; } .total > div { gap: 8px; } .total p b { font-size: 20px; } .total p span { font-size: 14px; } .total .btn.main { padding-inline: 14px; } .total .btn:not(.main) { width: 44px; min-height: 44px; height: 44px; } }
-@media (max-width: 359px) { .sv-l { display: none; } }
+@media (max-width: 359px) { .srch input { font-size: 17px; } .sv-l, .mn-c span { display: none; } .mn-c a { grid-template-columns: 104px minmax(0, 1fr); } .buyrow { flex-wrap: wrap; justify-content: space-between; } .buyrow .btn { order: 1; flex: 1 1 100%; } }
 @container (max-width: 360px) { .q li small, .res .all { display: none; } .res p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } }
 @media print { .top, .foot { display: none; } }

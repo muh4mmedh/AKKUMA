@@ -1,6 +1,6 @@
 /* The front page. Everything stands on arcs: the wheel at the top, the department discs, the turning bundle table. */
 import { waysOf } from '../shop-core/store.js';
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, cx, go, calm, toast, tied } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Swipe, cx, go, calm, toast, tied } from '../shop-core/ui.js';
 import { offer, bundleOffer, isLive, sum } from '../shop-core/pricing.js';
 import { onSale, inCategory } from '../shop-core/shop.js';
 import { openState, hoursLines, num, plural } from '../shop-core/format.js';
@@ -98,7 +98,7 @@ function Together() {
   const [at, setAt] = useState(0), i = Math.min(at, list.length - 1); if (!list.length) return null;
   const { b, o } = list[i], short = o.items.some(x => x.p.stock < x.qty && !x.p.toOrder);
   const add = () => { shop.cart.addAll(b.items.map(x => ({ id: x.id, qty: x.qty }))); toast(`Added the ${b.name}`, { action: 'Open cart', onAction: () => bus.cart() }); };
-  return html`<section class="together" aria-labelledby="tog-h"><header><h2 id="tog-h">Cheaper together</h2><div class="tabs" role="group" aria-label="Choose a set">${list.map((x, k) => html`<button type="button" key=${x.b.id} aria-pressed=${k === i ? 'true' : 'false'} onClick=${() => setAt(k)}>${x.b.name}</button>`)}</div></header>
+  return html`<section class="together" aria-labelledby="tog-h"><header><h2 id="tog-h">Cheaper together</h2><${Swipe} class="tabs" role="group" aria-label="Choose a set">${list.map((x, k) => html`<button type="button" key=${x.b.id} aria-pressed=${k === i ? 'true' : 'false'} onClick=${() => setAt(k)}>${x.b.name}</button>`)}<//></header>
     <div class="table"><div class="disc"/><div class="rim" style=${`--turn:${-i}`}>${list.map((x, k) => html`<div class="grp" key=${x.b.id} style=${`--b:${k}`} aria-hidden=${k === i ? undefined : 'true'}>${x.o.items.map((it, j) => html`<a class=${cx('it', it.p.photo && 'photo')} key=${it.id} href=${`#/p/${it.id}`} data-p=${it.id} tabindex=${k === i ? 0 : -1} aria-label=${it.p.name} style=${`--a:${j - (x.o.items.length - 1) / 2};--n:${x.o.items.length};--h:${SIZE[it.id] || .46}`}><img data-morph src=${shop.src(it.p.img, '@s')} alt="" loading="lazy" decoding="async"/></a>`)}</div>`)}</div></div>
     <div class="deal-t" aria-live="polite"><p>${o.items.map((x, k) => html`${k ? k === o.items.length - 1 ? ' and ' : ', ' : ''}<b>${tied(x.p.name)}</b>`)}</p><div><${Rs} n=${o.price}/><span class="sv">You save Rs\u00a0${num(o.saving)}</span></div><button type="button" class="btn main" disabled=${short} onClick=${add}>${short ? 'Sold out for now' : 'Add the set'}</button></div></section>`;
 }

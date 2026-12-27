@@ -33,7 +33,7 @@ export function toggleCompare(p) {
 export const Rs = ({ n }) => html`<b class="rs"><sup>Rs</sup>${num(n)}</b>`;
 export function Price({ p, extra = 0 }) {
   const o = shop.offer(p);
-  return html`<span class=${cx('price', o.saving > 0 && 'cut')}><${Rs} n=${o.price + extra}/>${o.saving > 0 && html` <s><span class="sr">Normal price </span>Rs\u00a0${num(p.price + extra)}</s>`}</span>`;
+  return html`<span class=${cx('price', o.saving > 0 && 'cut', o.price + extra >= 1e6 && 'long')}><${Rs} n=${o.price + extra}/>${o.saving > 0 && html` <s><span class="sr">Normal price </span>Rs\u00a0${num(p.price + extra)}</s>`}</span>`;
 }
 export const Stock = ({ p }) => html`<span class=${cx('st', stockClass(p))}><i/>${stockText(p)}</span>`;
 /* Digits that keep their width, for the countdown. */

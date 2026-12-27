@@ -152,6 +152,20 @@ export function Field({ label, hint, error, children, class: c }) {
   const id = useRef(`f${++fieldId}`).current;
   return html`<div class=${cx('field', error && 'bad', c)}><label for=${id}>${label}</label>${children({ id, 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': error || hint ? id + 'h' : undefined })}${(error || hint) && html`<p id=${id + 'h'} class="hint">${error || hint}</p>`}</div>`;
 }
+/* A row that may be wider than the screen: it fades out where there is more of it, and brings the chosen item into view. */
+export function Swipe({ as = 'div', class: c, children, ...rest }) {
+  const box = useRef(), eye = useRef(), seen = useRef({});
+  useEffect(() => () => eye.current?.disconnect(), []);
+  useEffect(() => {
+    const el = box.current, first = el.firstElementChild, last = el.lastElementChild, on = el.querySelector('[aria-pressed=true],[aria-current=page]'), was = seen.current; seen.current = { first, last, on };
+    if (first && (first !== was.first || last !== was.last)) {
+      eye.current?.disconnect(); eye.current = new IntersectionObserver(l => l.forEach(x => { if (x.target === first) el.classList.toggle('more-start', x.intersectionRatio < 1); if (x.target === last) el.classList.toggle('more-end', x.intersectionRatio < 1); }), { root: el, rootMargin: '1px', threshold: 1 });
+      eye.current.observe(first); eye.current.observe(last);
+    }
+    if (on && on !== was.on && el.scrollWidth > el.clientWidth) { const a = on.getBoundingClientRect(), b = el.getBoundingClientRect(); el.scrollTo({ left: el.scrollLeft + a.left - b.left - (b.width - a.width) / 2, behavior: was.on && !calm() ? 'smooth' : 'auto' }); }
+  });
+  return html`<${as} ref=${box} class=${cx('swipe', c)} ...${rest}>${children}<//>`;
+}
 export const Switch = ({ on, onChange, label, disabled, small }) => html`<button type="button" class=${cx('switch', small && 'small')} role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${label} disabled=${disabled} onClick=${() => onChange(!on)}><i/></button>`;
 
 export const stockText = p => p.service ? '' : p.toOrder && p.stock <= 0 ? 'Order in, 3 to 5 days' : p.stock <= 0 ? 'Sold out' : p.stock <= 3 ? `Only ${p.stock} left` : 'In stock';
