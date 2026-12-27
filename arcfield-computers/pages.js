@@ -1,5 +1,5 @@
 /* Catalogue, product, compare, saved, offers, repairs and the small pages. */
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Dialog, Field, Qty, Swipe, Switch, cx, go, toast, attempt, canBuy, tied } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Dialog, Field, Qty, Swipe, Switch, cx, go, toast, attempt, useMistakes, canBuy, tied } from '../shop-core/ui.js';
 import { offer, bundleOffer, isLive, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { filter, sort, count, SORTS, nextDelivery, span, PLANS, instalment } from '../shop-core/catalogue.js';
@@ -101,9 +101,9 @@ export function CollectionPage({ id }) {
 /* ---------- repairs ---------- */
 const JOBS = [['Laptop screen', 'from Rs\u00a018,500', 'Most sizes in stock, done the same day'], ['Laptop battery', 'from Rs\u00a014,000', 'Tested before and after'], ['Slow computer', 'Rs\u00a04,500', 'Clean-up, updates and a health check'], ['Dust and new thermal paste', 'Rs\u00a03,500', 'For loud, hot laptops and PCs'], ['Faster SSD or more memory', 'fitting Rs\u00a01,500', 'Everything on your drive moves across'], ['Data recovery', 'free check', 'You pay only if we get your files back']];
 export function RepairsPage() {
-  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), [err, setErr] = useState({}), [done, setDone] = useState(null), form = useRef(); useTitle('Repairs, Arcfield Computers');
-  const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); setErr(x => ({ ...x, [k]: null })); };
-  const send = e => { e.preventDefault(); const r = attempt(() => shop.store.act('bookRepair', f), p => { setErr({ [p.field]: p.message }); requestAnimationFrame(() => form.current.querySelector('[aria-invalid]')?.focus()); }); if (r) setDone(r.no); };
+  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), { err, wrong, fixed } = useMistakes(), [done, setDone] = useState(null), form = useRef(); useTitle('Repairs, Arcfield Computers');
+  const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); fixed(k); };
+  const send = e => { e.preventDefault(); const r = attempt(() => shop.store.act('bookRepair', f), wrong(form.current)); if (r) setDone(r.no); };
   return html`<main id="main" class="repairs"><${Band} title="Repairs" text="Bring it in, or book first and skip the queue. We tell you the price before we start."><a class="btn" href="#/track">Where is my repair?</a><//>
     <div class="rgrid"><section><h2>What it usually costs</h2><ul class="jobs">${JOBS.map(([a, b, c]) => html`<li key=${a}><b>${a}</b><em>${b}</em><span>${c}</span></li>`)}</ul></section>
       <section class="book">${done ? html`<div role="status"><h2>Booked. Your number is ${done}</h2><p>Bring it to either shop and give us that number. You can follow the repair online.</p><a class="btn main" href=${`#/track?no=${done}`}>Follow ${done}</a></div>`

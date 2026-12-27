@@ -137,6 +137,20 @@ export function Toasts() {
   });
   return html`<div class="toasts" ref=${ref} popover="manual" role="status" aria-live="polite">${toasts.list.map(t => html`<div class=${cx('toast', t.bad && 'bad')} key=${t.id}><span>${t.text}</span>${t.action && html`<button type="button" onClick=${() => { t.onAction(); toasts.list = toasts.list.filter(x => x !== t); tell(); }}>${t.action}</button>`}</div>`)}</div>`;
 }
+/* What is wrong in a form.
+   `wrong(form)` takes a refusal from the store: each box shows its own mistake and the person lands on the first one. What no box can show is said in a message.
+   `fixed('name')` takes back what was said about the boxes being changed; `fixed()` takes back everything. */
+export function useMistakes() {
+  const [err, setErr] = useState({});
+  return {
+    err,
+    wrong: form => p => {
+      setErr(p.fields);
+      requestAnimationFrame(() => { const at = form?.querySelector('[aria-invalid=true],.formerr'); if (at) at.focus(); else toast(p.message, { bad: true }); });
+    },
+    fixed: (...boxes) => setErr(({ form, ...rest }) => { if (!boxes.length) return {}; for (const b of boxes) delete rest[b]; return rest; }),
+  };
+}
 /* Run an action and show the reason if it is refused. */
 export function attempt(fn, onError) { try { return fn(); } catch (e) { if (e.name !== 'Problem') throw e; if (onError) onError(e); else toast(e.message, { bad: true }); return null; } }
 
@@ -150,7 +164,7 @@ export function Qty({ value, onChange, min = 1, max = 99, label = 'Quantity' }) 
 let fieldId = 0;
 export function Field({ label, hint, error, children, class: c }) {
   const id = useRef(`f${++fieldId}`).current;
-  return html`<div class=${cx('field', error && 'bad', c)}><label for=${id}>${label}</label>${children({ id, 'aria-invalid': error ? 'true' : undefined, 'aria-describedby': error || hint ? id + 'h' : undefined })}${(error || hint) && html`<p id=${id + 'h'} class="hint">${error || hint}</p>`}</div>`;
+  return html`<div class=${cx('field', error && 'bad', c)}><label for=${id}>${label}</label>${children({ id, 'aria-invalid': error ? 'true' : 'false', 'aria-describedby': error || hint ? id + 'h' : undefined })}${(error || hint) && html`<p id=${id + 'h'} class="hint">${error || hint}</p>`}</div>`;
 }
 /* A row that may be wider than the screen: it fades out where there is more of it, and brings the chosen item into view. */
 export function Swipe({ as = 'div', class: c, children, ...rest }) {
@@ -166,6 +180,17 @@ export function Swipe({ as = 'div', class: c, children, ...rest }) {
   });
   return html`<${as} ref=${box} class=${cx('swipe', c)} ...${rest}>${children}<//>`;
 }
+/* Coming by keyboard to something half out of a sideways row brings all of it into view. The browser itself only does that when nothing of it shows. */
+let byKeys = false;
+addEventListener('pointerdown', () => { byKeys = false; }, true); addEventListener('keydown', () => { byKeys = true; }, true);
+addEventListener('focusin', ({ target: t }) => {
+  let row = byKeys ? t.parentElement : null; while (row && !(row.scrollWidth > row.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(row).overflowX))) row = row.parentElement;
+  if (!row || row === document.documentElement) return;
+  const item = [...row.children].find(c => c.contains(t)), a = (item.offsetWidth < row.clientWidth ? item : t).getBoundingClientRect(), b = row.getBoundingClientRect(), css = getComputedStyle(row), pad = parseFloat(css.scrollPaddingLeft) || 16;
+  if (a.left >= b.left && a.right <= b.right) return;
+  const start = a.left - b.left - pad, end = a.right - b.right + pad;
+  row.scrollTo({ left: row.scrollLeft + (css.scrollSnapType !== 'none' || a.left < b.left ? start : Math.min(start, end)), behavior: calm() ? 'auto' : 'smooth' });
+});
 export const Switch = ({ on, onChange, label, disabled, small }) => html`<button type="button" class=${cx('switch', small && 'small')} role="switch" aria-checked=${on ? 'true' : 'false'} aria-label=${label} disabled=${disabled} onClick=${() => onChange(!on)}><i/></button>`;
 
 export const stockText = p => p.service ? '' : p.toOrder && p.stock <= 0 ? 'Order in, 3 to 5 days' : p.stock <= 0 ? 'Sold out' : p.stock <= 3 ? `Only ${p.stock} left` : 'In stock';

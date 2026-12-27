@@ -1,5 +1,5 @@
 /* Catalogue, product, saved, care, business and the small pages. */
-import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Field, Qty, Switch, cx, go, toast, attempt, canBuy, hush, tied } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useEvery, useTitle, Icon, Field, Qty, Switch, cx, go, toast, attempt, useMistakes, canBuy, hush, tied } from '../shop-core/ui.js';
 import { bundleOffer, isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly } from '../shop-core/store.js';
@@ -76,9 +76,9 @@ export function WarrantyCheck() {
 }
 const JOBS = [['Laptop screen', 'from LKR\u00a018,500', 'Most sizes the same day'], ['Laptop battery', 'from LKR\u00a014,000', 'Tested before and after'], ['Clean-up and new thermal paste', 'LKR\u00a04,500', 'For loud or hot computers'], ['More storage or memory', 'fitting LKR\u00a01,500', 'Your files move across'], ['Getting files back', 'free check', 'You pay only if it works']];
 export function CarePage() {
-  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), [err, setErr] = useState({}), [done, setDone] = useState(null), form = useRef(); useTitle('Care and repairs, Lumora Computers');
-  const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); setErr(x => ({ ...x, [k]: null })); };
-  const send = e => { e.preventDefault(); hush(); const r = attempt(() => shop.store.act('bookRepair', f), p => { setErr({ [p.field]: p.message }); requestAnimationFrame(() => form.current.querySelector('[aria-invalid]')?.focus()); }); if (r) setDone(r.no); };
+  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), { err, wrong, fixed } = useMistakes(), [done, setDone] = useState(null), form = useRef(); useTitle('Care and repairs, Lumora Computers');
+  const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); fixed(k); };
+  const send = e => { e.preventDefault(); hush(); const r = attempt(() => shop.store.act('bookRepair', f), wrong(form.current)); if (r) setDone(r.no); };
   return html`<main id="main" class="carep"><header><img src=${shop.src('bench')} alt="Hands fitting memory into a computer on a workbench" fetchpriority="high" width="1800" height="1200"/><div><h1>Care and repairs</h1><p>We look first, tell you the price, and start only when you say yes.</p><a class="btn" href="#/track">Track a repair</a></div></header>
     <div class="cgrid"><section><h2>Is it still under warranty?</h2><${WarrantyCheck}/></section>
       <section>${done ? html`<div role="status"><h2>Booked, your number is ${done}</h2><p>Bring it to either shop and give us that number. You can follow the repair online.</p><a class="btn main" href=${`#/track?no=${done}`}>Follow ${done}</a></div>`

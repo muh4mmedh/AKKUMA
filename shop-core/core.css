@@ -10,7 +10,7 @@
     --r: 10px; --r-lg: 18px; --pad: clamp(16px, 4vw, 56px); --max: 1320px; --ring: var(--ink);
   }
   *, *::before, *::after { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: calc(var(--bar, 0px) + 16px) 0 104px; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding: calc(var(--bar, 0px) + 16px) 0 var(--foot, 104px); }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
   h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
   ul, ol { list-style: none; } fieldset { border: 0; min-width: 0; }
@@ -38,7 +38,7 @@
   .switch.small { width: 36px; height: 22px; } .switch.small i { width: 16px; height: 16px; } .switch.small[aria-checked=true] i { transform: translateX(14px); }
 
   /* forms */
-  .field { display: grid; gap: 6px; margin-top: 18px; } .field label { font-weight: 600; font-size: 16px; }
+  .field { display: grid; gap: 6px; margin-top: 18px; } .field :is(input, select, textarea), .picker input { scroll-margin-top: 44px; } html:has(textarea:focus) { scroll-padding-top: calc(var(--bar, 0px) + 52px); } .field label { font-weight: 600; font-size: 16px; }
   .field input, .field select, .field textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid color-mix(in oklab, var(--ink) 48%, var(--paper)); border-radius: var(--r); background: var(--paper); font-size: 17px; }
   :root { --arrow: linear-gradient(45deg, transparent 44%, currentColor 44% 58%, transparent 58%) right 22px center / 8px 8px no-repeat, linear-gradient(-45deg, transparent 44%, currentColor 44% 58%, transparent 58%) right 15px center / 8px 8px no-repeat; }
   .field select { appearance: none; padding-right: 42px; text-overflow: ellipsis; background: var(--arrow), var(--paper); } .field textarea { min-height: 84px; resize: vertical; }

@@ -1,5 +1,5 @@
 /* Cart, checkout, demo payment, order page and tracking. Each shop gives these their own look through CSS. */
-import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useSub, useTitle, useEvery, calm, tied } from './ui.js';
+import { html, useState, useEffect, useRef, Icon, Qty, Field, cx, go, toast, hush, attempt, useMistakes, useSub, useTitle, useEvery, calm, tied } from './ui.js';
 import { sum, deliveryFee, freeFor, vatInside, almostBundles } from './pricing.js';
 import { waysOf, monthly, due, ORDER_STEPS, REPAIR_STEPS, PAY } from './store.js';
 import { PLANS, instalment } from './catalogue.js';
@@ -86,9 +86,9 @@ let pending = null;                      // the order waiting for the payment st
 export function CheckoutPage({ shop }) {
   useSub(shop.cart); const s = useSub(shop.store), { cfg, money } = shop, st = s.settings;
   const [f, setF] = useState(() => ({ name: '', phone: '', email: '', address: '', district: 'Colombo', method: 'courier', store: 0, note: '', pay: 'card', ...shop.me.get() }));
-  const [err, setErr] = useState({}), form = useRef();
+  const { err, wrong, fixed } = useMistakes(), form = useRef();
   useTitle(`Checkout, ${cfg.name}`);
-  const set = k => e => { const v = e?.target ? e.target.value : e; setF(x => ({ ...x, [k]: v })); setErr(x => ({ ...x, [k]: null, form: null })); };
+  const set = k => e => { const v = e?.target ? e.target.value : e; setF(x => ({ ...x, [k]: v })); fixed(k); };
   const quote = shop.quote(), delivery = f.method === 'pickup' ? { method: 'pickup', store: f.store } : { method: 'courier', district: f.district, address: f.address };
   const fee = deliveryFee(quote.subtotal, delivery, st), total = quote.subtotal + fee, vat = vatInside(total, st.vat), codOff = total > st.codLimit, ways = waysOf(st), can = w => ways.includes(w) && !(w === 'cod' && codOff);
   useEffect(() => { if (!can(f.pay)) setF(x => ({ ...x, pay: ways.find(can) || ways[0] })); }, [codOff, ways.join()]);
@@ -98,25 +98,16 @@ export function CheckoutPage({ shop }) {
   const submit = e => {
     e.preventDefault();
     const order = { lines: shop.cart.get(), customer: { name: f.name, phone: f.phone, email: f.email, note: f.note }, delivery, pay: { method: f.pay } };
-    const look = () => requestAnimationFrame(() => (form.current.querySelector('[aria-invalid]') || form.current.querySelector('.formerr'))?.focus());
-    const bad = p => { setErr({ [p.field || 'form']: p.message }); look(); };
-    const all = {}, trial = structuredClone(order);               // ask the shop's own rules, field by field, so every mistake shows at once
-    for (let p = true; p;) {
-      p = null; attempt(() => shop.store.tryOut('placeOrder', trial), x => { p = x; });
-      if (!p) break;
-      all[p.field || 'form'] = p.message; if (!(p.field in SAMPLE)) break;
-      (p.field === 'address' ? trial.delivery : trial.customer)[p.field] = SAMPLE[p.field];
-    }
-    if (Object.keys(all).length) { setErr(all); look(); return; }
+    if (!attempt(() => shop.store.tryOut('placeOrder', order), wrong(form.current))) return;      // nobody pays for an order the shop cannot take
     const { note, ...keep } = f; shop.me.set(keep);
     if (f.pay === 'card' || f.pay === 'split') { pending = { order, total }; go('pay'); return; }
-    finish(shop, order, bad);
+    finish(shop, order, wrong(form.current));
   };
   const input = (k, props) => a => html`<input ...${a} ...${props} name=${k} value=${f[k]} onInput=${set(k)}/>`;
 
   return html`<main id="main" class="co"><h1>Checkout</h1>
     <form ref=${form} onSubmit=${submit} novalidate>
-      <button type="button" class="textbtn fill" onClick=${() => { setF(x => ({ ...x, ...SAMPLE })); setErr({}); }}>Fill in sample details</button>
+      <button type="button" class="textbtn fill" onClick=${() => { setF(x => ({ ...x, ...SAMPLE })); fixed(); }}>Fill in sample details</button>
       <fieldset><legend>Your details</legend><div class="two">
         <${Field} label="Name" error=${err.name}>${input('name', { autocomplete: 'name', required: true })}<//>
         <${Field} label="Phone" error=${err.phone} hint="We send delivery updates here">${input('phone', { type: 'tel', autocomplete: 'tel', inputmode: 'tel', required: true })}<//></div>

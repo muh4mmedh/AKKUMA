@@ -5,8 +5,16 @@ import { priceCart, offer, sum, vatInside, deliveryFee } from './pricing.js';
 import { seed } from './seed.js';
 import { dayStart } from './format.js';
 
-export class Problem extends Error { constructor(message, field) { super(message); this.name = 'Problem'; this.field = field; } }
+/* Why something could not be done. `fields` has the message for each box of the form; what belongs to no box is under `form`. */
+export class Problem extends Error { constructor(message, field, fields = { [field || 'form']: message }) { super(message); Object.assign(this, { name: 'Problem', field, fields }); } }
 const need = (ok, message, field) => { if (!ok) throw new Problem(message, field); };
+/* The boxes of one form, in the order they stand on the page, so that every mistake is told at once. */
+function check(...boxes) {
+  const bad = boxes.filter(([ok]) => !ok), fields = {}; if (!bad.length) return;
+  for (const [, message, field = 'form'] of bad) fields[field] ??= message;
+  throw new Problem(bad[0][1], bad[0][2], fields);
+}
+const phoneBox = phone => [/^(\+?94|0)\d{9}$/.test((phone || '').replace(/[\s-]/g, '')), 'Enter a Sri Lankan phone number, for example 077 123 4567.', 'phone'];
 
 export const RIGHTS = [
   ['sell', 'Sell at the counter (POS)', 'Sales'],
@@ -67,30 +75,33 @@ export const freeze = lines => lines.map(l => ({
   list: l.list, amount: l.amount, cost: (l.p.cost || 0) + Math.round((l.extra || 0) * .82), offers: l.tags.map(t => t.name), by: l.tags.map(t => t.id), back: 0,
 }));
 
-function checkStock(s, lines) {
+/* What stops these lines from being sold, if anything. */
+function shortOf(s, lines) {
   const want = {};
   for (const l of lines) want[l.id] = (want[l.id] || 0) + l.qty;
   for (const [id, qty] of Object.entries(want)) {
     const p = s.products[id];
-    if (p.service || p.toOrder) continue;
-    need(p.stock >= qty, p.stock > 0 ? `Only ${p.stock} of ${p.name} left in stock.` : `${p.name} has just sold out.`);
+    if (!p.service && !p.toOrder && p.stock < qty) return p.stock > 0 ? `Only ${p.stock} of ${p.name} left in stock.` : `${p.name} has just sold out.`;
   }
+  return '';
 }
 
 /* ---------- actions ---------- */
 export const actions = {
   /* Checkout on the website. */
   placeOrder(s, { lines, customer, delivery, pay, at = Date.now() }) {
-    need(customer?.name?.trim(), 'Enter your name.', 'name');
-    need(/^(\+?94|0)\d{9}$/.test((customer.phone || '').replace(/[\s-]/g, '')), 'Enter a Sri Lankan phone number, for example 077 123 4567.', 'phone');
-    need(!customer.email || /^\S+@\S+\.\S+$/.test(customer.email), 'Check the email address.', 'email');
-    if (delivery.method === 'courier') need(delivery.address?.trim(), 'Enter the delivery address.', 'address');
     const quote = priceCart(lines, s, { now: at });
     need(quote.lines.length, 'Your cart is empty.');
-    checkStock(s, quote.lines);
-    const fee = deliveryFee(quote.subtotal, delivery, s.settings), total = quote.subtotal + fee;
-    need(waysOf(s.settings).includes(pay.method), 'Choose another way to pay.', 'pay');
-    if (pay.method === 'cod') need(total <= s.settings.codLimit, `Cash on delivery is for orders up to ${s.currency}\u00a0${s.settings.codLimit.toLocaleString('en-US')}.`, 'pay');
+    const fee = deliveryFee(quote.subtotal, delivery, s.settings), total = quote.subtotal + fee, short = shortOf(s, quote.lines);
+    check(
+      [customer?.name?.trim(), 'Enter your name.', 'name'],
+      phoneBox(customer?.phone),
+      [!customer?.email || /^\S+@\S+\.\S+$/.test(customer.email), 'Check the email address.', 'email'],
+      [delivery.method !== 'courier' || delivery.address?.trim(), 'Enter the delivery address.', 'address'],
+      [waysOf(s.settings).includes(pay.method), 'Choose another way to pay.', 'pay'],
+      [pay.method !== 'cod' || total <= s.settings.codLimit, `Cash on delivery is for orders up to ${s.currency}\u00a0${s.settings.codLimit.toLocaleString('en-US')}.`, 'pay'],
+      [!short, short],
+    );
     const paid = pay.method === 'card' || pay.method === 'split';
     const no = nextNo(s, 'order');
     const o = {
@@ -108,8 +119,7 @@ export const actions = {
   sell(s, { lines, customer = {}, pay, manual = null, tendered = 0, by, at = Date.now() }) {
     const quote = priceCart(lines, s, { now: at, manual });
     need(quote.lines.length, 'Add something to the sale first.');
-    checkStock(s, quote.lines);
-    const total = quote.total;
+    const total = quote.total, short = shortOf(s, quote.lines); need(!short, short);
     if (pay === 'cash') need(tendered >= total, 'The cash received is less than the total.', 'tendered');
     if (pay === 'account') need(customer.name?.trim(), 'Add the customer name to sell on account.', 'name');
     const no = nextNo(s, 'order');
@@ -178,9 +188,8 @@ export const actions = {
 
   /* Goods received note: stock goes up and the average cost is worked out again. */
   receive(s, { supplier, ref, lines, by, at = Date.now() }) {
-    need(supplier?.trim(), 'Choose a supplier.', 'supplier');
-    const ok = lines.filter(l => l.id && l.qty > 0); need(ok.length, 'Add at least one item with a quantity.');
-    for (const l of ok) { need(s.products[l.id], 'One of the products no longer exists.'); need(l.cost >= 0, 'Check the cost prices.'); }
+    const ok = lines.filter(l => l.id && l.qty > 0);
+    check([supplier?.trim(), 'Choose a supplier.', 'supplier'], [ok.length, 'Add at least one item with a quantity.'], [ok.every(l => s.products[l.id]), 'One of the products no longer exists.'], [ok.every(l => l.cost >= 0), 'Check the cost prices.']);
     const no = nextNo(s, 'grn');
     const kept = ok.map(l => {
       const p = s.products[l.id], on = Math.max(0, p.stock);
@@ -208,18 +217,21 @@ export const actions = {
 
   saveProduct(s, { id, by, at = Date.now(), ...patch }) {
     const old = id ? s.products[id] : null;
-    const p = { ...(old || {}), ...patch };
-    need(p.name?.trim(), 'Give the product a name.', 'name');
-    need(Number.isFinite(p.price) && p.price >= 0, 'Enter a price.', 'price');
-    need(s.categories.some(c => c.id === p.cat), 'Choose a category.', 'cat');
-    p.name = p.name.trim(); p.price = Math.round(p.price); p.sku = (p.sku || '').trim() || old?.sku || '';
-    need(!p.sku || !Object.values(s.products).some(x => x.id !== id && x.sku.toLowerCase() === p.sku.toLowerCase()), 'Another product already uses that item code.', 'sku');
+    const p = { ...(old || {}), ...patch }; p.sku = (p.sku || '').trim() || old?.sku || '';
+    check(
+      [p.name?.trim(), 'Give the product a name.', 'name'],
+      [Number.isFinite(p.price) && p.price >= 0, 'Enter a price.', 'price'],
+      [!(patch.stock < 0), 'Stock cannot be below zero.', 'stock'],
+      [s.categories.some(c => c.id === p.cat), 'Choose a category.', 'cat'],
+      [!p.sku || !Object.values(s.products).some(x => x.id !== id && x.sku.toLowerCase() === p.sku.toLowerCase()), 'Another product already uses that item code.', 'sku'],
+    );
+    p.name = p.name.trim(); p.price = Math.round(p.price);
     if (old) {
       const stock = patch.stock; p.stock = old.stock;
       if (old.price !== p.price) note(s, by, `Changed ${p.name} from ${s.currency}\u00a0${old.price.toLocaleString('en-US')} to ${s.currency}\u00a0${p.price.toLocaleString('en-US')}`, at);
       else note(s, by, `Edited ${p.name}`, at);
       s.products[id] = p;
-      if (Number.isInteger(stock) && stock !== old.stock) { need(stock >= 0, 'Stock cannot be below zero.', 'stock'); move(s, id, stock - old.stock, 'adjust', nextNo(s, 'adjust'), by, 'Stock count', at); }
+      if (Number.isInteger(stock) && stock !== old.stock) move(s, id, stock - old.stock, 'adjust', nextNo(s, 'adjust'), by, 'Stock count', at);
     } else {
       const base = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
       let key = base, n = 2; while (s.products[key]) key = `${base}-${n++}`;
@@ -271,7 +283,7 @@ export const actions = {
   },
 
   saveCollection(s, { id, name, blurb = '', ids = [], img, by }) {
-    need(name?.trim(), 'Give the collection a name.', 'name'); need(ids.length, 'Add at least one product.', 'ids');
+    check([ids.length, 'Add at least one product.', 'ids'], [name?.trim(), 'Give the collection a name.', 'name']);
     const old = s.collections.find(c => c.id === id);
     if (old) { Object.assign(old, { name: name.trim(), blurb, ids }, img !== undefined && { img }); note(s, by, `Edited the ${old.name} collection`); s.touched = true; return old; }
     const c = { id: `col-${Date.now().toString(36)}`, name: name.trim(), blurb, ids, img: img || '' }; s.collections.push(c); note(s, by, `Added the ${c.name} collection`); s.touched = true; return c;
@@ -284,13 +296,15 @@ export const actions = {
   },
 
   saveDiscount(s, { id, by, ...d }) {
-    need(d.name?.trim(), 'Give the discount a name.', 'name');
-    need(d.value > 0, 'Enter how much to take off.', 'value');
-    if (d.type === 'percent') need(d.value <= 90, 'Keep the discount at 90% or less.', 'value');
-    if (d.kind === 'product') need(d.ids?.length, 'Choose at least one product.', 'ids');
-    if (d.kind === 'collection') need(s.collections.some(c => c.id === d.collection), 'Choose a collection.', 'collection');
-    if (d.kind === 'bundle') need((d.items || []).reduce((n, i) => n + i.qty, 0) >= 2, 'A bundle needs at least two items.', 'items');
-    if (d.from && d.to) need(d.to > d.from, 'The end date must be after the start date.', 'to');
+    check(
+      [d.kind !== 'product' || d.ids?.length, 'Choose at least one product.', 'ids'],
+      [d.kind !== 'collection' || s.collections.some(c => c.id === d.collection), 'Choose a collection.', 'collection'],
+      [d.kind !== 'bundle' || (d.items || []).reduce((n, i) => n + i.qty, 0) >= 2, 'A bundle needs at least two items.', 'items'],
+      [d.value > 0, d.type !== 'price' ? 'Enter how much to take off.' : d.kind === 'bundle' ? 'Enter a price for the set.' : 'Enter the new price.', 'value'],
+      [d.type !== 'percent' || d.value <= 90, 'Keep the discount at 90% or less.', 'value'],
+      [d.name?.trim(), 'Give the discount a name.', 'name'],
+      [!d.from || !d.to || d.to > d.from, 'The end date must be after the start date.', 'to'],
+    );
     const old = s.discounts.find(x => x.id === id);
     if (old) { Object.assign(old, d, { name: d.name.trim() }); note(s, by, `Edited the ${old.name} discount`); s.touched = true; return old; }
     const n = { active: true, ...d, id: `d-${Date.now().toString(36)}${s.discounts.length}`, name: d.name.trim() }; s.discounts.unshift(n); note(s, by, `Added the ${n.name} discount`); s.touched = true; return n;
@@ -299,12 +313,15 @@ export const actions = {
   removeDiscount(s, { id, by }) { const d = s.discounts.find(d => d.id === id); s.discounts = s.discounts.filter(d => d.id !== id); note(s, by, `Deleted the ${d?.name} discount`); s.touched = true; return true; },
 
   addRepair(s, { customer, phone, item, fault, by, at = Date.now() }) {
-    need(customer?.trim(), 'Enter the customer name.', 'customer'); need(item?.trim(), 'Enter what they brought in.', 'item');
+    check([item?.trim(), 'Enter what they brought in.', 'item'], [customer?.trim(), 'Enter the customer name.', 'customer']);
     const r = { no: nextNo(s, 'repair'), at, customer: customer.trim(), phone: phone || '', item: item.trim(), fault: fault || '', step: 0, quote: 0, notes: [{ at, by, text: 'Booked in' }] };
     s.repairs.unshift(r); note(s, by, `Booked in ${r.no} for ${r.customer}`, at); s.touched = true; return r;
   },
   /* The same, from the website: any visitor may do it. */
-  bookRepair(s, x) { need(/^(\+?94|0)\d{9}$/.test((x.phone || '').replace(/[\s-]/g, '')), 'Enter a Sri Lankan phone number, for example 077 123 4567.', 'phone'); return actions.addRepair(s, { ...x, by: 'Website' }); },
+  bookRepair(s, x) {
+    check([x.item?.trim(), 'Tell us what you are bringing.', 'item'], [x.customer?.trim(), 'Enter your name.', 'customer'], phoneBox(x.phone));
+    return actions.addRepair(s, { ...x, by: 'Website' });
+  },
   updateRepair(s, { no, step, text, quote, by, at = Date.now() }) {
     const r = s.repairs.find(r => r.no === no); need(r, 'That repair no longer exists.');
     if (step !== undefined && step !== r.step) { r.step = step; r.notes.unshift({ at, by, text: text || REPAIR_STEPS[step] }); note(s, by, `${no}: ${REPAIR_STEPS[step].toLowerCase()}`, at); }
@@ -319,7 +336,7 @@ export const actions = {
     note(s, by, `${on ? 'Allowed' : 'Stopped'} ${r.name.toLowerCase()}s: ${RIGHTS.find(x => x[0] === right)[1].toLowerCase()}`); s.touched = true; return r;
   },
   saveUser(s, { id, name, role, active = true, by }) {
-    need(name?.trim(), 'Enter a name.', 'name'); need(s.roles[role], 'Choose a role.', 'role');
+    check([name?.trim(), 'Enter a name.', 'name'], [s.roles[role], 'Choose a role.', 'role']);
     const u = s.users.find(u => u.id === id);
     if (u) { need(!(u.role === 'owner' && (role !== 'owner' || !active) && s.users.filter(x => x.role === 'owner' && x.active).length === 1), 'Keep at least one owner.', 'role'); Object.assign(u, { name: name.trim(), role, active }); s.touched = true; return u; }
     const n = { id: `u-${Date.now().toString(36)}`, name: name.trim(), role, active: true }; s.users.push(n); note(s, by, `Added ${n.name} as ${s.roles[role].name.toLowerCase()}`); s.touched = true; return n;

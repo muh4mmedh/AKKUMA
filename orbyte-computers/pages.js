@@ -1,5 +1,5 @@
 /* Departments, product, combos, repairs and the small pages. */
-import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, useTitle, Icon, Field, Qty, Swipe, cx, toast, attempt, canBuy, tied } from '../shop-core/ui.js';
+import { html, useState, useEffect, useRef, useSub, useMedia, useEvery, useTitle, Icon, Field, Qty, Swipe, cx, toast, attempt, useMistakes, canBuy, tied } from '../shop-core/ui.js';
 import { isLive, offer, freeFor } from '../shop-core/pricing.js';
 import { onSale } from '../shop-core/shop.js';
 import { monthly } from '../shop-core/store.js';
@@ -62,9 +62,9 @@ export function CollectionPage({ id }) {
 
 /* ---------- repairs ---------- */
 export function RepairsPage() {
-  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), [err, setErr] = useState({}), [done, setDone] = useState(null), form = useRef(); useTitle('Repairs, Orbyte Computers');
-  const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); setErr(x => ({ ...x, [k]: null })); };
-  const send = e => { e.preventDefault(); const r = attempt(() => shop.store.act('bookRepair', f), p => { setErr({ [p.field]: p.message }); requestAnimationFrame(() => form.current.querySelector('[aria-invalid]')?.focus()); }); if (r) setDone(r.no); };
+  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), { err, wrong, fixed } = useMistakes(), [done, setDone] = useState(null), form = useRef(); useTitle('Repairs, Orbyte Computers');
+  const set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); fixed(k); };
+  const send = e => { e.preventDefault(); const r = attempt(() => shop.store.act('bookRepair', f), wrong(form.current)); if (r) setDone(r.no); };
   return html`<main id="main" class="repairs"><header class="rp-h"><img class="copy" src="assets/bench.webp" alt="" width="1700" height="1275" fetchpriority="high"/><div><h1>Repairs</h1><p>We look first and tell you the price before we touch anything.</p><a class="btn main" href="#/track">Where is my repair?</a></div></header>
     <div class="rgrid"><section><h2>What it costs</h2><table class="jobs" aria-label="Repair prices"><tbody>${JOBS.map(([a, b, c]) => html`<tr key=${a}><th scope="row">${a}<small>${c}</small></th><td>${b}</td></tr>`)}</tbody></table></section>
       <section class="book">${done ? html`<div role="status"><h2>Booked. Your number is ${done}</h2><p>Bring it to the counter and give us that number. You can follow the repair online.</p><a class="btn main" href=${`#/track?no=${done}`}>Follow ${done}</a></div>`

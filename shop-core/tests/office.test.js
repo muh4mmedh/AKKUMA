@@ -98,3 +98,46 @@ test('settings refuse numbers that make no sense', () => {
   const st = shop(); assert.throws(() => st.act('saveSettings', { vat: 80 }), e => e.field === 'vat'); assert.throws(() => st.act('saveSettings', { feeNear: -1 }), e => e.field === 'feeNear');
   assert.equal(st.act('saveSettings', { vat: 0, freeOver: 0 }).vat, 0);
 });
+
+/* What a form hears when the store refuses: the boxes to fix, in the order they stand on the page. */
+const refused = f => { try { f(); } catch (e) { if (e.name !== 'Problem') throw e; return e; } return assert.fail('it went through'); };
+const boxes = (name, payload) => Object.keys(refused(() => shop().act(name, payload)).fields);
+
+test('a form hears about every mistake at once, from the top of the page down', () => {
+  assert.deepEqual(boxes('placeOrder', { lines: [{ id: 'mouse', qty: 1 }], customer: { name: ' ', phone: '12', email: 'nope' }, delivery: { method: 'courier', address: '' }, pay: { method: 'barter' } }), ['name', 'phone', 'email', 'address', 'pay']);
+  assert.deepEqual(boxes('bookRepair', { item: '', customer: '', phone: '' }), ['item', 'customer', 'phone']);
+  assert.deepEqual(boxes('addRepair', { item: ' ', customer: '' }), ['item', 'customer']);
+  assert.deepEqual(boxes('saveProduct', { name: '', price: null, stock: -1, cat: 'none', sku: shop().get().products.air.sku }), ['name', 'price', 'stock', 'cat', 'sku']);
+  assert.deepEqual(boxes('saveDiscount', { name: '', kind: 'product', ids: [], type: 'percent', value: 0, from: 9, to: 5 }), ['ids', 'value', 'name', 'to']);
+  assert.deepEqual(boxes('saveDiscount', { name: '', kind: 'bundle', items: [], type: 'price', value: 0 }), ['items', 'value', 'name']);
+  assert.deepEqual(boxes('saveCollection', { name: '', ids: [] }), ['ids', 'name']);
+  assert.deepEqual(boxes('receive', { supplier: '', lines: [] }), ['supplier', 'form']);
+  assert.deepEqual(boxes('saveUser', { name: '', role: 'nobody' }), ['name', 'role']);
+});
+
+test('the first mistake is the one the short message names, and a box gets one message', () => {
+  const e = refused(() => shop().act('saveDiscount', { name: 'x', kind: 'product', ids: ['air'], type: 'percent', value: 95 }));
+  assert.equal(e.field, 'value'); assert.equal(e.message, 'Keep the discount at 90% or less.'); assert.deepEqual(e.fields, { value: e.message });
+});
+
+test('a refusal that belongs to no box is told apart from the boxes', () => {
+  const st = shop(); st.act('saveProduct', { id: 'air', stock: 1 });
+  const e = refused(() => st.act('placeOrder', { lines: [{ id: 'air', qty: 2 }], customer: { name: '', phone: '0771234567' }, delivery: { method: 'pickup' }, pay: { method: 'card' } }));
+  assert.deepEqual(e.fields, { name: 'Enter your name.', form: 'Only 1 of Air 14 left in stock.' });
+  st.signIn('c'); assert.deepEqual(Object.keys(refused(() => st.act('saveUser', { name: 'A', role: 'cashier' })).fields), ['form']);
+});
+
+test('the website speaks to the visitor, the back office speaks about the customer', () => {
+  const web = refused(() => shop().act('bookRepair', {})).fields, desk = refused(() => shop().act('addRepair', {})).fields;
+  assert.equal(web.customer, 'Enter your name.'); assert.equal(desk.customer, 'Enter the customer name.');
+  assert.match(web.item, /you/); assert.match(desk.item, /they/);
+});
+
+test('a discount asks for its number in the words of its kind', () => {
+  const say = (kind, type) => refused(() => shop().act('saveDiscount', { name: 'x', kind, ids: ['air'], items: [{ id: 'air', qty: 2 }], type, value: 0 })).fields.value;
+  assert.equal(say('product', 'percent'), 'Enter how much to take off.'); assert.equal(say('product', 'price'), 'Enter the new price.'); assert.equal(say('bundle', 'price'), 'Enter a price for the set.');
+});
+
+test('a new product cannot start with less than nothing on the shelf', () => {
+  assert.equal(refused(() => shop().act('saveProduct', { name: 'Hub', price: 10, cat: 'acc', stock: -3 })).field, 'stock');
+});

@@ -1,5 +1,5 @@
 /* The repair bench: every job in the column for the step it has reached. */
-import { html, useState, useEffect, useTitle, Icon, Field, Dialog, cx, toast, tied } from '../ui.js';
+import { html, useState, useEffect, useTitle, Icon, Field, Dialog, cx, toast, useMistakes, tied } from '../ui.js';
 import { REPAIR_STEPS } from '../store.js';
 import { when, num } from '../format.js';
 import { office, useShop, act, money, Page, number } from './parts.js';
@@ -21,7 +21,7 @@ function Job({ r, close }) {
     <h3>So far</h3><ul class="job-n">${r.notes.map((n, i) => html`<li key=${i}><span>${n.text}</span><small>${when(n.at)}${n.by ? `, ${n.by}` : ''}</small></li>`)}</ul></div>`;
 }
 function NewJob({ close }) {
-  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), [err, setErr] = useState({}), set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); setErr({}); };
-  const save = e => { e.preventDefault(); const r = act('addRepair', f, p => setErr({ [p.field]: p.message })); if (r) { close(); toast(`Booked in ${r.no}`); } };
+  const [f, setF] = useState({ customer: '', phone: '', item: '', fault: '' }), { err, wrong, fixed } = useMistakes(), set = k => e => { setF(x => ({ ...x, [k]: e.target.value })); fixed(k); };
+  const save = e => { e.preventDefault(); const r = act('addRepair', f, wrong(e.currentTarget)); if (r) { close(); toast(`Booked in ${r.no}`); } };
   return html`<div class="job"><header><h2 id="new-t">Book in a repair</h2><button type="button" class="iconbtn" aria-label="Close" onClick=${close}><${Icon} name="x" size=${22}/></button></header><form onSubmit=${save} novalidate><${Field} label="What did they bring?" error=${err.item}>${a => html`<input ...${a} autofocus value=${f.item} onInput=${set('item')} autocomplete="off"/>`}<//><${Field} label="What is wrong with it?">${a => html`<textarea ...${a} rows="3" value=${f.fault} onInput=${set('fault')}/>`}<//><div class="two"><${Field} label="Customer" error=${err.customer}>${a => html`<input ...${a} value=${f.customer} onInput=${set('customer')} autocomplete="off"/>`}<//><${Field} label="Phone">${a => html`<input ...${a} type="tel" value=${f.phone} onInput=${set('phone')} autocomplete="off"/>`}<//></div><div class="job-b"><button type="submit" class="btn main">Book it in</button></div></form></div>`;
 }

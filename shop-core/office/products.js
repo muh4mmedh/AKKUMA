@@ -1,5 +1,5 @@
 /* The catalogue: products, prices, labels and categories. */
-import { html, useState, useEffect, useRef, useMedia, useTitle, Icon, Field, Switch, Qty, cx, go, toast, calm, tied } from '../ui.js';
+import { html, useState, useEffect, useRef, useMedia, useTitle, Icon, Field, Switch, Qty, cx, go, toast, useMistakes, calm, tied } from '../ui.js';
 import { num, plural, when, lasting } from '../format.js';
 import { newPrice } from '../store.js';
 import { sum } from '../pricing.js';
@@ -32,14 +32,12 @@ const drafts = new Map();                               // typed but not saved: 
 const same = (a, b) => JSON.stringify(a ?? '') === JSON.stringify(b ?? '');
 
 export function ProductEdit({ id, route }) {
-  const s = useShop(), fresh = id === 'new', p = fresh ? { ...BLANK, cat: route.q.get('cat') || s.categories[0].id } : s.products[id], [patch, setPatch] = useState(() => drafts.get(id) || {}), [err, setErr] = useState({}), [ask, setAsk] = useState(false), form = useRef(), seek = useRef(), wide = useMedia('(min-width: 1180px)');
+  const s = useShop(), fresh = id === 'new', p = fresh ? { ...BLANK, cat: route.q.get('cat') || s.categories[0].id } : s.products[id], [patch, setPatch] = useState(() => drafts.get(id) || {}), { err, wrong, fixed } = useMistakes(), [ask, setAsk] = useState(false), form = useRef(), seek = useRef(), wide = useMedia('(min-width: 1180px)');
   const d = { ...p, ...patch }, dirty = Object.keys(patch).length > 0; useTitle(`${p?.name || 'New product'}, ${office.shop.cfg.name} back office`);
   useEffect(() => { dirty ? drafts.set(id, patch) : drafts.delete(id); if (!dirty) return; const f = e => e.preventDefault(); addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, [patch]);
-  const put = more => { setErr({}); setPatch(x => { const n = { ...x, ...more }; for (const k of Object.keys(n)) if (same(n[k], p[k])) delete n[k]; return n; }); }, set = k => v => put({ [k]: v?.target ? v.target.value : v });
+  const put = more => { fixed(...Object.keys(more)); setPatch(x => { const n = { ...x, ...more }; for (const k of Object.keys(n)) if (same(n[k], p[k])) delete n[k]; return n; }); }, set = k => v => put({ [k]: v?.target ? v.target.value : v });
   const keep = () => {
-    const bad = x => { setErr({ [x.field || 'form']: x.message }); requestAnimationFrame(() => form.current.querySelector('[aria-invalid], .formerr')?.focus()); };
-    if (patch.price === null || (fresh && !patch.price)) return bad({ field: 'price', message: 'Enter a price.' });
-    const r = act('saveProduct', { ...(fresh ? { ...p, sku: '' } : { id }), ...patch, ...(patch.specs && { specs: patch.specs.filter(([k, v]) => k.trim() && v.trim()) }) }, bad); if (!r) return;
+    const r = act('saveProduct', { ...(fresh ? { ...p, sku: '' } : { id }), ...patch, ...(fresh && !patch.price && { price: null }), ...(patch.specs && { specs: patch.specs.filter(([k, v]) => k.trim() && v.trim()) }) }, wrong(form.current)); if (!r) return;
     drafts.delete(id); setPatch({}); toast(fresh ? `${r.name} is on the website` : 'Saved. The shop shows it already.'); if (fresh) go(`products/${r.id}`, { replace: true });
   };
   useEffect(() => { const f = e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (dirty) keep(); } }; addEventListener('keydown', f); return () => removeEventListener('keydown', f); });
@@ -57,7 +55,7 @@ export function ProductEdit({ id, route }) {
       <fieldset><legend>Where it belongs</legend><div class="two"><${Field} label="Category" error=${err.cat}>${a => html`<select ...${a} onChange=${set('cat')}>${s.categories.map(c => html`<option key=${c.id} value=${c.id} selected=${c.id === d.cat}>${c.name}</option>`)}</select>`}<//>${text('brand', 'Brand', { see: 'top' })}</div><div class="two">${text('sku', 'Item code (SKU)', { hint: fresh ? 'Leave it empty and we make one' : '' })}${text('warranty', 'Warranty')}</div>${d.sku && html`<div class="bc"><${Barcode} text=${d.sku} height=${44}/>${!fresh && html`<a class="textbtn" href=${`#/products/labels?ids=${id}`}>Print labels</a>`}</div>`}</fieldset>
       <fieldset><legend>Details</legend><${Specs} list=${d.specs || []} onChange=${set('specs')} onFocus=${() => seek.current?.('specs')}/></fieldset>
       ${err.form && html`<p class="formerr" tabindex="-1">${err.form}</p>`}${fresh && !dirty && html`<button type="submit" class="btn main">Save product</button>`}
-      ${dirty && html`<div class="savebar" role="region" aria-label="Changes"><span>${fresh ? 'Not saved yet' : 'Not saved yet. The shop still shows the old one.'}</span><button type="button" class="btn" onClick=${() => { drafts.delete(id); setPatch({}); setErr({}); }}>${fresh ? 'Start again' : 'Undo changes'}</button><button type="submit" class="btn main">${fresh ? 'Save product' : 'Save changes'}</button></div>`}</form>
+      ${dirty && html`<div class="savebar" role="region" aria-label="Changes"><span>${fresh ? 'Not saved yet' : 'Not saved yet. The shop still shows the old one.'}</span><button type="button" class="btn" onClick=${() => { drafts.delete(id); setPatch({}); fixed(); }}>${fresh ? 'Start again' : 'Undo changes'}</button><button type="submit" class="btn main">${fresh ? 'Save product' : 'Save changes'}</button></div>`}</form>
       ${wide && html`<${ShopView} key=${id} id=${fresh ? 'draft' : id} draft=${d} seek=${seek}/>`}</div>
     ${moves.length > 0 && html`<section class="past"><h2>Stock so far</h2><${Table} label="Stock movements" keyOf=${e => e.at + e.type + e.qty} rows=${moves} cols=${[{ h: 'When', v: e => when(e.at) }, { h: 'What', v: e => WHAT[e.type] }, { h: 'By', v: e => e.by, c: 'soft' }, { h: 'Change', n: true, v: e => (e.qty > 0 ? '+' : '−') + num(Math.abs(e.qty)) }, { h: 'Left', n: true, c: 'leftn', v: e => num(e.bal) }]}/><a class="textbtn" href=${`#/stock?id=${id}`}>See every movement</a></section>`}
     <${Ask} open=${ask} onClose=${() => setAsk(false)} title=${`Take ${p.name} off the website?`} yes="Take it off" onYes=${() => save(p, { hidden: true }, `${p.name} is off the website`)}><p>Customers will not see it any more. Old invoices keep it, and you can put it back at any time.</p><//><//>`;
@@ -106,11 +104,11 @@ export function Labels({ route }) {
 
 /* ---------- categories ---------- */
 export function Categories() {
-  const s = useShop(), [name, setName] = useState(''), [err, setErr] = useState(''), [kill, setKill] = useState(null); useTitle(`Categories, ${office.shop.cfg.name} back office`);
-  const many = id => Object.values(s.products).filter(p => p.cat === id && !p.hidden).length, add = e => { e.preventDefault(); const c = act('saveCategory', { name }, x => setErr(x.message)); if (c) { setName(''); toast(`Added ${c.name}`); } };
+  const s = useShop(), [name, setName] = useState(''), { err, wrong, fixed } = useMistakes(), [kill, setKill] = useState(null); useTitle(`Categories, ${office.shop.cfg.name} back office`);
+  const many = id => Object.values(s.products).filter(p => p.cat === id && !p.hidden).length, add = e => { e.preventDefault(); const c = act('saveCategory', { name }, wrong(e.currentTarget)); if (c) { setName(''); toast(`Added ${c.name}`); } };
   return html`<${Page} title="Categories" sub="The shop’s menu shows them in this order."><ol class="cats">${s.categories.map((c, i) => html`<li key=${c.id}><${OnePhoto} img=${c.img} label=${`Photo for ${c.name}`} onChange=${img => act('saveCategory', { id: c.id, name: c.name, img })}/><${Rename} value=${c.name} label="Category name" onSave=${v => act('saveCategory', { id: c.id, name: v }) && toast(`Renamed to ${v}`)}/><a href=${`#/products?cat=${c.id}`}>${plural(many(c.id), 'product')}</a>
       <span class="cats-m"><button type="button" class="iconbtn" aria-label=${`Move ${c.name} up`} disabled=${i === 0} onClick=${() => act('moveCategory', { id: c.id, step: -1 })}><${Icon} name="up" size=${20}/></button><button type="button" class="iconbtn" aria-label=${`Move ${c.name} down`} disabled=${i === s.categories.length - 1} onClick=${() => act('moveCategory', { id: c.id, step: 1 })}><${Icon} name="down" size=${20}/></button><button type="button" class="iconbtn" aria-label=${`Remove ${c.name}`} onClick=${() => setKill(c)}><${Icon} name="trash" size=${20}/></button></span></li>`)}</ol>
-    <form class="addline" onSubmit=${add} novalidate><${Field} label="New category" error=${err}>${a => html`<input ...${a} value=${name} autocomplete="off" onInput=${e => { setName(e.target.value); setErr(''); }}/>`}<//><button type="submit" class="btn main">Add category</button></form>
+    <form class="addline" onSubmit=${add} novalidate><${Field} label="New category" error=${err.name}>${a => html`<input ...${a} value=${name} autocomplete="off" onInput=${e => { setName(e.target.value); fixed('name'); }}/>`}<//><button type="submit" class="btn main">Add category</button></form>
     <${Ask} open=${!!kill} onClose=${() => setKill(null)} title=${`Remove ${kill?.name}?`} yes="Remove it" bad onYes=${() => act('removeCategory', { id: kill.id }) && toast(`Removed ${kill.name}`)}><p>${kill && many(kill.id) ? `Move its ${plural(many(kill.id), 'product')} to another category first.` : 'It has no products, so nothing else changes.'}</p><//><//>`;
 }
 /* Text that turns into a box when you click it. */
