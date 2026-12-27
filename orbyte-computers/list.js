@@ -52,7 +52,8 @@ export function PriceList({ lead = true }) {
   const depts = s.categories.map(c => ({ c, all: all.filter(p => p.cat === c.id), shown: hits.filter(p => p.cat === c.id) })).filter(d => d.shown.length), openNow = depts.filter(d => forced || v.open.includes(d.c.id)), first = (openNow[0] || depts[0])?.shown[0]?.id;
   const shownIds = new Set(openNow.flatMap(d => d.shown.map(p => p.id)));
   useEffect(() => { if (active.get() && !shownIds.has(active.get())) active.set(first); }, [v.q, v.sub, v.stock, v.sale, first]);
-  useEffect(() => { if (!printing) return; const done = () => setPrinting(false); addEventListener('afterprint', done, { once: true }); const t = setTimeout(() => print(), 350); return () => { clearTimeout(t); removeEventListener('afterprint', done); }; }, [printing]);
+  /* The whole list opens for printing and closes again after. Phones say "printed" while they are still drawing the preview, so there it closes with the next tap. */
+  useEffect(() => { if (!printing) return; const done = () => setTimeout(setPrinting, 60, false), end = matchMedia('(hover: none)').matches ? 'pointerup' : 'afterprint'; addEventListener(end, done, { once: true }); const t = setTimeout(() => print(), 350); return () => { clearTimeout(t); removeEventListener(end, done); }; }, [printing]);
   return html`<section class="list" id="list" aria-label="Price list"><header class="l-h"><div>${lead ? html`<h2>Price list</h2>` : html`<h1>Price list</h1>`}<p class="l-d">${longDate(now)}, ${time(now)}. Prices in rupees${s.settings.vat > 0 ? ' with VAT' : ''}.</p></div>
       <div class="l-a"><button type="button" class="btn" onClick=${() => setPrinting(true)}><${Icon} name="printer" size=${20}/><span>Print the list</span></button></div></header>
     <div class="l-t"><${SearchBox}/><${Tools} v=${v}/></div>

@@ -87,8 +87,9 @@ export async function printOut(doc) {
   /* Receipt paper comes off a roll, so the page is made exactly as long as the receipt. */
   const roll = box.querySelector('.p-receipt'); let size = document.getElementById('roll-size'); if (!size) { size = document.createElement('style'); size.id = 'roll-size'; document.head.append(size); }
   if (roll) { box.classList.add('measure'); size.textContent = `@page receipt { size: 80mm ${Math.ceil(roll.offsetHeight * 25.4 / 96) + 10}mm; margin: 4mm; }`; box.classList.remove('measure'); }
-  const done = () => { root.classList.remove('printing'); render(null, box); removeEventListener('afterprint', done); };
-  addEventListener('afterprint', done); print();
+  /* iPhones say "printed" while they are still drawing the preview. So the paper, which never shows on the screen, stays until the person does something again. */
+  const next = ['pointerdown', 'keydown', 'hashchange'], done = () => { root.classList.remove('printing'); render(null, box); next.forEach(e => removeEventListener(e, done, true)); };
+  next.forEach(e => addEventListener(e, done, true)); print();
 }
 
 /* ---------- spreadsheets ---------- */

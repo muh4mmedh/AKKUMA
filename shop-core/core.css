@@ -21,10 +21,11 @@
   :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; } main:focus-visible { outline: none; }
   .ic { flex: none; display: block; }
   .nb { white-space: nowrap; } input:placeholder-shown { text-overflow: ellipsis; }
-  /* a row wider than the screen fades out where there is more of it (Swipe in ui.js sets the classes) */
-  .swipe { --fade: 40px; scroll-padding-inline: var(--fade); transition: --fade-start .2s, --fade-end .2s; mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to right, #000, #0000) 0 0 / var(--fade-start) 100% no-repeat no-clip, linear-gradient(to right, #0000, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip; }
+  /* A row wider than the screen fades out where there is more of it (Swipe in ui.js sets the classes).
+     The second mask leaves focus rings alone. Safari does not know no-clip and keeps the first. */
+  .swipe { --fade: 40px; scroll-padding-inline: var(--fade); transition: --fade-start .2s, --fade-end .2s; mask: linear-gradient(to right, #0000, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), #0000); mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(to right, #000, #0000) 0 0 / var(--fade-start) 100% no-repeat no-clip, linear-gradient(to right, #0000, #000) 100% 0 / var(--fade-end) 100% no-repeat no-clip; }
   .swipe.more-start { --fade-start: var(--fade); } .swipe.more-end { --fade-end: var(--fade); }
-  .swipe.down { --fade: 48px; scroll-padding: var(--fade) 0; mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(#000, #0000) 0 0 / 100% var(--fade-start) no-repeat no-clip, linear-gradient(#0000, #000) 0 100% / 100% var(--fade-end) no-repeat no-clip; }
+  .swipe.down { --fade: 48px; scroll-padding: var(--fade) 0; mask: linear-gradient(#0000, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), #0000); mask: linear-gradient(#000, #000) no-clip subtract, linear-gradient(#000, #0000) 0 0 / 100% var(--fade-start) no-repeat no-clip, linear-gradient(#0000, #000) 0 100% / 100% var(--fade-end) no-repeat no-clip; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: var(--r); } .skip:focus { top: 12px; }
 
