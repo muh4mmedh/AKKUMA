@@ -10,6 +10,7 @@ A static site: open `index.html` through any web server. There is no build step.
 - `js/app.js` ties the page together and writes the WhatsApp or email message.
 - `models/` the 3D models, in metres. `img/real/` skies, ground, sea and paint.
 - Without WebGL the page shows `img/still-*.webp`, or `img/tall-*.webp` on upright screens.
+- The first scroll has to be as smooth as the second. Pictures are unpacked beside the page, and everything a scene needs goes to the graphics chip in small pieces before the scene is shown (`prepare` in `js/world.js`). A scene that is not ready yet is stood in for by its photograph. The opening picture has three shapes (`tall-hero`, `mid-hero`, `still-hero`) so that it matches the 3D logo at every window size.
 
 Before going live on the real domain, remove `<meta name="robots" content="noindex">` from `index.html`.
 

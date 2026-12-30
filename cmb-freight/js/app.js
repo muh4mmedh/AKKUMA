@@ -15,27 +15,50 @@ function dress(u) {
 measure(); dress(where());
 
 /* ---------- the flight ---------- */
+const ahead = [];      // the planner and the globe, started early once the flight is ready and the page is at rest
 const canvas = $('.stage canvas'), box = $('.stage'), small = innerWidth < 800;
-const stills = () => { root.classList.remove('live'); root.classList.add('stilled'); const w = $('.stills'), n = ['hero', 'ocean', 'air', 'land', 'consolidation', 'mcc', 'transshipment', 'customs']; w.innerHTML = n.map(x => `<picture><source media="(max-aspect-ratio: 95/100)" srcset="img/tall-${x}.webp${new URL(import.meta.url).search}"><img src="img/still-${x}.webp${new URL(import.meta.url).search}" alt=""></picture>`).join(''); const go = () => { const u = where(); dress(u); const i = u < .8 ? 0 : Math.min(7, Math.floor(u + .15)); [...w.children].forEach((m, k) => m.lastElementChild.classList.toggle('on', k === Math.max(0, i))); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', () => { measure(); go(); }); go(); };
+/* a photograph of every chapter: shown while its scene is still being prepared, and all the way where 3D does not run */
+const shots = [], NAMES = ['hero', 'ocean', 'air', 'land', 'consolidation', 'mcc', 'transshipment', 'customs'];
+function shot(i) {
+  if (shots[i]) return shots[i]; const v = new URL(import.meta.url).search, p = document.createElement('picture');
+  p.innerHTML = `<source media="(max-aspect-ratio: 95/100)" srcset="img/tall-${NAMES[i]}.webp${v}"><img src="img/still-${NAMES[i]}.webp${v}" alt="" decoding="async" fetchpriority="high">`; $('.stills').append(p); return shots[i] = p;
+}
+const which = u => u < .8 ? 0 : Math.min(7, Math.floor(u + .15)), cover = i => put('cover', i, () => { if (i > 0) shot(i).offsetWidth;      // 0 is the opening, whose picture is part of the page
+  shots.forEach((m, k) => m.lastElementChild.classList.toggle('on', k === i)); });
+let early = true; const before = () => { if (!early) return; const u = where(); dress(u); cover(which(u)); };
+addEventListener('scroll', before, { passive: true }); before();
+const stills = () => { early = false; root.classList.remove('live', 'hold'); root.classList.add('stilled'); for (let i = 1; i < 8; i++) shot(i); const go = () => { const u = where(); dress(u); cover(which(u)); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', () => { measure(); go(); }); go(); };
 (async () => {
   let w; try { if (new URLSearchParams(location.search).has('flat')) throw 0; const m = await import('./world.js'); w = await m.build(canvas, { low: small, still: calm }); } catch (e) { if (e) console.warn('3D is not available here, showing pictures instead.', e.message); return stills(); }
   /* quality steps, best first: [sharpness, effects]. The page times itself, starts on the best step this device can hold, and steps down if it slips. The picture itself stays sharp: the mirror in the sea and the shadow detail give way first. */
   const lock = new URLSearchParams(location.search).get('fx'), most = Math.min(devicePixelRatio, 2), steps = [[2, 3], [2, 2], [1.75, 2], [1.5, 2], [1.5, 1]].map(([d, q]) => [Math.min(d, most), q]).filter(([d, q], i, a) => i === a.length - 1 || !(a[i + 1][0] === d && a[i + 1][1] === q)).filter(([, q]) => lock !== null ? q === Math.max(1, Math.min(3, +lock)) : !small || q < 3);
-  let step = 0, dpr = steps[0][0], W = 0, H = 0, u = calm ? settle(where()) : where(), drawn = -1, away = 0; const fit = () => { measure(); if (away > 1) return; W = box.clientWidth; H = box.clientHeight; w.size(W, H, dpr); drawn = -1; }, set = i => { step = Math.min(steps.length - 1, i); dpr = steps[step][0]; w.tier = steps[step][1]; w.size(W, H, dpr); drawn = -1; root.dataset.fx = w.tier; }; fit(); set(0); try { await w.warm(); } catch (e) { console.warn('3D is not available here, showing pictures instead.', e.message); return stills(); } let gone = false; canvas.addEventListener('webglcontextlost', () => { gone = true; stills(); }); const rest = () => new Promise(f => requestAnimationFrame(f));
+  let step = 0, dpr = steps[0][0], W = 0, H = 0, u = calm ? settle(where()) : where(), drawn = -1, away = 0; const fit = () => { measure(); if (away > 1) return; W = box.clientWidth; H = box.clientHeight; w.size(W, H, dpr); drawn = -1; }, set = i => { step = Math.min(steps.length - 1, i); dpr = steps[step][0]; w.tier = steps[step][1]; w.size(W, H, dpr); drawn = -1; root.dataset.fx = w.tier; }; fit(); set(0); let warming = true; const pump = () => { if (warming) { w.work(12); requestAnimationFrame(pump); } }; pump(); try { await w.warm(); } catch (e) { console.warn('3D is not available here, showing pictures instead.', e.message); return stills(); } finally { warming = false; } let gone = false; canvas.addEventListener('webglcontextlost', () => { gone = true; stills(); }); const rest = () => new Promise(f => requestAnimationFrame(f));
   if (!calm && lock === null) { set(steps.length - 1); await rest(); if (w.clock(.3) > 70) { gone = true; return stills(); } set(0); }      // no real graphics chip: pictures are the smoother choice
   if (!calm && lock === null) for (let k = 0; k < 4 && step < steps.length - 1; k++) { await rest(); const ms = w.clock(.3); if (ms < 11) break; set(step + (ms > 26 ? 2 : 1)); }
   new ResizeObserver(fit).observe(box);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calm) { w.mouse.x = e.clientX / innerWidth * 2 - 1; w.mouse.y = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-  const gaps = []; let last = performance.now(), t = 0; const loop = now => { if (gone) return; requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); const gap = now - last; last = now; const to = where(), out = dress(to); const past = scrollY - marks.at(-1)[0] - marks.at(-1)[1]; if (past > innerHeight) { if (away <= 1 && (away += dt) > 1) w.sleep(); return; } if (away) { const slept = away > 1; away = 0; if (slept) { fit(); w.frame(u = calm ? settle(to) : to, t); } } if (past > 0) return; t += dt;
-    if (calm) { u = settle(to); if (u === drawn) return; } else u += (to - u) * (1 - Math.exp(-dt * 7)); if (Math.abs(to - u) > 1.6 && !calm) u = to - Math.sign(to - u) * 1.6;
-    if (Math.abs(to - u) < 1e-4) u = to; if (!calm && u === drawn && w.quiet(u)) return;
-    w.frame(u, t); drawn = u; if (!calm && lock === null && gap < 250) { gaps.push(gap); if (gaps.length === 48) { const mid = gaps.sort((a, b) => a - b)[24]; gaps.length = 0; if (mid > 21 && step < steps.length - 1) set(step + (mid > 40 ? 2 : 1)); } } }; w.frame(u, 0); root.classList.add('live'); requestAnimationFrame(loop);
+  const gaps = []; let last = performance.now(), t = 0, seen = scrollY, moved = 0, held = -1e4, spare = 0;
+  const loop = now => {
+    if (gone) return; requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.1, gap / 1000), to = where(), hold = root.classList.contains('hold'); last = now; dress(to); if (scrollY !== seen) { seen = scrollY; moved = now; }
+    const past = scrollY - marks.at(-1)[0] - marks.at(-1)[1]; if (past > innerHeight) { if (away <= 1 && (away += dt) > 1) w.sleep(); return; }
+    if (away) { const slept = away > 1; away = 0; if (slept) { fit(); u = calm ? settle(to) : to; if (w.has(u)) w.frame(u, t); } }
+    if (past > 0) { if (w.work(4)) drawn = -1; return; } t += dt;
+    if (calm) { u = settle(to); if (u === drawn) return; } else u += (to - u) * (1 - Math.exp(-dt * 7)); if (Math.abs(to - u) > 1.6 && !calm) u = to - Math.sign(to - u) * 1.6; if (Math.abs(to - u) < 1e-4) u = to;
+    /* a scene that is not ready yet: its photograph stands in, and the time goes into getting it ready */
+    if (!w.has(u) || hold && !w.has(to)) { if (!hold) { root.classList.add('hold'); held = now; } u = to; w.ask(u); cover(which(u)); if (now - held > 450) w.work(10); return; }
+    if (!w.busy && ahead.length && now - moved > 500 && ++spare % 100 === 0) ahead.shift()();
+    const more = w.work(now - moved > 200 ? 6 : 2.5); if (!calm && u === drawn && w.quiet(u) && !more && !hold) return; w.frame(u, t); drawn = u;
+    if (hold) { root.classList.remove('hold'); held = now; } else if (now - held > 1000) cover(-1);
+    if (w.busy) { if (now - moved > 400 && ++spare % 20 === 0) for (const i of [1, 2, 3, 4]) if (!shots[i] && !w.has(i + .3)) { shot(i); break; } return; }      // fetch the stand-ins one by one while there is time
+    if (!calm && lock === null && gap < 250) { gaps.push(gap); if (gaps.length === 48) { const mid = gaps.sort((a, b) => a - b)[24]; gaps.length = 0; if (mid > 21 && step < steps.length - 1) set(step + (mid > 40 ? 2 : 1)); } }
+  };
+  early = false; u = calm ? settle(where()) : where(); if (w.has(u)) w.frame(u, 0); else root.classList.add('hold'); root.classList.add('live'); requestAnimationFrame(loop);
 })();
 for (const a of $$('a[href^="#"]')) a.addEventListener('click', e => { const el = $(a.getAttribute('href')); if (!el) return; root.classList.remove('menu'); $('.burger').setAttribute('aria-expanded', 'false'); if (el.classList.contains('ch') && el.id !== 'hero') { e.preventDefault(); measure(); const i = chapters.indexOf(el); scrollTo({ top: marks[i][0] + marks[i][1] * .16, behavior: calm ? 'auto' : 'smooth' }); history.replaceState(null, '', a.getAttribute('href')); el.tabIndex = -1; el.focus({ preventScroll: true }); } });
 $('.burger').addEventListener('click', e => { const o = root.classList.toggle('menu'); e.currentTarget.setAttribute('aria-expanded', String(o)); }); addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('menu')) { root.classList.remove('menu'); $('.burger').setAttribute('aria-expanded', 'false'); $('.burger').focus(); } });
 
 /* ---------- planner and globe wake up when they come near ---------- */
-const near = (el, go) => new IntersectionObserver((e, o) => { if (e.some(x => x.isIntersecting)) { o.disconnect(); go(); } }, { rootMargin: '900px' }).observe(el);
+const near = (el, go) => { let done = false; const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) start(); }, { rootMargin: '900px' }), start = () => { if (!done) { done = true; o.disconnect(); go(); } }; o.observe(el); ahead.push(start); };
 const planner = import('./planner.js').then(m => { const p = m.setup($('.load'), calm); near($('.bay'), p.show); return p; });
 import('./globe.js').then(m => { const g = m.setup($('.net'), calm); near($('.globe'), g.show); $('#useport').addEventListener('click', () => { const r = g.now(); form.to.value = r.place; form.mode.value = r.by === 'air' ? 'Air' : 'Sea'; write(); }); });
 
