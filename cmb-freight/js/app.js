@@ -5,7 +5,7 @@ const flight = $('.flight'), top = $('.top'), chapters = $$('.ch'), rail = $$('.
 /* ---------- where the page is, as one number ---------- */
 let marks = []; const measure = () => { marks = chapters.map(c => [c.offsetTop + flight.offsetTop, c.offsetHeight]); };
 const where = () => { const y = scrollY; let u = 0; marks.forEach(([t, h], i) => { if (y >= t) u = i + clamp((y - t) / h, 0, 1); }); return u; };
-const TONE = u => u > .8 && u < 1.86 || u > 2.985 && u < 3.86 ? 'white' : 'ink', settle = u => { const i = Math.round(u - .3); return i <= 0 ? 0 : Math.min(7, i) + (i > 3 ? .4 : .45); };
+const TONE = u => u > .7 && u < 1.86 || u > 2.985 && u < 3.86 ? 'white' : 'ink', settle = u => { const i = Math.round(u - .3); return i <= 0 ? 0 : Math.min(7, i) + (i > 3 ? .4 : .45); };
 function dress(u) {
   const out = scrollY > marks.at(-1)[0] + marks.at(-1)[1] - 90, tone = TONE(u); flight.dataset.tone = tone; top.dataset.tone = out ? 'ink' : tone; top.classList.toggle('hero', u < .5); top.classList.toggle('solid', out);
   chapters.forEach((c, i) => { const o = i ? clamp((u - i + .06) / .1, 0, 1) * clamp((i + .7 - u) / .1, 0, 1) : clamp((.5 - u) / .15, 0, 1); c.firstElementChild.style.opacity = o; c.classList.toggle('hush', o < .4); });
