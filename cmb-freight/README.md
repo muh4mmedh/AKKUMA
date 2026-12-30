@@ -11,3 +11,7 @@ A static site: open `index.html` through any web server. There is no build step.
 Before going live on the real domain, remove `<meta name="robots" content="noindex">` from `index.html`.
 
 Fonts: Archivo (SIL Open Font License). 3D library: three.js (MIT). Coastlines: Natural Earth (public domain).
+
+## Textures and X-ray
+
+Photos in `img/tex/` are from [Poly Haven](https://polyhaven.com/textures) (CC0): Rusty Metal 02, Blue Metal Plate, Asphalt 02, Concrete Floor Worn 001 and Plywood. `weather()` in `js/world.js` paints them on the models. `scanner()` holds the slice that is cut away; `sweep()` moves it with the scroll. Cargo in the X-ray is orange for goods and blue for metal, as on a customs scanner.
