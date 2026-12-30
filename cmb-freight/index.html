@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Colombo Freight, sea, air and road cargo from Sri Lanka</title>
+<meta name="description" content="Freight forwarding between Sri Lanka and the world: ocean, air and road, cargo consolidation, transshipment and customs clearance from Colombo 02.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="Colombo Freight moves cargo with care"><meta property="og:type" content="website"><meta property="og:image" content="img/still-hero.webp">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="vendor/three.min.js">
+</head>
+<body>
+<a class="skip" href="#hero">Skip to the content</a>
+<header class="top">
+  <a class="brand" href="#hero" aria-label="Colombo Freight, back to the top"><img src="img/logo.svg" alt="" width="149" height="44"><img src="img/logo-white.svg" alt="" width="149" height="44"></a>
+  <nav aria-label="Main" id="menu"><a href="#ocean">Services</a><a href="#load">Load planner</a><a href="#network">Network</a><a href="#company">Company</a><a href="tel:+94112304425" class="tel">011 230 4425</a></nav>
+  <a class="btn" href="#quote">Request a quote</a>
+  <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><i></i><i></i></button>
+</header>
+
+<main>
+<div class="flight" data-tone="ink">
+  <div class="stage" aria-hidden="true"><img class="flat" src="img/logo.svg" alt="" width="745" height="220"><div class="stills"></div><canvas></canvas></div>
+  <nav class="rail" aria-label="Fly to"><a href="#ocean"><i class="sea"></i>Sea</a><a href="#air"><i class="air"></i>Air</a><a href="#land"><i class="road"></i>Road</a><a href="#consolidation"><i class="port"></i>Port</a></nav>
+
+  <section class="ch" id="hero" data-u="0"><div class="say">
+    <h1><span class="sr">Colombo Freight </span>moves cargo with care.</h1>
+    <div class="lead"><p>Sea, air and road freight between Sri Lanka and the rest of the world. Customs clearance and consolidation are arranged from the same desk in Colombo 02.</p>
+    <p class="acts"><a class="btn main" href="#quote">Request a quote</a><a class="btn" href="#ocean">Fly through the port</a></p></div>
+  </div></section>
+
+  <section class="ch left" id="ocean" data-u="1"><div class="say"><div>
+    <h2>Ocean freight</h2><p>Space on vessels from the Port of Colombo to every major trade corridor. Book a full container, or pay only for the room your cargo takes in a shared one.</p>
+    <ul><li>Full (FCL) and shared (LCL) containers</li><li>Direct port calls and container tracking</li><li>Breakbulk, oversize and RoRo vehicles</li></ul>
+    <a class="btn main" href="#quote" data-mode="Sea">Ask for a sea rate</a></div></div></section>
+
+  <section class="ch right" id="air" data-u="2"><div class="say"><div>
+    <h2>Air freight</h2><p>For cargo that cannot wait. Space is booked directly with the airlines, and we clear your goods at Bandaranaike International Airport.</p>
+    <ul><li>Priority express</li><li>Scheduled charters</li><li>Airport cargo clearance</li></ul>
+    <a class="btn main" href="#quote" data-mode="Air">Ask for an air rate</a></div></div></section>
+
+  <section class="ch left" id="land" data-u="3"><div class="say"><div>
+    <h2>Road transport</h2><p>Containers and heavy loads, hauled between the port gate and any address in Sri Lanka. The fleet carries GPS, so we can tell you where your box is.</p>
+    <ul><li>Bonded trucking</li><li>GPS-tracked vehicles</li><li>Heavy lift haulage</li></ul>
+    <a class="btn main" href="#quote" data-mode="Road">Ask for a haulage rate</a></div></div></section>
+
+  <section class="ch right" id="consolidation" data-u="4"><div class="say"><div>
+    <h2>Cargo consolidation</h2><p>Smaller shipments travel together in one full container, so each owner pays less. We load, check and unload them at bonded freight stations.</p>
+    <ul><li>Weekly scheduled boxes</li><li>Bonded storage</li><li>Cargo security and inspection</li></ul></div></div></section>
+
+  <section class="ch right" id="mcc" data-u="5"><div class="say"><div>
+    <h2>Multi-country consolidation</h2><p>Buying from several countries in Asia? Your orders meet in Colombo, and leave for your warehouse as one container.</p>
+    <ul><li>One container per buyer</li><li>Repacking and relabelling</li><li>One set of papers to follow</li></ul></div></div></section>
+
+  <section class="ch right" id="transshipment" data-u="6"><div class="say"><div>
+    <h2>Port transshipment</h2><p>Colombo sits beside the main East to West shipping lane. We move cargo from one vessel to the next, and handle the entrepôt paperwork in between.</p>
+    <ul><li>Vessel to vessel transfer</li><li>Entrepôt trade</li><li>CICT, SAGT, SLPA and CWIT terminals</li></ul></div></div></section>
+
+  <section class="ch right" id="customs" data-u="7"><div class="say"><div>
+    <h2>Customs brokerage</h2><p>Our group’s own licensed brokers, Paragon Cargo Solutions, classify your goods, work out the duty and clear them through Sri Lanka Customs.</p>
+    <ul><li>Tariff classification</li><li>Duty advice</li><li>Port and airport clearance</li></ul>
+    <a class="btn main" href="#quote" data-mode="Customs clearance">Ask about clearance</a></div></div></section>
+</div>
+
+<section class="load" id="load">
+  <header><h2>See how your cargo fits</h2><p>Add what you are sending. The planner loads it, picks the container and works out the volume. It is an estimate; we confirm it before you book.</p></header>
+  <div class="bay"><canvas tabindex="0" role="img" aria-label="Your cargo inside a container"></canvas><p class="hint">Drag to turn</p></div>
+  <div class="desk">
+    <ul class="pieces"></ul>
+    <details class="own"><summary>Add a piece in your own size</summary><form novalidate><label>Length, cm<input name="l" inputmode="decimal" value="100"></label><label>Width, cm<input name="w" inputmode="decimal" value="80"></label><label>Height, cm<input name="h" inputmode="decimal" value="90"></label><label>Weight, kg<input name="kg" inputmode="decimal" value="150"></label><button class="btn">Add this size</button><p class="err" role="alert"></p></form></details>
+    <div class="sum" aria-live="polite"></div>
+    <p class="acts"><a class="btn main" href="#quote" id="useload">Get a price for this load</a><button class="btn" type="button" id="clear">Empty the container</button></p>
+  </div>
+</section>
+
+<section class="net" id="network">
+  <div class="globe"><canvas tabindex="0" role="img" aria-label="Globe with the route from Colombo to the port you chose"></canvas></div>
+  <div class="route"><h2>Where is it going?</h2>
+    <div class="by" role="group" aria-label="Way to travel"><button type="button" aria-pressed="true" data-by="sea">By sea</button><button type="button" aria-pressed="false" data-by="air">By air</button></div>
+    <ul class="ports"></ul><div class="far" aria-live="polite"></div>
+    <a class="btn main" href="#quote" id="useport">Ask for a rate to this port</a></div>
+</section>
+
+<section class="flow"><h2>From pickup to final gate</h2>
+  <ol><li><h3>Booking and route</h3><p>We look at your dimensions, schedule and destination, and secure the space that suits them.</p></li><li><h3>Consolidation and loading</h3><p>Your cargo is received at a bonded freight station, checked, packed and sealed in its container.</p></li><li><h3>Customs</h3><p>Paragon Cargo Solutions handles the tariff, the duty and the documents.</p></li><li><h3>Dispatch and haulage</h3><p>The container goes to the terminal or to your door, and you get an update at each milestone.</p></li></ol>
+</section>
+
+<section class="kinds"><h2>Cargo we know well</h2><ul>
+  <li><img src="img/kind-car.webp" alt="" width="900" height="700" loading="lazy"><h3>Cars and vehicles</h3><p>RoRo or in a container, with import and export clearance.</p></li>
+  <li><img src="img/kind-home.webp" alt="" width="900" height="700" loading="lazy"><h3>Personal effects</h3><p>Household moves and unaccompanied baggage, delivered to the door.</p></li>
+  <li><img src="img/kind-gov.webp" alt="" width="900" height="700" loading="lazy"><h3>Government and project cargo</h3><p>Tender logistics, out-of-gauge pieces and heavy equipment.</p></li>
+  <li><img src="img/kind-trade.webp" alt="" width="900" height="700" loading="lazy"><h3>Commercial trading</h3><p>Merchant goods, export packing, storage and steady stock flow.</p></li></ul>
+</section>
+
+<section class="firm" id="company"><h2>Three companies, one desk</h2>
+  <p class="big">Colombo Freight is registered as an A-grade freight forwarder with the Merchant Shipping Secretariat of Sri Lanka. Two sister companies cover the steps before and after the voyage.</p>
+  <dl><div><dt>Colombo Freight (Pvt) Ltd</dt><dd>Freight forwarding by sea, air and road.</dd></div><div><dt>Paragon Cargo Solutions</dt><dd>Customs brokerage: clearance, compliance and tariff classification.</dd></div><div><dt>Suroor International</dt><dd>Trading: sourcing, procurement and supplier contact.</dd></div></dl>
+</section>
+
+<section class="quote" id="quote">
+  <div class="ask"><h2>Tell us what to move</h2><p>Fill in what you know. It becomes a message to our desk, which you send yourself by WhatsApp or email.</p>
+  <form id="ask" novalidate>
+    <fieldset><legend>How should it travel?</legend><label><input type="radio" name="mode" value="Sea" checked><span>Sea</span></label><label><input type="radio" name="mode" value="Air"><span>Air</span></label><label><input type="radio" name="mode" value="Road"><span>Road</span></label><label><input type="radio" name="mode" value="Customs clearance"><span>Clearance</span></label><label><input type="radio" name="mode" value="Not sure yet"><span>Not sure</span></label></fieldset>
+    <label>From<input name="from" value="Colombo, Sri Lanka" autocomplete="off" required></label><label>To<input name="to" autocomplete="off" required placeholder="City or port"></label>
+    <label class="wide">What is it?<textarea name="cargo" rows="3" required placeholder="For example 4 pallets of tea, 1,800 kg"></textarea></label>
+    <label>Ready on<input name="date" type="date"></label><label>Your name<input name="name" autocomplete="name" required></label>
+    <p class="err wide" role="alert"></p>
+    <p class="acts wide"><button class="btn main" value="wa">Send by WhatsApp</button><button class="btn" value="mail">Send by email</button></p>
+  </form></div>
+  <aside class="slip" aria-label="Your message"><img src="img/logo.svg" alt="" width="149" height="44"><pre></pre></aside>
+</section>
+</main>
+
+<footer><img src="img/logo-white.svg" alt="Colombo Freight" width="298" height="88">
+  <address>29/11 Chapel Lane, Colombo 02, Sri Lanka<br><a href="https://www.google.com/maps/search/?api=1&amp;query=29%2F11+Chapel+Lane+Colombo+02" rel="noopener" target="_blank">Open in Maps</a></address>
+  <p><a href="https://wa.me/94706909070" rel="noopener" target="_blank">+94 70 690 9070 (WhatsApp)</a><br><a href="tel:+94112304425">011 230 4425</a><br><a href="mailto:info@cmb-freight.com">info@cmb-freight.com</a></p>
+  <p>Monday to Friday, 8:30 am to 5:30 pm<br>Saturday, 9 am to 1 pm<br>Port dispatches, day and night</p>
+  <small>© 2026 Colombo Freight (Pvt) Ltd. The port, ship, plane and truck on this page are 3D illustrations.</small></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
