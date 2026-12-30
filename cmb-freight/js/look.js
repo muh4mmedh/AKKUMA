@@ -9,7 +9,7 @@ export const U = {
   uMirror: { value: null }, uMirrorM: { value: new T.Matrix4() }, uMirrorOn: { value: 0 },
 };
 export const textures = base => Promise.all(['grime', 'plate', 'asphalt', 'concrete', 'ply', 'metal-nr', 'asphalt-nr', 'concrete-nr'].map(async n => {
-  const t = await new T.TextureLoader().loadAsync(`${base}img/tex/${n}.webp`); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (!/plate|-nr/.test(n)) t.colorSpace = T.SRGBColorSpace; tex[n] = t;
+  const t = await new T.TextureLoader().loadAsync(`${base}img/tex/${n}.webp${new URL(import.meta.url).search}`); t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; if (!/plate|-nr/.test(n)) t.colorSpace = T.SRGBColorSpace; tex[n] = t;
 }));
 
 /* ---------- procedural noise: a small cube of random values, smoothed and stacked in the shader ---------- */

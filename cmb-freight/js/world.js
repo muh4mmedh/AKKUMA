@@ -10,7 +10,7 @@ export const INK = '#231f20', NAVY = '#004185', CYAN = '#00aeef', RED = '#ce171e
 const rnd = (s => () => ((s = Math.imul(s ^ s >>> 15, s | 1)) ^ (s += Math.imul(s ^ s >>> 7, s | 61)), ((s ^ s >>> 14) >>> 0) / 4294967296))(4711);
 const step = (a, b, x) => smoothstep(x, a, b), band = (a, b, c, d, x) => step(a, b, x) * (1 - step(c, d, x));
 
-export async function fleet(url, tagged) { const g = await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).loadAsync(url), m = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (tagged) tag(o, o.matrixWorld); } }); for (const o of [...g.scene.children]) { const w = new T.Group(); w.add(o); m[o.name] = w; } return m; }
+export async function fleet(url, tagged) { const g = await new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder).loadAsync(url + new URL(import.meta.url).search), m = {}; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (tagged) tag(o, o.matrixWorld); } }); for (const o of [...g.scene.children]) { const w = new T.Group(); w.add(o); m[o.name] = w; } return m; }
 
 const sweep = (scan, u, [a, b, c, d], lo, hi) => { scan.value.set(lerp(hi, lo, step(a, b, u)), lerp(hi, lo, step(c, d, u))); return scan.value.y - scan.value.x > .02; };
 

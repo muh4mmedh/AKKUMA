@@ -28,6 +28,10 @@ Photos in `img/tex/` are from [Poly Haven](https://polyhaven.com/textures) (CC0)
 | Planar reflection | `mirror()` in `js/air.js`, read by `water()`, `gloss()` and `paved()` |
 | Ambient occlusion, volumetric fog and clouds | `atmosphere()` in `js/air.js` |
 
+## After a change
+
+Run `node js/stamp.mjs`. GitHub Pages lets browsers keep files for ten minutes; the stamp gives changed files a new address, so visitors get them at once and never a mix of old and new.
+
 ## Speed
 
 Each model is one mesh, so a frame needs about 30 to 130 draw calls. Before the 3D shows, the page prepares its shaders, times two heavy scenes on the visitor's device and picks the best of eight quality steps it can hold; it steps down again if frames slip (`steps` in `js/app.js`). Add `?fx=3` to lock the best look, `?fx=0` the lightest, `?flat` for the still pictures.
