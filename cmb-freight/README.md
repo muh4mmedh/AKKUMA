@@ -2,7 +2,8 @@
 
 A static site: open `index.html` through any web server. There is no build step.
 
-- `js/world.js` the four places (port, sea, air, road) and the camera. One number, `u`, says how far the visitor has scrolled: 0 the truck in the port, 1 at sea, 2 in the air, 3 on the road, 4 and 5 the yard, 6 two ships, 7 the customs scanner.
+- `js/world.js` the five places (the logo as a port, sea, air, road, the yard) and the camera. One number, `u`, says how far the visitor has scrolled: 0 the logo from above, 1 at sea, 2 in the air, 3 on the road, 4 and 5 the yard, 6 two ships, 7 the customs scanner.
+- `js/logo.js` the outlines of the logo, which `sign()` in `js/world.js` fills with container stacks, a harbour, an apron and a loading bay.
 - `js/kit.js` what the places are built from: daylight, sky, sea, ground, containers and the X-ray.
 - `js/planner.js`, `js/pack.js` the load planner. `js/pack.test.js` checks the packing: run `node --test` in `js/`.
 - `js/globe.js`, `js/lanes.js` the globe, with the usual sea lanes. Distances are worked out from the lane points.

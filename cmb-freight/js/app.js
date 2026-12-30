@@ -8,8 +8,8 @@ const where = () => { const y = scrollY; let u = 0; marks.forEach(([t, h], i) =>
 const settle = u => { const i = Math.round(u - .3); return i <= 0 ? 0 : Math.min(7, i) + (i > 3 ? .4 : .45); };
 const was = {}, put = (k, v, f) => { if (was[k] !== v) { was[k] = v; f(v); } };      // touch the page only when something changed
 function dress(u) {
-  const out = scrollY > marks.at(-1)[0] + marks.at(-1)[1] - 90, hero = u < .5; put('hero', hero, v => { top.dataset.tone = v ? 'white' : 'ink'; top.classList.toggle('hero', v); top.classList.toggle('solid', !v); });
-  chapters.forEach((c, i) => { const o = Math.round((i ? clamp((u - i + .06) / .1, 0, 1) * clamp((i + .7 - u) / .1, 0, 1) : clamp((.5 - u) / .15, 0, 1)) * 100) / 100; put(i, o, v => { c.firstElementChild.style.opacity = v; c.classList.toggle('hush', v < .4); }); });
+  const out = scrollY > marks.at(-1)[0] + marks.at(-1)[1] - 90, hero = u < .5; put('hero', hero, v => { top.classList.toggle('hero', v); top.classList.toggle('solid', !v); });
+  chapters.forEach((c, i) => { const o = Math.round((i ? clamp((u - i + .06) / .1, 0, 1) * clamp((i + .7 - u) / .1, 0, 1) : clamp((.34 - u) / .14, 0, 1)) * 100) / 100; put(i, o, v => { c.firstElementChild.style.opacity = v; c.classList.toggle('hush', v < .4); }); });
   put('now', u < .8 ? -1 : Math.min(3, Math.floor(u + .15) - 1), v => rail.forEach((a, i) => i === v ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); return out;
 }
 measure(); dress(where());
