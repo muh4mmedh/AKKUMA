@@ -14,4 +14,20 @@ Fonts: Archivo (SIL Open Font License). 3D library: three.js (MIT). Coastlines: 
 
 ## Textures and X-ray
 
-Photos in `img/tex/` are from [Poly Haven](https://polyhaven.com/textures) (CC0): Rusty Metal 02, Blue Metal Plate, Asphalt 02, Concrete Floor Worn 001 and Plywood. `weather()` in `js/world.js` paints them on the models. `scanner()` holds the slice that is cut away; `sweep()` moves it with the scroll. Cargo in the X-ray is orange for goods and blue for metal, as on a customs scanner.
+Photos in `img/tex/` are from [Poly Haven](https://polyhaven.com/textures) (CC0): Rusty Metal 02, Blue Metal Plate, Asphalt 02, Concrete Floor Worn 001 and Plywood. The `-nr` files hold relief in red and green and roughness in blue. `scanner()` in `js/look.js` holds the slice that is cut away for the X-ray; `sweep()` in `js/world.js` moves it with the scroll. Cargo is orange for goods and blue for metal, as on a customs scanner.
+
+## How the picture is made
+
+| Effect | Where |
+| --- | --- |
+| Procedural noise | `noise()`, `vn`, `fbm` in `js/look.js`; used for rust, puddles, foam, fog and clouds |
+| Normal and roughness maps | `weather()` for metal, `paved()` for tar and concrete |
+| Soft directional shadows | `softShadows()`: sharp at the contact, wider with distance |
+| Fresnel rim light, caustics on hulls | `weather()`; colour per chapter in `frame()` |
+| Light through leaves, waves and clouds | `leafy()`, `water()`, `cloud()` |
+| Planar reflection | `mirror()` in `js/air.js`, read by `water()`, `gloss()` and `paved()` |
+| Ambient occlusion, volumetric fog and clouds | `atmosphere()` in `js/air.js` |
+
+## Speed
+
+Each model is one mesh, so a frame needs about 30 to 130 draw calls. Before the 3D shows, the page prepares its shaders, times two heavy scenes on the visitor's device and picks the best of eight quality steps it can hold; it steps down again if frames slip (`steps` in `js/app.js`). Add `?fx=3` to lock the best look, `?fx=0` the lightest, `?flat` for the still pictures.
