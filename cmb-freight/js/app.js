@@ -34,7 +34,7 @@ import('./globe.js').then(m => { const g = m.setup($('.net'), calm); near($('.gl
 
 /* ---------- the message ---------- */
 const form = $('#ask'), err = $('.err', form), slip = $('.slip pre');
-const text = () => { const v = k => form[k].value.trim(), d = v('date'); return [`Hello Colombo Freight, I would like a quote.`, '', `By: ${form.mode.value}`, `From: ${v('from') || '...'}`, `To: ${v('to') || '...'}`, `Cargo: ${v('cargo') || '...'}`, d && `Ready on: ${new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`, '', v('name') || '...'].filter(x => x !== '' || true).filter(x => x !== false && x !== null && !(x === d && !d)).join('\n'); };
+const text = () => { const v = k => form[k].value.trim(), d = v('date'); return [`Hello Colombo Freight, I would like a quote.`, '', `By: ${form.mode.value}`, `From: ${v('from') || '...'}`, `To: ${v('to') || '...'}`, `Cargo: ${v('cargo') || '...'}`, !d ? null : `Ready on: ${new Date(d + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`, '', v('name') || '...'].filter(x => x !== null).join('\n'); };
 const write = () => { slip.textContent = text(); }; form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); write(); }); write();
 for (const a of $$('[data-mode]')) a.addEventListener('click', () => { form.mode.value = a.dataset.mode; write(); });
 $('#useload').addEventListener('click', async () => { form.cargo.value = (await planner).words(); write(); });

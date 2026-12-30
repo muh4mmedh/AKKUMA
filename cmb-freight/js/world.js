@@ -52,7 +52,7 @@ float far = length(vViewPosition); n *= .17 / (1. + far * .006); normal = normal
 
 export async function build(canvas, { low = false, still = false, base = '' } = {}) {
   const r = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap;
-  const s = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 4000), M = await fleet(`${base}models/fleet.glb`); s.environment = studio(r); s.environmentIntensity = .72; s.background = new T.Color('#fff'); s.fog = new T.Fog('#fff', 700, 2200);
+  const s = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 1, 9000), M = await fleet(`${base}models/fleet.glb`); s.environment = studio(r); s.environmentIntensity = .72; s.background = new T.Color('#fff'); s.fog = new T.Fog('#fff', 700, 2200);
   const sun = new T.DirectionalLight('#fff6ea', 2.6); sun.castShadow = true; sun.shadow.mapSize.set(low ? 1024 : 2048, low ? 1024 : 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .12; s.add(sun, sun.target);
   const add = (o, x, y, z, k = 1, ry = 0) => { const g = new T.Group(); g.add(o); g.position.set(x, y, z); g.scale.setScalar(k); g.rotation.y = ry; s.add(g); return g; };
   const flat = (geo, mat, y) => { const m = new T.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; return m; };
@@ -60,7 +60,7 @@ export async function build(canvas, { low = false, still = false, base = '' } = 
   /* ground */
   const paper = new T.MeshBasicMaterial({ color: '#fff', toneMapped: false }), ground = flat(new T.PlaneGeometry(9000, 9000), paper, -.2); ground.receiveShadow = false;
   const shade = flat(new T.PlaneGeometry(2400, 2400), new T.ShadowMaterial({ opacity: .26, color: '#0a1a30' }), .02); s.add(ground, shade);
-  const paint = new T.MeshBasicMaterial({ color: '#8f9195', transparent: true, toneMapped: false }); for (const l of logo.freight) { const m = flat(new T.ShapeGeometry(shape(l)), paint, .04); s.add(m); }
+  const paint = new T.MeshBasicMaterial({ color: '#8f9195', transparent: true, toneMapped: false }); for (const l of logo.freight) { const m = flat(new T.ShapeGeometry(shape(l)), paint, .5); s.add(m); }
 
   /* the letters: a slab with a container yard on it */
   const yard = new T.Group(); s.add(yard); const ink = new T.MeshStandardMaterial({ color: INK, roughness: .7 }), slots = [];
@@ -99,14 +99,14 @@ export async function build(canvas, { low = false, still = false, base = '' } = 
   const crane = add(M.crane, -143.6, 0, -6, .74, Math.PI); crane.add(M.trolley, M.spreader); const lift = boxes([[0, 0, 0]], () => CYAN); lift.rotation.y = Math.PI / 2; lift.scale.setScalar(1.3); crane.add(lift); M.crane.position.set(0, 0, 0);
   const rtg = add(M.rtg, -123, 2.8, -12, .92), hung = boxes([[0, 0, 0]], () => RED); rtg.add(hung);
   const hub = new T.Group(); s.add(hub); const at = (o, x, z, k = 1, ry = 0) => { const g = new T.Group(); g.add(o); g.position.set(x, 0, z); g.scale.setScalar(k); g.rotation.y = ry; hub.add(g); return g; };
-  at(M.cfs, -14, -92, 1.15); at(M.gate, 112, -92, 1.05); at(M.tower, 50, -128, 1); const docks = boxes([0, 1, 2, 3, 5].map(i => [-14 + (-18 + i * 6) * 1.15, 2.2, 0]), (p, i) => [CYAN, '#f2f4f6', RED, NAVY, '#f2f4f6'][i]); docks.count = 0; hub.add(docks);
+  at(M.cfs, -14, -92, 1.15); at(M.gate, 112, -92, 1.05); at(M.tower, -84, -122, 1); const docks = boxes([0, 1, 2, 3, 5].map(i => [-14 + (-18 + i * 6) * 1.15, 2.2, 0]), (p, i) => [CYAN, '#f2f4f6', RED, NAVY, '#f2f4f6'][i]); docks.count = 0; hub.add(docks);
   const small = []; for (let i = 0; i < 5; i++) { const t = new T.Group(), k = M.truck.clone(), b = M.box40.clone(); b.position.set(-6.6, 1.32, 0); b.rotation.y = Math.PI; b.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.name === 'white') o.material.color.set([RED, '#ffffff', CYAN, NAVY, '#ffffff'][i]); } }); t.add(k, b); hub.add(t); small.push(t); }
   for (let i = 0; i < 4; i++) { const b = M.box20.clone(); b.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (o.material.name === 'white') o.material.color.set([CYAN, RED, NAVY, '#ffffff'][i]); } }); b.rotation.y = -Math.PI / 2; b.position.set(-14 - 13.8 + i * 13.8 - 6.9, 1, -92 + 17.6); hub.add(b); }
 
   /* ---------- camera: [u, position, target] ---------- */
   const X = O[0], Y = O[1], Z = O[2]; let keys = [], wide = 1, W = 1, H = 1;
   const plan = () => { const a = W / H, tall = a < .95, tan = Math.tan(15 * Math.PI / 180), k = tall ? 1.95 : a < 1.35 ? 1.2 : 1, sh = tall ? 0 : 1;   // sh: room for the words beside the subject
-    const d = 372 / (tan * a), el = 66 * Math.PI / 180, tz = 45 + d * tan * .27, hero = tall ? [V(0, d * .84, 45 + d * tan * .4 + d * .54), V(0, 0, 45 + d * tan * .4)] : [V(0, d * Math.sin(el), tz + d * Math.cos(el)), V(0, 0, tz)];
+    const d = Math.max(372 / (tan * a), H < 560 ? 1060 : 780), lift = H < 720 ? .64 : .47, el = 66 * Math.PI / 180, tz = 45 + d * tan * (H < 560 && !tall ? .3 : .27), hero = tall ? [V(0, d * .84, 45 + d * tan * lift + d * .54), V(0, 0, 45 + d * tan * lift)] : [V(0, d * Math.sin(el), tz + d * Math.cos(el)), V(0, 0, tz)];
     const f = (c, dx, dy, dz, t = V(0, 0, 0), side = 0) => { const p = V(c.x + dx * k, c.y + dy * k, c.z + dz * k), q = c.clone().add(t), dir = q.clone().sub(p), right = V(-dir.z, 0, dir.x).normalize().multiplyScalar(-side * sh * dir.length() * tan * a); if (tall) { const dn = dir.length() * tan * .42; q.y -= dn; } return [p, q.add(right)]; };
     const S = V(X, 6, 0), P = V(Y, 128, 0), L = V(Z, 9, 0);
     keys = [[0, ...hero], [.3, ...hero], [.72, ...f(V(X, 0, 0), 70, 190, 150)], [1.12, ...f(S, 128, 24, 86, V(0, 6, 0), .34)], [1.45, ...f(S, 88, 16, 158, V(2, 9, 0), .4)], [1.72, ...f(S, -100, 70, 112, V(0, 4, 0), .34)], [1.92, ...f(V((X + Y) / 2, 10, 0), -40, 190, 190)],
@@ -130,10 +130,12 @@ export async function build(canvas, { low = false, still = false, base = '' } = 
     if (puff.visible) { for (let i = 0; i < puffs.length; i++) { const p = puffs[i], x = ((p[0] - tm * 26) % 1040 - 1040 * 1.5) % 1040 + 520; mtx.makeScale(p[3] * ai, p[3] * .62 * ai, p[3] * ai).setPosition(Y + x, p[1], p[2]); puff.setMatrixAt(i, mtx); } puff.instanceMatrix.needsUpdate = true; }
     /* truck */
     lorry.visible = oc < .5 && ai < .5; tar.visible = la > .3; short.visible = !tar.visible; const run = tm * 11 * la; dashes.forEach((m, i) => { if (m.userData.edge) { m.visible = la > .3; return; } const x = ((i * 6 - run) % 264 + 264) % 264 - 132; m.position.x = x; m.visible = la > .3 || Math.abs(x) < 9.6; }); palms.forEach(p => { p.position.x = ((p.userData.x - run) % 184.6 + 184.6) % 184.6 - 92; p.visible = la > .25; p.position.y = -9 * (1 - la); }); tr.position.y = Math.sin(tm * 9) * .008 * la; lotus.visible = la > .1; lotus.position.y = -300 * (1 - la);
+    /* on arrival the flat wordmark grows into a port */
+    const grow = d => still || u > .6 ? 1 : 1 - (1 - clamp((t - d) / 1.5, 0, 1)) ** 4; yard.scale.y = Math.max(.03, grow(.35)); ship.scale.setScalar(Math.max(.02, grow(.7))); plane.scale.setScalar(1.42 * Math.max(.02, grow(.95))); lorry.scale.setScalar(4.1 * Math.max(.02, grow(1.2))); crane.scale.setScalar(.74 * Math.max(.02, grow(1.5))); rtg.scale.setScalar(.92 * Math.max(.02, grow(1.6)));
     /* port */
     hub.position.y = -60 * (1 - hb); hub.visible = hb > .01; const c = tm * .16 % 1, go = step(.1, .42, c) - step(.6, .92, c), dn = 1 - Math.max(step(0, .09, c) * (1 - step(.43, .52, c)), step(.6, .68, c) * (1 - step(.92, 1, c))); M.trolley.position.x = lerp(28, -1, go); M.spreader.position.set(M.trolley.position.x, lerp(25.5, 16, dn), 0); lift.position.copy(M.spreader.position); lift.position.y -= 1.9; lift.visible = c < .5; M.spreader.rotation.y = 0;
     const g = Math.sin(tm * .22) * .5 + .5; rtg.position.z = lerp(-26, 14, g); hung.position.set(0, 11.5 + Math.sin(tm * .5) * 1.5, 4 + 0); small.forEach((v, i) => { const x = ((tm * 5 + i * 34) % 170); v.position.set(112 + 75 - x, 0, -92 + (i % 3 - 1) * 9.45 + 1.6); v.rotation.y = Math.PI; });
-    mouse.a = damp(mouse.a, mouse.x, 3, dt); mouse.b = damp(mouse.b, mouse.y, 3, dt); const [p, q] = pose(u), h = 1 - step(.2, .9, u), far = p.distanceTo(q); p.x += mouse.a * far * lerp(.03, .11, h); p.y -= mouse.b * far * .035; if (h) p.z += mouse.b * far * .04 * h; cam.position.copy(p); cam.lookAt(q);
+    mouse.a = damp(mouse.a, mouse.x, 3, dt); mouse.b = damp(mouse.b, mouse.y, 3, dt); const [p, q] = pose(u), h = 1 - step(.2, .9, u), far = p.distanceTo(q); p.x += mouse.a * far * lerp(.03, .11, h); p.y -= mouse.b * far * .035; if (h) p.z += mouse.b * far * .04 * h; cam.position.copy(p); cam.lookAt(q); cam.near = Math.max(1, far * .04); cam.updateProjectionMatrix(); if (h) { s.fog.near = Math.max(s.fog.near, far * 1.15 * h * (1 - any)); s.fog.far = Math.max(s.fog.far, far * 2 * h * (1 - any)); }
     const w = clamp(far * .62, 75, 470); sun.target.position.copy(q); if (h > .5) sun.target.position.set(0, 0, 20); sun.position.copy(sun.target.position).add(V(-.42, .78, .34).multiplyScalar(700)); const sc = sun.shadow.camera; sc.left = -w; sc.right = w; sc.top = w * .8; sc.bottom = -w * .8; sc.near = 100; sc.far = 1400; sc.updateProjectionMatrix();
     r.render(s, cam);
   }
