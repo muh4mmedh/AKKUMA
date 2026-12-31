@@ -9,7 +9,7 @@ const settle = u => { const i = Math.round(u - .3); return i <= 0 ? 0 : Math.min
 const was = {}, put = (k, v, f) => { if (was[k] !== v) { was[k] = v; f(v); } };      // touch the page only when something changed
 function dress(u) {
   const out = scrollY > marks.at(-1)[0] + marks.at(-1)[1] - 90, hero = u < .5; put('hero', hero, v => { top.classList.toggle('hero', v); top.classList.toggle('solid', !v); });
-  chapters.forEach((c, i) => { const o = Math.round((i ? clamp((u - i + .06) / .1, 0, 1) * clamp((i + .7 - u) / .1, 0, 1) : clamp((.34 - u) / .14, 0, 1)) * 100) / 100; put(i, o, v => { c.firstElementChild.style.opacity = v; c.classList.toggle('hush', v < .4); }); });
+  chapters.forEach((c, i) => { const o = Math.round((i ? clamp((u - i + (i < 5 ? 0 : .06)) / .1, 0, 1) * clamp((i + (i < 4 ? .67 : .7) - u) / .1, 0, 1) : clamp((.34 - u) / .14, 0, 1)) * 100) / 100; put(i, o, v => { c.firstElementChild.style.opacity = v; c.classList.toggle('hush', v < .4); }); });
   put('now', u < .8 ? -1 : Math.min(3, Math.floor(u + .15) - 1), v => rail.forEach((a, i) => i === v ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); return out;
 }
 measure(); dress(where());
@@ -21,11 +21,11 @@ const canvas = $('.stage canvas'), box = $('.stage'), small = innerWidth < 800;
 const shots = [], NAMES = ['hero', 'ocean', 'air', 'land', 'consolidation', 'mcc', 'transshipment', 'customs'];
 function shot(i) {
   if (shots[i]) return shots[i]; const v = new URL(import.meta.url).search, p = document.createElement('picture');
-  p.innerHTML = `<source media="(max-aspect-ratio: 95/100)" srcset="img/tall-${NAMES[i]}.webp${v}"><img src="img/still-${NAMES[i]}.webp${v}" alt="" decoding="async" fetchpriority="high">`; $('.stills').append(p); return shots[i] = p;
+  p.innerHTML = `<source media="(max-aspect-ratio: 95/100)" srcset="img/tall-${NAMES[i]}.webp${v}"><img src="img/still-${NAMES[i]}.webp${v}" alt="" decoding="async" fetchpriority="high">`; $('.stills').append(p); const done = () => { p.done = true; before(); }; p.lastElementChild.decode().then(done, done); return shots[i] = p;      // shown only when it has fully arrived
 }
 const which = u => u < .8 ? 0 : Math.min(7, Math.floor(u + .15)), cover = i => put('cover', i, () => { if (i > 0) shot(i).offsetWidth;      // 0 is the opening, whose picture is part of the page
   shots.forEach((m, k) => m.lastElementChild.classList.toggle('on', k === i)); });
-let early = true; const before = () => { if (!early) return; const u = where(); dress(u); cover(which(u)); };
+let early = true; const before = () => { if (!early) return; const u = where(), i = which(u); dress(u); if (!i || shot(i).done) cover(i); };
 addEventListener('scroll', before, { passive: true }); before();
 const stills = () => { early = false; root.classList.remove('live', 'hold'); root.classList.add('stilled'); for (let i = 1; i < 8; i++) shot(i); const go = () => { const u = where(); dress(u); cover(which(u)); }; addEventListener('scroll', go, { passive: true }); addEventListener('resize', () => { measure(); go(); }); go(); };
 (async () => {
@@ -45,7 +45,7 @@ const stills = () => { early = false; root.classList.remove('live', 'hold'); roo
     if (past > 0) { if (w.work(4)) drawn = -1; return; } t += dt;
     if (calm) { u = settle(to); if (u === drawn) return; } else u += (to - u) * (1 - Math.exp(-dt * 7)); if (Math.abs(to - u) > 1.6 && !calm) u = to - Math.sign(to - u) * 1.6; if (Math.abs(to - u) < 1e-4) u = to;
     /* a scene that is not ready yet: its photograph stands in, and the time goes into getting it ready */
-    if (!w.has(u) || hold && !w.has(to)) { if (!hold) { root.classList.add('hold'); held = now; } u = to; w.ask(u); cover(which(u)); if (now - held > 450) w.work(10); return; }
+    if (!w.has(u) || hold && !w.has(to)) { u = to; w.ask(u); const i = Math.max(1, which(u)); if (shot(i).done) cover(i); else if (!hold) return; if (!hold) { root.classList.add('hold'); held = now; } if (now - held > 450) w.work(10); return; }
     if (!w.busy && ahead.length && now - moved > 500 && ++spare % 100 === 0) ahead.shift()();
     const more = w.work(now - moved > 200 ? 6 : 2.5); if (!calm && u === drawn && w.quiet(u) && !more && !hold) return; w.frame(u, t); drawn = u;
     if (hold) { root.classList.remove('hold'); held = now; } else if (now - held > 1000) cover(-1);

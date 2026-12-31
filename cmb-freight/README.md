@@ -2,7 +2,7 @@
 
 A static site: open `index.html` through any web server. There is no build step.
 
-- `js/world.js` the five places (the logo as a port, sea, air, road, the yard) and the camera. One number, `u`, says how far the visitor has scrolled: 0 the logo from above, 1 at sea, 2 in the air, 3 on the road, 4 and 5 the yard, 6 two ships, 7 the customs scanner.
+- `js/world.js` the five places (the logo as a port, sea, air, road, the yard) and the camera. One number, `u`, says how far the visitor has scrolled: 0 the logo from above, 1 at sea, 2 in the air, 3 on the road, 4 and 5 the yard, 6 two ships, 7 the customs scanner. Between the first scenes the camera goes through the logo: into the first O, back up over the whole name, into the second, back, into the third (`TRIPS` says when, `LINK` how each scene lies inside the logo, `through()` draws it).
 - `js/logo.js` the outlines of the logo, which `sign()` in `js/world.js` fills with container stacks, a harbour, an apron and a loading bay.
 - `js/kit.js` what the places are built from: daylight, sky, sea, ground, containers and the X-ray.
 - `js/planner.js`, `js/pack.js` the load planner. `js/pack.test.js` checks the packing: run `node --test` in `js/`.
@@ -25,6 +25,7 @@ Before going live on the real domain, remove `<meta name="robots" content="noind
 | Waves, foam, wake, the sky and the ship mirrored in the water | `sea()` and `mirror()` |
 | X-ray | `scanner()` holds the slice that is cut away, `film()` draws the glassy shell, `move()` of each place ties it to the scroll |
 | The bright line between two places | `frame()` in `js/world.js` |
+| The round opening in the O's | `through()` in `js/world.js` |
 
 ## Sharpness and speed
 
