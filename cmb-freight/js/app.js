@@ -16,7 +16,7 @@ measure(); dress(where());
 
 /* ---------- the flight ---------- */
 const ahead = [];      // the planner and the globe, started early once the flight is ready and the page is at rest
-const canvas = $('.stage canvas'), box = $('.stage'), small = innerWidth < 800;
+const canvas = $('.stage canvas'), box = $('.stage'), seen = $('.stills'), small = innerWidth < 800;
 /* a photograph of every chapter: shown while its scene is still being prepared, and all the way where 3D does not run */
 const shots = [], NAMES = ['hero', 'ocean', 'air', 'land', 'consolidation', 'mcc', 'transshipment', 'customs'];
 function shot(i) {
@@ -32,17 +32,18 @@ const stills = () => { early = false; root.classList.remove('live', 'hold'); roo
   let w; try { if (new URLSearchParams(location.search).has('flat')) throw 0; const m = await import('./world.js'); w = await m.build(canvas, { low: small, still: calm }); } catch (e) { if (e) console.warn('3D is not available here, showing pictures instead.', e.message); return stills(); }
   /* quality steps, best first: [sharpness, effects]. The page times itself, starts on the best step this device can hold, and steps down if it slips. The picture itself stays sharp: the mirror in the sea and the shadow detail give way first. */
   const lock = new URLSearchParams(location.search).get('fx'), most = Math.min(devicePixelRatio, 2), steps = [[2, 3], [2, 2], [1.75, 2], [1.5, 2], [1.5, 1]].map(([d, q]) => [Math.min(d, most), q]).filter(([d, q], i, a) => i === a.length - 1 || !(a[i + 1][0] === d && a[i + 1][1] === q)).filter(([, q]) => lock !== null ? q === Math.max(1, Math.min(3, +lock)) : !small || q < 3);
-  let step = 0, dpr = steps[0][0], W = 0, H = 0, u = calm ? settle(where()) : where(), drawn = -1, away = 0; const fit = () => { measure(); if (away > 1) return; W = box.clientWidth; H = box.clientHeight; w.size(W, H, dpr); drawn = -1; }, set = i => { step = Math.min(steps.length - 1, i); dpr = steps[step][0]; w.tier = steps[step][1]; w.size(W, H, dpr); drawn = -1; root.dataset.fx = w.tier; }; fit(); set(0); let warming = true; const pump = () => { if (warming) { w.work(12); requestAnimationFrame(pump); } }; pump(); try { await w.warm(); } catch (e) { console.warn('3D is not available here, showing pictures instead.', e.message); return stills(); } finally { warming = false; } let gone = false; canvas.addEventListener('webglcontextlost', () => { gone = true; stills(); }); const rest = () => new Promise(f => requestAnimationFrame(f));
+  let step = 0, dpr = steps[0][0], W = 0, H = 0, V = 0, low = 0, u = calm ? settle(where()) : where(), drawn = -1, away = 0; /* the canvas has the height of the screen without the browser's bars, so it never changes size while they slide; V is the part that can be seen right now */
+  const fit = () => { measure(); if (away > 1) return; low = seen.clientHeight; if (box.clientWidth === W && box.clientHeight === H) return; W = box.clientWidth; H = box.clientHeight; V = low; w.size(W, H, dpr, V); drawn = -1; }, set = i => { step = Math.min(steps.length - 1, i); dpr = steps[step][0]; w.tier = steps[step][1]; w.size(W, H, dpr, V); drawn = -1; root.dataset.fx = w.tier; }; fit(); set(0); let warming = true; const pump = () => { if (warming) { w.work(12); requestAnimationFrame(pump); } }; pump(); try { await w.warm(); } catch (e) { console.warn('3D is not available here, showing pictures instead.', e.message); return stills(); } finally { warming = false; } let gone = false; canvas.addEventListener('webglcontextlost', () => { gone = true; stills(); }); const rest = () => new Promise(f => requestAnimationFrame(f));
   if (!calm && lock === null) { set(steps.length - 1); await rest(); if (w.clock(.3) > 70) { gone = true; return stills(); } set(0); }      // no real graphics chip: pictures are the smoother choice
   if (!calm && lock === null) for (let k = 0; k < 4 && step < steps.length - 1; k++) { await rest(); const ms = w.clock(.3); if (ms < 11) break; set(step + (ms > 26 ? 2 : 1)); }
-  new ResizeObserver(fit).observe(box);
+  const eye = new ResizeObserver(fit); eye.observe(box); eye.observe(seen);
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !calm) { w.mouse.x = e.clientX / innerWidth * 2 - 1; w.mouse.y = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-  const gaps = []; let last = performance.now(), t = 0, seen = scrollY, moved = 0, held = -1e4, spare = 0;
+  const gaps = []; let last = performance.now(), t = 0, line = scrollY, moved = 0, held = -1e4, spare = 0;
   const loop = now => {
-    if (gone) return; requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.1, gap / 1000), to = where(), hold = root.classList.contains('hold'); last = now; dress(to); if (scrollY !== seen) { seen = scrollY; moved = now; }
+    if (gone) return; requestAnimationFrame(loop); const gap = now - last, dt = Math.min(.1, gap / 1000), to = where(), hold = root.classList.contains('hold'); last = now; dress(to); if (scrollY !== line) { line = scrollY; moved = now; }
     const past = scrollY - marks.at(-1)[0] - marks.at(-1)[1]; if (past > innerHeight) { if (away <= 1 && (away += dt) > 1) w.sleep(); return; }
-    if (away) { const slept = away > 1; away = 0; if (slept) { fit(); u = calm ? settle(to) : to; if (w.has(u)) w.frame(u, t); } }
-    if (past > 0) { if (w.work(4)) drawn = -1; return; } t += dt;
+    if (away) { const slept = away > 1; away = 0; if (slept) { W = 0; fit(); u = calm ? settle(to) : to; if (w.has(u)) w.frame(u, t); } }
+    if (past > 0) { if (w.work(4)) drawn = -1; return; } t += dt; if (V !== low) { V = calm || Math.abs(low - V) < .5 ? low : V + (low - V) * (1 - Math.exp(-dt * 12)); w.see(V); drawn = -1; }
     if (calm) { u = settle(to); if (u === drawn) return; } else u += (to - u) * (1 - Math.exp(-dt * 7)); if (Math.abs(to - u) > 1.6 && !calm) u = to - Math.sign(to - u) * 1.6; if (Math.abs(to - u) < 1e-4) u = to;
     /* a scene that is not ready yet: its photograph stands in, and the time goes into getting it ready */
     if (!w.has(u) || hold && !w.has(to)) { u = to; w.ask(u); const i = Math.max(1, which(u)); if (shot(i).done) cover(i); else if (!hold) return; if (!hold) { root.classList.add('hold'); held = now; } if (now - held > 450) w.work(10); return; }
